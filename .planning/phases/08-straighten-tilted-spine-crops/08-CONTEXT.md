@@ -22,7 +22,7 @@ In scope: tilt estimation, the rotated crop geometry, the scan pipeline using it
 - If no clear angle is found, the crop is cut as today (axis-aligned box). Never fall back to asking Claude.
 
 ### What the straightened crop looks like
-- Rotate first, then cut only the spine's own width (derived from the axis-aligned box and the angle), so neighbours stop bleeding in.
+- Rotate first, then cut only the spine's own width (derived from the axis-aligned box and the angle), so neighbours stop bleeding in. Per research: thickness = short side × cos|θ|, length = long side; the textbook rotated-rectangle inversion is rejected (Claude's boxes are thickness bands, and the inversion halves the spine).
 - Padding stays as today: 15% of the short side (min 3 px) across the spine, 2% of the long side along it.
 - Corners exposed by the rotation never appear: the final cut stays inside the rotated photo content (no fill colour visible).
 - The tilt correction is applied first, then the existing ORIENTATION_ANGLE quarter/half turn, so upside-down and sideways spines still end up reading left to right.
