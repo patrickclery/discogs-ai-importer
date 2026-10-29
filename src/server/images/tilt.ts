@@ -166,12 +166,23 @@ export function estimateTilt(
 }
 
 /**
- * The tilt to straighten by, or null to cut as today: the estimate must be
- * finite, off the range edge and at least TILT_MIN_DEG.
+ * The tilt to straighten by, or null to cut as today. The estimate must be
+ * finite, off the range edge, at least TILT_MIN_DEG, and show a clear angle:
+ * - drop (local peak sharpness: 1 minus the best score at +-2 degrees over
+ *   the peak) at least TILT_MIN_DROP;
+ * - rival (the best coarse score more than 3 degrees away, over the peak) at
+ *   most TILT_MAX_RIVAL.
+ * Both boundaries are inclusive. Peak/median is NOT used: correct real tilts
+ * scored 1.5 to 3 while noise scored 1.9 (RESEARCH Pitfall 5). The thresholds
+ * were calibrated on cd-spines, its rotations, noise and non-spine patches
+ * (RESEARCH A1). With no clear angle the crop is cut as today; Claude is
+ * never asked.
  */
 export function trustedTilt(est: TiltEstimate | null): number | null {
   if (!est) return null;
-  if (!Number.isFinite(est.tilt) || est.atEdge) return null;
-  if (Math.abs(est.tilt) < TILT_MIN_DEG) return null;
-  return est.tilt;
+  const { tilt, drop, rival } = est;
+  if (![tilt, drop, rival].every(Number.isFinite) || est.atEdge) return null;
+  if (Math.abs(tilt) < TILT_MIN_DEG) return null;
+  if (drop < TILT_MIN_DROP || rival > TILT_MAX_RIVAL) return null;
+  return tilt;
 }
