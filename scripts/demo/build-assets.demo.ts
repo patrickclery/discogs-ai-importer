@@ -25,13 +25,7 @@ import {
   VISION_MAX_EDGE,
   VISION_MAX_TOKENS,
 } from '@/lib/vision-contract';
-import {
-  type Box,
-  cropSpine,
-  normalizeBox,
-  padBox,
-  scaleBox,
-} from '@/server/images/crop';
+import { type Box, cutSpine, normalizeBox } from '@/server/images/crop';
 import {
   type NormalizedImage,
   normalizeImage,
@@ -119,24 +113,23 @@ it('builds the sample shelf from cd-spines.heic and the saved read', async () =>
   fs.rmSync(CROPS, { recursive: true, force: true });
   fs.mkdirSync(CROPS, { recursive: true });
 
-  // The cropDetections loop of scan-photo.ts, plus the D-18 downscale.
+  // The cropDetections loop of scan-photo.ts (one cutSpine call per spine,
+  // so the demo shares the app's straightened geometry), plus the D-18
+  // downscale.
+  const vision = { w: visionW, h: visionH };
   const source = await cropSourceFor(image);
   const detections: Array<{ idx: number; box: Box | null }> = [];
   const spines: ShelfSpine[] = [];
   let cropBytes = 0;
+  let straightened = 0;
   for (const [position, read] of result.spines.entries()) {
     const key = String(position).padStart(2, '0');
     const idx = Number.isFinite(read.index) ? Math.round(read.index) : position;
     const box = normalizeBox(read.bbox, visionW, visionH);
     let crop: ShelfSpine['crop'] = null;
     if (box && SPINE_MEDIA_KINDS.includes(read.media_kind)) {
-      const padded = padBox(box, visionW, visionH);
-      const region = scaleBox(
-        padded,
-        { w: visionW, h: visionH },
-        { w: source.width, h: source.height },
-      );
-      const cut = await cropSpine(source, region, read.text_orientation);
+      const cut = await cutSpine(source, box, vision, read.text_orientation);
+      if (cut.tilt !== null) straightened += 1;
       const { data, info } = await sharp(cut.webp)
         .resize(CROP_MAX_EDGE, CROP_MAX_EDGE, {
           fit: 'inside',
@@ -193,7 +186,7 @@ it('builds the sample shelf from cd-spines.heic and the saved read', async () =>
   fs.writeFileSync(SHELF, `${JSON.stringify(shelf, null, 2)}\n`);
 
   console.log(
-    `demo:assets ${spines.filter((s) => s.crop).length} crops, ${cropBytes} crop bytes, ${image.vision.jpeg.byteLength} vision bytes`,
+    `demo:assets ${spines.filter((s) => s.crop).length} crops, ${straightened} straightened, ${cropBytes} crop bytes, ${image.vision.jpeg.byteLength} vision bytes`,
   );
   expect(spines.length).toBe(result.spines.length);
 });
