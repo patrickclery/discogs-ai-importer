@@ -571,3 +571,96 @@ describe('runScanPhoto failure modes', () => {
     expect(calls()).toBe(1);
   });
 });
+
+/** Background rows (every channel within 40 of #262626) from each end of a column. */
+function edgeRows(
+  raw: Buffer,
+  width: number,
+  height: number,
+  xFrac: number,
+): { top: number; bottom: number } {
+  const x = Math.min(width - 1, Math.round(width * xFrac));
+  const bg = (y: number) => {
+    const i = (y * width + x) * 3;
+    return [0, 1, 2].every((c) => Math.abs(raw[i + c] - 38) <= 40);
+  };
+  let top = 0;
+  while (top < height && bg(top)) top += 1;
+  let bottom = 0;
+  while (bottom < height && bg(height - 1 - bottom)) bottom += 1;
+  return { top, bottom };
+}
+
+describe('runScanPhoto on a tilted shelf', () => {
+  const dataDir = useTempDataDir();
+  const tilted = LAYOUTS.tiltedShelf;
+  let photoId = '';
+  let runId = '';
+
+  beforeEach(async () => {
+    for (const k of ENV_KEYS) saved[k] = process.env[k];
+    const dir = dataDir();
+    const fixture = path.join(dir, 'structured.json');
+    fs.writeFileSync(fixture, JSON.stringify(structuredOutputFor(tilted)));
+    process.env.CLAUDE_BIN = FAKE;
+    process.env.FAKE_CLAUDE_MODE = 'vision';
+    process.env.FAKE_CLAUDE_VISION_FIXTURE = fixture;
+    process.env.FAKE_CLAUDE_LOG = path.join(dir, 'log.jsonl');
+    const { jpeg } = await makeSyntheticShelf(tilted);
+    ({ photoId } = await ingestUpload({
+      bytes: new Uint8Array(jpeg),
+      kind: 'jpeg',
+      filename: 'tilted.jpg',
+    }));
+    runId = runRow().id;
+  });
+
+  afterEach(() => {
+    for (const k of ENV_KEYS) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  });
+
+  it('stores level crops that read left to right with background margins at both ends', async () => {
+    await runScanPhoto({ photoId, runId }, ctx());
+    expect(runRow().status).toBe('done');
+    expect(calls()).toBe(1);
+    const spines = listSpines();
+    expect(spines).toHaveLength(tilted.spines.length);
+    for (const s of spines) {
+      const url = s.crop?.url as string;
+      expect(url).toMatch(new RegExp(`^/api/files/crops/${photoId}/`));
+      const file = path.join(
+        dataDir(),
+        url.replace(/^\/api\/files\//, '').replace(/\//g, path.sep),
+      );
+      const { data, info } = await sharp(fs.readFileSync(file))
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect(info.width).toBeGreaterThan(info.height);
+      let sum = 0;
+      let n = 0;
+      for (let y = 0; y < info.height; y += 1) {
+        for (let x = 0; x < info.width; x += 1) {
+          const i = (y * info.width + x) * 3;
+          if (data[i] > 180 && data[i + 1] < 80 && data[i + 2] < 80) {
+            sum += x;
+            n += 1;
+          }
+        }
+      }
+      expect(n).toBeGreaterThan(0);
+      expect(sum / n / info.width).toBeLessThan(1 / 3);
+      const a = edgeRows(data, info.width, info.height, 0.15);
+      const b = edgeRows(data, info.width, info.height, 0.85);
+      expect(a.top).toBeGreaterThanOrEqual(4);
+      expect(a.bottom).toBeGreaterThanOrEqual(4);
+      expect(b.top).toBeGreaterThanOrEqual(4);
+      expect(b.bottom).toBeGreaterThanOrEqual(4);
+      expect(Math.abs(a.top - b.top)).toBeLessThanOrEqual(2);
+      expect(Math.abs(a.bottom - b.bottom)).toBeLessThanOrEqual(2);
+    }
+  });
+});

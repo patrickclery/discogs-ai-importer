@@ -1,6 +1,7 @@
 import 'server-only';
 import sharp from 'sharp';
 import type { TextOrientation } from '@/lib/vision-contract';
+import { estimateTilt, type TiltEstimate, trustedTilt } from './tilt';
 
 // Crop geometry (RESEARCH Pattern 5). Boxes arrive in vision-image pixels as
 // [x1, y1, x2, y2]. They are normalized, padded, scaled to the crop source,
@@ -100,4 +101,218 @@ export async function cropSpine(
     .webp({ quality: 85 })
     .toBuffer({ resolveWithObject: true });
   return { webp: data, width: info.width, height: info.height };
+}
+
+type RawSource = { data: Buffer; width: number; height: number; channels: 3 };
+
+/**
+ * Maps a box between two frames as floats with no rounding, so the centre
+ * of a straightened cut is not biased by scaleBox's outward rounding
+ * (RESEARCH Pitfall 7).
+ */
+export function sourceBox(
+  box: Box,
+  from: { w: number; h: number },
+  to: { w: number; h: number },
+): Box {
+  const sx = to.w / from.w;
+  const sy = to.h / from.h;
+  return { x1: box.x1 * sx, y1: box.y1 * sy, x2: box.x2 * sx, y2: box.y2 * sy };
+}
+
+/**
+ * A straightened cut: the source region to extract, the ONE combined
+ * clockwise rotation (tilt correction plus the ORIENTATION_ANGLE turn) and
+ * the size of the centred cut taken from the rotated canvas.
+ */
+export type StraightCut = {
+  region: Region;
+  angle: number;
+  cutW: number;
+  cutH: number;
+};
+
+/**
+ * Geometry of a straightened cut for an unpadded box in source pixels and a
+ * clockwise tilt in degrees, or null when it cannot be cut cleanly.
+ *
+ * Band model: Claude's boxes are thickness bands that tile the stack, not
+ * bounding boxes of the tilted case, so the spine thickness is S * cos|tilt|
+ * and its length is L (S and L are the box's short and long sides). The
+ * rotated-rectangle inversion (S*cos - L*sin) / cos(2*tilt) is rejected: it
+ * halves real spines (60 to 30 px on cd-spines, RESEARCH Pitfall 1).
+ *
+ * Padding matches padBox. The region is the bounding box of the padded cut
+ * rotated about the box centre plus a 2 px margin, and the cut size is
+ * floored, so no fill colour from the rotation ever reaches the cut.
+ */
+export function straightCut(
+  box: Box,
+  tilt: number,
+  orientation: TextOrientation,
+  srcW: number,
+  srcH: number,
+): StraightCut | null {
+  const w = box.x2 - box.x1;
+  const h = box.y2 - box.y1;
+  const horizontal = w > h;
+  const L = Math.max(w, h);
+  const S = Math.min(w, h);
+  const c = Math.cos(Math.abs(tilt) * (Math.PI / 180));
+  const s = Math.sin(Math.abs(tilt) * (Math.PI / 180));
+  const t = S * c;
+  const l = L;
+  const across = Math.max(3, Math.round(t * 0.15));
+  const along = Math.round(l * 0.02);
+  const a = l / 2 + along;
+  const b = t / 2 + across;
+  const cx = (box.x1 + box.x2) / 2;
+  const cy = (box.y1 + box.y2) / 2;
+  const ex = horizontal ? a * c + b * s : b * c + a * s;
+  const ey = horizontal ? a * s + b * c : b * s + a * c;
+  const left = Math.floor(cx - ex - 2);
+  const top = Math.floor(cy - ey - 2);
+  const right = Math.ceil(cx + ex + 2);
+  const bottom = Math.ceil(cy + ey + 2);
+  if (left < 0 || top < 0 || right > srcW || bottom > srcH) return null;
+  const quarter = ORIENTATION_ANGLE[orientation];
+  const angle = (((quarter - tilt) % 360) + 360) % 360;
+  let [cutW, cutH] = horizontal
+    ? [Math.floor(2 * a), Math.floor(2 * b)]
+    : [Math.floor(2 * b), Math.floor(2 * a)];
+  if (quarter === 90 || quarter === 270) [cutW, cutH] = [cutH, cutW];
+  const region = { left, top, width: right - left, height: bottom - top };
+  const values = [angle, cutW, cutH, ...Object.values(region)];
+  if (!values.every(Number.isFinite) || cutW < 1 || cutH < 1) return null;
+  return { region, angle, cutW, cutH };
+}
+
+/** Long edge of the greyscale downscale the tilt is estimated on. */
+export const TILT_EST_MAX_EDGE = 512;
+
+/** Estimates the tilt of the spine in a source region (see tilt.ts). */
+export async function estimateRegionTilt(
+  source: RawSource,
+  region: Region,
+  horizontal: boolean,
+): Promise<TiltEstimate | null> {
+  const scale = Math.min(
+    1,
+    TILT_EST_MAX_EDGE / Math.max(region.width, region.height),
+  );
+  const { data, info } = await sharp(source.data, {
+    raw: {
+      width: source.width,
+      height: source.height,
+      channels: source.channels,
+    },
+  })
+    .extract(region)
+    .resize(
+      Math.max(1, Math.round(region.width * scale)),
+      Math.max(1, Math.round(region.height * scale)),
+      { fit: 'fill' },
+    )
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let gray = new Uint8Array(data.buffer, data.byteOffset, data.length);
+  if (info.channels !== 1) {
+    const one = new Uint8Array(info.width * info.height);
+    for (let i = 0; i < one.length; i += 1) one[i] = gray[i * info.channels];
+    gray = one;
+  }
+  return estimateTilt(gray, info.width, info.height, horizontal);
+}
+
+/**
+ * Cuts a StraightCut from a raw source: extract the region, rotate it ONCE
+ * by the combined angle (sharp keeps only the last rotate of a pipeline,
+ * RESEARCH Pitfall 2), then take the centred cut from the exact rotated
+ * size in a second pipeline. Null when the cut does not fit.
+ */
+export async function cropStraight(
+  source: RawSource,
+  cut: StraightCut,
+): Promise<{ webp: Buffer; width: number; height: number } | null> {
+  const { region } = cut;
+  if (
+    region.left < 0 ||
+    region.top < 0 ||
+    region.left + region.width > source.width ||
+    region.top + region.height > source.height
+  ) {
+    return null;
+  }
+  const rot = await sharp(source.data, {
+    raw: {
+      width: source.width,
+      height: source.height,
+      channels: source.channels,
+    },
+  })
+    .extract(region)
+    .rotate(cut.angle, { background: { r: 0, g: 0, b: 0 } })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const left = Math.round((rot.info.width - cut.cutW) / 2);
+  const top = Math.round((rot.info.height - cut.cutH) / 2);
+  if (
+    left < 0 ||
+    top < 0 ||
+    left + cut.cutW > rot.info.width ||
+    top + cut.cutH > rot.info.height
+  ) {
+    return null;
+  }
+  const { data, info } = await sharp(rot.data, {
+    raw: {
+      width: rot.info.width,
+      height: rot.info.height,
+      channels: rot.info.channels,
+    },
+  })
+    .extract({ left, top, width: cut.cutW, height: cut.cutH })
+    .webp({ quality: 85 })
+    .toBuffer({ resolveWithObject: true });
+  return { webp: data, width: info.width, height: info.height };
+}
+
+/**
+ * The single crop entry both production callers use (the scan job and the
+ * demo builder). A vision box is straightened when its region shows a
+ * trusted tilt (see trustedTilt) and the straightened cut fits inside the
+ * source. Otherwise it is cut exactly as today, from the padded region:
+ * no clear angle, a tilt under 1 or at the 25 degree edge, or a box too
+ * close to the photo edge for a clean rotated cut.
+ */
+export async function cutSpine(
+  source: RawSource,
+  box: Box,
+  vision: { w: number; h: number },
+  orientation: TextOrientation,
+): Promise<{
+  webp: Buffer;
+  width: number;
+  height: number;
+  tilt: number | null;
+}> {
+  const to = { w: source.width, h: source.height };
+  const region = scaleBox(padBox(box, vision.w, vision.h), vision, to);
+  const horizontal = box.x2 - box.x1 > box.y2 - box.y1;
+  const tilt = trustedTilt(
+    await estimateRegionTilt(source, region, horizontal),
+  );
+  if (tilt !== null) {
+    const cut = straightCut(
+      sourceBox(box, vision, to),
+      tilt,
+      orientation,
+      source.width,
+      source.height,
+    );
+    const crop = cut ? await cropStraight(source, cut) : null;
+    if (crop) return { ...crop, tilt };
+  }
+  return { ...(await cropSpine(source, region, orientation)), tilt: null };
 }

@@ -13,7 +13,7 @@ import {
 import { getClaudeCliStatus, isClaudeReady } from '../../claude/cli';
 import { getDb } from '../../db/client';
 import { newId } from '../../ids';
-import { cropSpine, normalizeBox, padBox, scaleBox } from '../../images/crop';
+import { cutSpine, normalizeBox } from '../../images/crop';
 import {
   ImageDecodeError,
   type ImageKind,
@@ -181,6 +181,7 @@ async function cropDetections(
 ): Promise<PreparedDetection[]> {
   const visionW = image.vision.width;
   const visionH = image.vision.height;
+  const vision = { w: visionW, h: visionH };
   const source = await cropSourceFor(image);
   const out: PreparedDetection[] = [];
   for (const [position, read] of result.spines.entries()) {
@@ -188,13 +189,7 @@ async function cropDetections(
     const box = normalizeBox(read.bbox, visionW, visionH);
     let crop: PreparedDetection['crop'] = null;
     if (box && SPINE_MEDIA_KINDS.includes(read.media_kind)) {
-      const padded = padBox(box, visionW, visionH);
-      const region = scaleBox(
-        padded,
-        { w: visionW, h: visionH },
-        { w: source.width, h: source.height },
-      );
-      const cut = await cropSpine(source, region, read.text_orientation);
+      const cut = await cutSpine(source, box, vision, read.text_orientation);
       const rel = path.posix.join('crops', photoId, `${id}.webp`);
       const abs = resolveData(rel);
       await fs.mkdir(path.dirname(abs), { recursive: true });

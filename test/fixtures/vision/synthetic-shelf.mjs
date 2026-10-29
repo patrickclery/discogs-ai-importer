@@ -14,12 +14,18 @@ import sharp from 'sharp';
  *   orientation: Orientation;
  *   artist: string; title: string; catalogNumber: string;
  *   text: string;
+ *   tilt?: number;
  * }} SyntheticSpine
  * @typedef {{
  *   name: string; width: number; height: number;
  *   quality: number; noise: number;
  *   spines: SyntheticSpine[];
  * }} Layout
+ *
+ * `tilt` is an optional extra rotation of the bar in degrees, clockwise in
+ * y-down image coordinates (the same sense as SVG and sharp rotate). The box
+ * stays an axis-aligned band centred on the bar, the way Claude draws boxes
+ * on real photos. Default 0 keeps the rendered image byte-identical.
  */
 
 const ARTISTS = [
@@ -163,7 +169,40 @@ function tracerSpines() {
   }));
 }
 
-/** @type {Record<'calibrationPortrait' | 'calibrationLandscape' | 'calibrationHeavy' | 'tracerShelf', Layout>} */
+/**
+ * 6 tilted spines on 1400x1050: 3 lying bars at +6 degrees and 3 standing
+ * bars at -8 degrees, on an 85 px pitch so the gap between tilted cases is
+ * wider than the across padding.
+ */
+function tiltedSpines() {
+  /** @type {Array<[[number, number, number, number], Orientation, number]>} */
+  const rows = [
+    [[60, 120, 660, 180], 'horizontal', 6],
+    [[60, 205, 660, 265], 'upside_down', 6],
+    [[60, 290, 660, 350], 'horizontal', 6],
+    [[800, 200, 860, 800], 'top_to_bottom', -8],
+    [[885, 200, 945, 800], 'bottom_to_top', -8],
+    [[970, 200, 1030, 800], 'top_to_bottom', -8],
+  ];
+  return rows.map(([[x1, y1, x2, y2], orientation, tilt], i) => {
+    const artist = ARTISTS[i % ARTISTS.length];
+    const title = TITLES[i % TITLES.length];
+    return {
+      x1,
+      y1,
+      x2,
+      y2,
+      orientation,
+      artist,
+      title,
+      catalogNumber: `TL-30${i}`,
+      text: `${artist} - ${title}`,
+      tilt,
+    };
+  });
+}
+
+/** @type {Record<'calibrationPortrait' | 'calibrationLandscape' | 'calibrationHeavy' | 'tracerShelf' | 'tiltedShelf', Layout>} */
 export const LAYOUTS = {
   calibrationPortrait: {
     name: 'calibrationPortrait',
@@ -199,6 +238,14 @@ export const LAYOUTS = {
     quality: 90,
     noise: 0,
     spines: tracerSpines(),
+  },
+  tiltedShelf: {
+    name: 'tiltedShelf',
+    width: 1400,
+    height: 1050,
+    quality: 90,
+    noise: 0,
+    spines: tiltedSpines(),
   },
 };
 
@@ -236,7 +283,8 @@ function xmlEscape(s) {
 /**
  * Bars are drawn in a local frame (reading direction along +x, glyph tops
  * toward -y) and rotated into place, so the screen box is exactly x1..x2,
- * y1..y2 for every orientation.
+ * y1..y2 for every orientation. A tilt turns the bar further about the box
+ * centre, so the box becomes a band rather than the bar's bounding box.
  * @param {SyntheticSpine} s
  * @param {number} i
  */
@@ -255,7 +303,7 @@ function barSvg(s, i) {
   const fontSize = Math.round(short * 0.42);
   const textX = -long / 2 + pad + marker + pad;
   return [
-    `<g transform="translate(${cx} ${cy}) rotate(${SVG_ANGLE[s.orientation]})">`,
+    `<g transform="translate(${cx} ${cy}) rotate(${SVG_ANGLE[s.orientation] + (s.tilt ?? 0)})">`,
     `<rect x="${-long / 2}" y="${-short / 2}" width="${long}" height="${short}" fill="${fill}"/>`,
     `<rect x="${-long / 2 + pad}" y="${-marker / 2}" width="${marker}" height="${marker}" fill="${MARKER_COLOUR}"/>`,
     `<text x="${textX}" y="${Math.round(fontSize * 0.36)}" font-family="sans-serif" font-weight="bold" font-size="${fontSize}" fill="${ink}">${xmlEscape(s.text)}</text>`,
