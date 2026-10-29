@@ -142,9 +142,10 @@ export type StraightCut = {
  * rotated-rectangle inversion (S*cos - L*sin) / cos(2*tilt) is rejected: it
  * halves real spines (60 to 30 px on cd-spines, RESEARCH Pitfall 1).
  *
- * Padding matches padBox. The region is the bounding box of the padded cut
- * rotated about the box centre plus a 2 px margin, and the cut size is
- * floored, so no fill colour from the rotation ever reaches the cut.
+ * Padding matches padBox, dropped (along first, then across) for a box near
+ * the photo edge. The region is the bounding box of the padded cut rotated
+ * about the box centre plus a 2 px margin, and the cut size is floored, so
+ * no fill colour from the rotation ever reaches the cut.
  */
 export function straightCut(
   box: Box,
@@ -162,26 +163,39 @@ export function straightCut(
   const s = Math.sin(Math.abs(tilt) * (Math.PI / 180));
   const t = S * c;
   const l = L;
-  const across = Math.max(3, Math.round(t * 0.15));
-  const along = Math.round(l * 0.02);
-  const a = l / 2 + along;
-  const b = t / 2 + across;
   const cx = (box.x1 + box.x2) / 2;
   const cy = (box.y1 + box.y2) / 2;
-  const ex = horizontal ? a * c + b * s : b * c + a * s;
-  const ey = horizontal ? a * s + b * c : b * s + a * c;
-  const left = Math.floor(cx - ex - 2);
-  const top = Math.floor(cy - ey - 2);
-  const right = Math.ceil(cx + ex + 2);
-  const bottom = Math.ceil(cy + ey + 2);
-  if (left < 0 || top < 0 || right > srcW || bottom > srcH) return null;
+  // Edge fit (RESEARCH Pitfall 6): full padding, then no along padding,
+  // then no padding at all. Never clamp: that would let fill or a skewed
+  // cut through, so a box that still does not fit is cut as today.
+  const pads: Array<[number, number]> = [
+    [Math.max(3, Math.round(t * 0.15)), Math.round(l * 0.02)],
+    [Math.max(3, Math.round(t * 0.15)), 0],
+    [0, 0],
+  ];
+  let fit: { a: number; b: number; region: Region } | null = null;
+  for (const [across, along] of pads) {
+    const a = l / 2 + along;
+    const b = t / 2 + across;
+    const ex = horizontal ? a * c + b * s : b * c + a * s;
+    const ey = horizontal ? a * s + b * c : b * s + a * c;
+    const left = Math.floor(cx - ex - 2);
+    const top = Math.floor(cy - ey - 2);
+    const right = Math.ceil(cx + ex + 2);
+    const bottom = Math.ceil(cy + ey + 2);
+    if (left < 0 || top < 0 || right > srcW || bottom > srcH) continue;
+    const region = { left, top, width: right - left, height: bottom - top };
+    fit = { a, b, region };
+    break;
+  }
+  if (!fit) return null;
+  const { a, b, region } = fit;
   const quarter = ORIENTATION_ANGLE[orientation];
   const angle = (((quarter - tilt) % 360) + 360) % 360;
   let [cutW, cutH] = horizontal
     ? [Math.floor(2 * a), Math.floor(2 * b)]
     : [Math.floor(2 * b), Math.floor(2 * a)];
   if (quarter === 90 || quarter === 270) [cutW, cutH] = [cutH, cutW];
-  const region = { left, top, width: right - left, height: bottom - top };
   const values = [angle, cutW, cutH, ...Object.values(region)];
   if (!values.every(Number.isFinite) || cutW < 1 || cutH < 1) return null;
   return { region, angle, cutW, cutH };

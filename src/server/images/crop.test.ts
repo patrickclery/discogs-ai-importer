@@ -13,12 +13,18 @@ import {
   LAYOUTS,
   makeSyntheticShelf,
 } from '../../../test/fixtures/vision/synthetic-shelf.mjs';
+import { barScene } from '../../../test/helpers/bar-scene';
 import {
+  type Box,
   cropSpine,
+  cutSpine,
   normalizeBox,
   ORIENTATION_ANGLE,
   padBox,
+  type StraightCut,
   scaleBox,
+  sourceBox,
+  straightCut,
 } from './crop';
 import { normalizeImage, type RawImage } from './normalize';
 
@@ -55,6 +61,19 @@ async function markerX(webp: Buffer): Promise<number | null> {
     }
   }
   return n ? sum / n / info.width : null;
+}
+
+/** Pixels with every channel below 8 (rotation fill on a source with none). */
+async function nearBlack(webp: Buffer): Promise<number> {
+  const { data, info } = await sharp(webp)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let n = 0;
+  for (let i = 0; i < info.width * info.height * 3; i += 3) {
+    if (data[i] < 8 && data[i + 1] < 8 && data[i + 2] < 8) n += 1;
+  }
+  return n;
 }
 
 describe('ORIENTATION_ANGLE', () => {
@@ -247,7 +266,7 @@ describe('recorded spike boxes', () => {
   });
 
   it.skipIf(!fs.existsSync(photo))(
-    'master crops of the recorded boxes on the real photo are wider than tall',
+    'straightened crops of the recorded boxes on the real photo read left to right and keep full thickness',
     async () => {
       if (!outcome.ok) throw new Error(outcome.detail);
       const norm = await normalizeImage(fs.readFileSync(photo), 'heic', {
@@ -256,24 +275,255 @@ describe('recorded spike boxes', () => {
       });
       expect([norm.vision.width, norm.vision.height]).toEqual([sentW, sentH]);
       const { upright } = norm;
-      const kept = outcome.result.spines
-        .filter((s) => SPINE_MEDIA_KINDS.includes(s.media_kind))
-        .slice(0, 12);
+      const vision = { w: sentW, h: sentH };
+      const kept = outcome.result.spines.filter((s) =>
+        SPINE_MEDIA_KINDS.includes(s.media_kind),
+      );
+      let straightened = 0;
       for (const s of kept) {
         const box = normalizeBox(s.bbox, sentW, sentH);
         if (!box) continue;
-        const crop = await cropSpine(
+        const crop = await cutSpine(upright, box, vision, s.text_orientation);
+        expect(crop.width).toBeGreaterThan(crop.height);
+        if (crop.tilt === null) continue;
+        straightened += 1;
+        expect(Math.abs(crop.tilt)).toBeLessThanOrEqual(5);
+        // Band model guard: the rejected inversion would keep about 0.55.
+        const today = await cropSpine(
           upright,
-          scaleBox(
-            padBox(box, sentW, sentH),
-            { w: sentW, h: sentH },
-            { w: upright.width, h: upright.height },
-          ),
+          scaleBox(padBox(box, sentW, sentH), vision, {
+            w: upright.width,
+            h: upright.height,
+          }),
           s.text_orientation,
         );
-        expect(crop.width).toBeGreaterThan(crop.height);
+        expect(crop.height).toBeGreaterThanOrEqual(0.8 * today.height);
       }
+      expect(straightened).toBeGreaterThanOrEqual(10);
     },
-    60_000,
+    180_000,
   );
+});
+
+describe('sourceBox', () => {
+  it('scales the unpadded box as exact floats', () => {
+    const box = { x1: 101, y1: 203, x2: 150, y2: 1999 };
+    const sx = 4536 / 1449;
+    const sy = 8064 / 2576;
+    expect(sourceBox(box, { w: 1449, h: 2576 }, { w: 4536, h: 8064 })).toEqual({
+      x1: 101 * sx,
+      y1: 203 * sy,
+      x2: 150 * sx,
+      y2: 1999 * sy,
+    });
+  });
+});
+
+describe('straightCut', () => {
+  const SRC = 1000;
+
+  /** Region inside the source; the tilted cut rectangle inside the region. */
+  function expectContained(
+    box: Box,
+    tilt: number,
+    cut: StraightCut,
+    quarter: number,
+  ) {
+    const { region } = cut;
+    expect(region.left).toBeGreaterThanOrEqual(0);
+    expect(region.top).toBeGreaterThanOrEqual(0);
+    expect(region.left + region.width).toBeLessThanOrEqual(SRC);
+    expect(region.top + region.height).toBeLessThanOrEqual(SRC);
+    const [pw, ph] =
+      quarter === 90 || quarter === 270
+        ? [cut.cutH, cut.cutW]
+        : [cut.cutW, cut.cutH];
+    const t = (tilt * Math.PI) / 180;
+    const cx = (box.x1 + box.x2) / 2;
+    const cy = (box.y1 + box.y2) / 2;
+    for (const [x, y] of [
+      [-pw / 2, -ph / 2],
+      [pw / 2, -ph / 2],
+      [pw / 2, ph / 2],
+      [-pw / 2, ph / 2],
+    ]) {
+      const rx = cx + x * Math.cos(t) - y * Math.sin(t);
+      const ry = cy + x * Math.sin(t) + y * Math.cos(t);
+      expect(rx).toBeGreaterThanOrEqual(region.left);
+      expect(rx).toBeLessThanOrEqual(region.left + region.width);
+      expect(ry).toBeGreaterThanOrEqual(region.top);
+      expect(ry).toBeLessThanOrEqual(region.top + region.height);
+    }
+  }
+
+  it.each<
+    [string, Box, number, (typeof TEXT_ORIENTATIONS)[number], StraightCut]
+  >([
+    [
+      'horizontal at 2 degrees',
+      { x1: 100, y1: 200, x2: 700, y2: 260 },
+      2,
+      'horizontal',
+      {
+        region: { left: 84, top: 178, width: 632, height: 104 },
+        angle: 358,
+        cutW: 624,
+        cutH: 77,
+      },
+    ],
+    [
+      'upside down at 2 degrees',
+      { x1: 100, y1: 200, x2: 700, y2: 260 },
+      2,
+      'upside_down',
+      {
+        region: { left: 84, top: 178, width: 632, height: 104 },
+        angle: 178,
+        cutW: 624,
+        cutH: 77,
+      },
+    ],
+    [
+      'top to bottom at -3 degrees',
+      { x1: 400, y1: 100, x2: 460, y2: 700 },
+      -3,
+      'top_to_bottom',
+      {
+        region: { left: 372, top: 84, width: 116, height: 632 },
+        angle: 273,
+        cutW: 624,
+        cutH: 77,
+      },
+    ],
+    [
+      'bottom to top at -3 degrees',
+      { x1: 400, y1: 100, x2: 460, y2: 700 },
+      -3,
+      'bottom_to_top',
+      {
+        region: { left: 372, top: 84, width: 116, height: 632 },
+        angle: 93,
+        cutW: 624,
+        cutH: 77,
+      },
+    ],
+    [
+      'near the left edge drops the along padding',
+      { x1: 14, y1: 200, x2: 614, y2: 260 },
+      2,
+      'horizontal',
+      {
+        region: { left: 10, top: 178, width: 608, height: 104 },
+        angle: 358,
+        cutW: 600,
+        cutH: 77,
+      },
+    ],
+    [
+      'near the top edge drops both paddings',
+      { x1: 100, y1: 15, x2: 700, y2: 75 },
+      2,
+      'horizontal',
+      {
+        region: { left: 97, top: 2, width: 606, height: 86 },
+        angle: 358,
+        cutW: 600,
+        cutH: 59,
+      },
+    ],
+  ])('%s', (_name, box, tilt, orientation, want) => {
+    const cut = straightCut(box, tilt, orientation, SRC, SRC);
+    expect(cut).toEqual(want);
+    if (cut) expectContained(box, tilt, cut, ORIENTATION_ANGLE[orientation]);
+  });
+
+  it('returns null when even the unpadded cut leaves the image', () => {
+    expect(
+      straightCut(
+        { x1: 100, y1: 5, x2: 700, y2: 65 },
+        2,
+        'horizontal',
+        SRC,
+        SRC,
+      ),
+    ).toBeNull();
+  });
+
+  it('keeps the band thickness: the cut is at least the box short side', () => {
+    const cut = straightCut(
+      { x1: 100, y1: 200, x2: 700, y2: 260 },
+      2,
+      'horizontal',
+      SRC,
+      SRC,
+    );
+    // The rejected inversion would give a thickness of 39.1 and cutH near 51.
+    expect(cut?.cutH).toBe(77);
+    expect(cut?.cutH as number).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe('cutSpine', () => {
+  for (const orientation of ['horizontal', 'top_to_bottom'] as const) {
+    it.each([-18, 3, 12, 22])(
+      `${orientation} at %s degrees is straightened with no fill`,
+      async (angle) => {
+        const { raw, box, size } = await barScene(
+          angle,
+          orientation !== 'horizontal',
+        );
+        const crop = await cutSpine(raw, box, size, orientation);
+        expect(crop.tilt).not.toBeNull();
+        expect(Math.abs((crop.tilt as number) - angle)).toBeLessThanOrEqual(
+          0.5,
+        );
+        expect(await nearBlack(crop.webp)).toBe(0);
+      },
+    );
+  }
+
+  const tilted = makeSyntheticShelf(LAYOUTS.tiltedShelf);
+  const tiltedRaw = tilted.then((s) => rawOf(s.jpeg));
+
+  it.each(TEXT_ORIENTATIONS)(
+    'a tilted %s spine is straightened and reads left to right',
+    async (orientation) => {
+      const { truth, width, height } = await tilted;
+      const spine = truth.find((s) => s.orientation === orientation);
+      expect(spine).toBeDefined();
+      if (!spine) return;
+      const box = normalizeBox(
+        [spine.x1, spine.y1, spine.x2, spine.y2],
+        width,
+        height,
+      );
+      if (!box) throw new Error('no box');
+      const size = { w: width, h: height };
+      const crop = await cutSpine(await tiltedRaw, box, size, orientation);
+      expect(crop.tilt).not.toBeNull();
+      expect(
+        Math.abs((crop.tilt as number) - (spine.tilt ?? 0)),
+      ).toBeLessThanOrEqual(0.5);
+      expect(crop.width).toBeGreaterThan(crop.height);
+      expect((await markerX(crop.webp)) as number).toBeLessThan(1 / 3);
+    },
+  );
+
+  it('cuts every axis-aligned tracer spine byte-identically to today', async () => {
+    const shelf = await makeSyntheticShelf(LAYOUTS.tracerShelf);
+    const raw = await rawOf(shelf.jpeg);
+    const size = { w: shelf.width, h: shelf.height };
+    for (const s of shelf.truth) {
+      const box = normalizeBox([s.x1, s.y1, s.x2, s.y2], size.w, size.h);
+      if (!box) throw new Error('no box');
+      const crop = await cutSpine(raw, box, size, s.orientation);
+      const today = await cropSpine(
+        raw,
+        scaleBox(padBox(box, size.w, size.h), size, size),
+        s.orientation,
+      );
+      expect(crop.tilt).toBeNull();
+      expect(crop.webp.equals(today.webp)).toBe(true);
+    }
+  });
 });
