@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v1.1
 current_phase: 8
 current_phase_name: Straighten tilted spine crops
-status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-10-29T23:15:17.601Z"
+status: verifying
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-10-29T23:22:52.976Z"
 last_activity: 2026-10-29
 last_activity_desc: Phase 8 execution started
-state_head: 9c5812463c67c9cef50ac11fdb8fba95c589ce7b
+state_head: 95a725a46c1c6c44a7925fc92678c66597f52668
 progress:
   total_phases: 3
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 
 Phase: 8 (Straighten tilted spine crops) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-29 — Phase 8 execution started
 
 ## Performance Metrics
@@ -138,6 +138,7 @@ Last activity: 2026-10-29 — Phase 8 execution started
 | Phase 07 P08 | 4 min | 2 tasks | 7 files |
 | Phase 06 P19 | 4min | 3 tasks | 6 files |
 | Phase 08 P01 | 6min | 3 tasks | 8 files |
+| Phase 08 P02 | 6min | 2 tasks | 37 files |
 
 ## Accumulated Context
 
@@ -321,6 +322,7 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-19: compact card status row is min-h-6 and lets a badge wrap inside the card, so no status badge can be clipped by the card's overflow-hidden
 - [Phase 08]: Band model for straightened spine thickness (S*cos|tilt|); rotated-rectangle inversion rejected
 - [Phase 08]: Spine tilt not stored or logged (no reader; avoids a migration)
+- [Phase 08]: Local demo builds verify with SECRETS_FILE minus discogsUsername; rule h flags the public GitHub handle in the header link (deferred)
 
 ### Pending Todos
 
@@ -346,8 +348,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-29T23:15:17.581Z
-Stopped at: Completed 08-01-PLAN.md
+Last session: 2026-10-29T23:22:52.954Z
+Stopped at: Completed 08-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

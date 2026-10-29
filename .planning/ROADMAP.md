@@ -40,14 +40,14 @@ Full details: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md)
 **Depends on:** Phase 7
 **Source:** Promoted from backlog 999.1 (Phase 02 UAT Test 4, deferred 2026-10-20)
 **Problem:** Crops of tilted spines are axis-aligned boxes, so they sit at a slant and neighbouring spines bleed in; `crop.ts` only rotates in 90-degree steps
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans executed
 
 Plans:
 **Wave 1**
 - [x] 08-01-PLAN.md — Tracer: local tilt estimate plus band-model straightened cut through cutSpine in the scan job; confidence rule; edge fit and real-photo guard
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 08-02-PLAN.md — Re-cut and rebuild the demo with cutSpine; developer tilt report with before/after montages over all saved real reads
+- [x] 08-02-PLAN.md — Re-cut and rebuild the demo with cutSpine; developer tilt report with before/after montages over all saved real reads
 
 ## Backlog
 
