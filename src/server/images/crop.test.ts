@@ -13,7 +13,7 @@ import {
   LAYOUTS,
   makeSyntheticShelf,
 } from '../../../test/fixtures/vision/synthetic-shelf.mjs';
-import { barScene } from '../../../test/helpers/bar-scene';
+import { barScene, stackScene } from '../../../test/helpers/bar-scene';
 import {
   type Box,
   cropSpine,
@@ -481,6 +481,22 @@ describe('cutSpine', () => {
       },
     );
   }
+
+  it.each([
+    [30, 3],
+    [30, 5],
+    [30, 8],
+    [45, 5],
+    [45, 8],
+  ])(
+    'a %s px spine in a packed stack at %s degrees is straightened',
+    async (thickness, angle) => {
+      const { raw, box, size } = await stackScene(angle, thickness);
+      const crop = await cutSpine(raw, box, size, 'horizontal');
+      expect(crop.tilt).not.toBeNull();
+      expect(Math.abs((crop.tilt as number) - angle)).toBeLessThanOrEqual(0.5);
+    },
+  );
 
   const tilted = makeSyntheticShelf(LAYOUTS.tiltedShelf);
   const tiltedRaw = tilted.then((s) => rawOf(s.jpeg));

@@ -203,6 +203,28 @@ export function straightCut(
 
 /** Long edge of the greyscale downscale the tilt is estimated on. */
 export const TILT_EST_MAX_EDGE = 512;
+/**
+ * The downscale keeps at least this many pixels across the spine. A thin
+ * spine in a packed shelf squeezed to 11 to 21 px across reads as 0 degrees.
+ */
+export const TILT_EST_MIN_SHORT = 64;
+/** Hard cap on the downscale's long edge, so the estimate stays cheap. */
+export const TILT_EST_LONG_CAP = 2048;
+
+/**
+ * Scale of the tilt-estimation downscale: a 512 px long edge, raised so the
+ * short side keeps TILT_EST_MIN_SHORT px, never past the long-edge cap and
+ * never upscaled.
+ */
+export function tiltEstScale(region: Region): number {
+  const long = Math.max(region.width, region.height);
+  const short = Math.min(region.width, region.height);
+  return Math.min(
+    1,
+    Math.max(TILT_EST_MAX_EDGE / long, TILT_EST_MIN_SHORT / short),
+    TILT_EST_LONG_CAP / long,
+  );
+}
 
 /** Estimates the tilt of the spine in a source region (see tilt.ts). */
 export async function estimateRegionTilt(
@@ -210,10 +232,7 @@ export async function estimateRegionTilt(
   region: Region,
   horizontal: boolean,
 ): Promise<TiltEstimate | null> {
-  const scale = Math.min(
-    1,
-    TILT_EST_MAX_EDGE / Math.max(region.width, region.height),
-  );
+  const scale = tiltEstScale(region);
   const { data, info } = await sharp(source.data, {
     raw: {
       width: source.width,
