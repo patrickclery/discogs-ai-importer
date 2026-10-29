@@ -43,7 +43,10 @@ Full details: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md)
 **Plans:** 2 plans
 
 Plans:
+**Wave 1**
 - [ ] 08-01-PLAN.md — Tracer: local tilt estimate plus band-model straightened cut through cutSpine in the scan job; confidence rule; edge fit and real-photo guard
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 08-02-PLAN.md — Re-cut and rebuild the demo with cutSpine; developer tilt report with before/after montages over all saved real reads
 
 ## Backlog
