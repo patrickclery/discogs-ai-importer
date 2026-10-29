@@ -42,6 +42,11 @@ Filled in by the planner/executor from the PLAN.md tasks. Behaviour → test map
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| 08-01-01 | 01 | 1 | BACKLOG-999.1: tilted spine scanned end to end gives level, neighbour-free crops | T-08-01, T-08-02 | Out-of-image regions and non-finite angles never reach sharp; fallback is today's cut | e2e integration (tracer) | `npx vitest run src/server/jobs/handlers/scan-photo.test.ts src/server/images/` | ✅ extend (scan-photo.test.ts new describe; tiltedShelf in synthetic-shelf.mjs) | ⬜ pending |
+| 08-01-02 | 01 | 1 | BACKLOG-999.1: no clear angle, under 1 degree or over 25 degrees means today's cut | T-08-02 | trustedTilt rejects NaN, Infinity, low drop and high rival | unit | `npx vitest run src/server/images/tilt.test.ts` | ❌ W0 (created in this task) | ⬜ pending |
+| 08-01-03 | 01 | 1 | BACKLOG-999.1: edge fit, no fill, orientations, byte-identical fallback, real-photo band model | T-08-01 | straightCut returns null rather than clamping when even the unpadded cut leaves the image | unit + integration | `npx vitest run src/server/images/` | ✅ extend (crop.test.ts) | ⬜ pending |
+| 08-02-01 | 02 | 2 | BACKLOG-999.1: demo re-cut and rebuilt under the crop-bytes limit | T-08-04 | verifyExport and src/demo fixture checks (no metadata, budget) | dev script + export check | `npx vitest run --config vitest.demo.config.ts scripts/demo/build-assets.demo.ts && npx vitest run src/demo && node scripts/demo/build-demo.ts` | ✅ | ⬜ pending |
+| 08-02-02 | 02 | 2 | BACKLOG-999.1: thresholds hold on all saved real reads; UAT montages | T-08-05 | Spike config always run with the file path (no live calls) | dev script | `npx vitest run --config vitest.spike.config.ts scripts/spike/tilt-report.spike.ts` | ❌ created in this task | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
