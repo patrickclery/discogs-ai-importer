@@ -365,10 +365,12 @@ Every spine of `calibrationPortrait`, `calibrationLandscape`, `calibrationHeavy`
 | A2 | Claude draws band-style boxes on most photos (seen on the Opus/high read of cd-spines). | Pitfall 1 | On strongly tilted photos where Claude draws true bounding boxes, the cut includes some neighbour on the long sides. That is the same as today, not worse. |
 | A3 | The estimation cost of about 0.75 s per 61-spine photo is acceptable for a background job. | Summary | A slower scan. Tuning knobs: `keep 0.25`, long edge 384, coarse step 2°. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should the IMG_3554–3559 fixtures also be checked?** They have saved reads (`test/fixtures/vision/spike/img-355x.*.json`) and the HEICs are present locally. A developer-only check over all 7 photos would strengthen A1 and A2. Recommendation: one optional dev script or `.demo.ts`-style test, not part of `pnpm test`, that prints per-spine tilt/drop/rival plus a montage of before/after crops for the owner's UAT.
+   RESOLVED: plan 08-02 Task 2 adds the developer-only tilt report over every saved real read, with before/after montages.
 2. **Wording of "derived from the axis-aligned box and the angle".** The band formula satisfies it. The planner should state explicitly that the inversion formula is rejected, so the executor does not "fix" it back.
+   RESOLVED: plan 08-01 states the inversion is rejected and requires a doc comment saying so next to the band formula.
 
 ## Environment Availability
 
