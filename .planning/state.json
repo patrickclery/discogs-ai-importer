@@ -1,28 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.1 — Demo & Polish",
-  "phases": [
-    {
-      "number": "5",
-      "name": "Stubbed Demo Site",
-      "status": "complete"
-    },
-    {
-      "number": "6",
-      "name": "Bulk Canada auto-import with compact review cards",
-      "status": "complete"
-    },
-    {
-      "number": "7",
-      "name": "Match the patrickclery.com/awesomer color palette",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v1.1",
+  "phases": [],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 8 of 3 · executing"
   },
-  "updated_at": "2026-10-28T19:39:16.290Z"
+  "updated_at": "2026-10-29T23:15:16.957Z"
 }

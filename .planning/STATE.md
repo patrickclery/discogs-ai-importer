@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v1.1
 current_phase: 8
 current_phase_name: Straighten tilted spine crops
-status: Awaiting next milestone
-stopped_at: Phase 7 complete — all phases complete
-last_updated: "2026-10-29T23:08:11.848Z"
-last_activity: 2026-10-28
-last_activity_desc: Milestone v1.1 completed and archived
-state_head: 2cc7ad07e8f65ecfd01cdb1d74254219b30bf9dd
+status: executing
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-10-29T23:15:17.601Z"
+last_activity: 2026-10-29
+last_activity_desc: Phase 8 execution started
+state_head: 9c5812463c67c9cef50ac11fdb8fba95c589ce7b
 progress:
   total_phases: 3
   completed_phases: 4
@@ -24,14 +24,14 @@ milestone_name: Demo & Polish
 See: .planning/PROJECT.md (updated 2026-10-28)
 
 **Core value:** Photograph a shelf once and get every disc on it reliably into Discogs — with the spine image always visible next to what the AI read, so mistakes are easy to see and fix.
-**Current focus:** Planning next milestone (v1.1 shipped 2026-10-28)
+**Current focus:** Phase 8 — Straighten tilted spine crops
 
 ## Current Position
 
-Phase: 8 (Straighten tilted spine crops) — READY TO EXECUTE
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-28 — Milestone v1.1 completed and archived
+Phase: 8 (Straighten tilted spine crops) — EXECUTING
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-10-29 — Phase 8 execution started
 
 ## Performance Metrics
 
@@ -137,6 +137,7 @@ Last activity: 2026-10-28 — Milestone v1.1 completed and archived
 | Phase 07 P07 | 5min | 2 tasks | 7 files |
 | Phase 07 P08 | 4 min | 2 tasks | 7 files |
 | Phase 06 P19 | 4min | 3 tasks | 6 files |
+| Phase 08 P01 | 6min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -318,6 +319,8 @@ Recent decisions affecting current work:
 - [Phase 07]: Buttons pin font-sans in the shared base so Plex never cascades into buttons inside AlertDescription
 - [Phase 07]: Numerals for shared Claude CLI and Discogs cards live inside the components so app and demo order match
 - [Phase 06]: 06-19: compact card status row is min-h-6 and lets a badge wrap inside the card, so no status badge can be clipped by the card's overflow-hidden
+- [Phase 08]: Band model for straightened spine thickness (S*cos|tilt|); rotated-rectangle inversion rejected
+- [Phase 08]: Spine tilt not stored or logged (no reader; avoids a migration)
 
 ### Pending Todos
 
@@ -343,8 +346,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-26T23:18:10.423Z
-Stopped at: Phase 7 complete — all phases complete
+Last session: 2026-10-29T23:15:17.581Z
+Stopped at: Completed 08-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
