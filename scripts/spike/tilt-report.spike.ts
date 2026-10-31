@@ -14,7 +14,6 @@ import path from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
 import { expect, it } from 'vitest';
 import {
-  CROP_SOURCE,
   SPINE_MEDIA_KINDS,
   VISION_MAX_EDGE,
   VISION_MAX_TOKENS,
@@ -27,11 +26,7 @@ import {
   padBox,
   scaleBox,
 } from '@/server/images/crop';
-import {
-  type NormalizedImage,
-  normalizeImage,
-  type RawImage,
-} from '@/server/images/normalize';
+import { cropSourceFor, normalizeImage } from '@/server/images/normalize';
 import {
   TILT_MIN_DEG,
   TILT_RANGE_DEG,
@@ -77,16 +72,6 @@ const heicFor = (name: string) =>
       ? 'cd-spines.heic'
       : `IMG_${name.slice('img-'.length)}.heic`,
   );
-
-/** cropSourceFor in scan-photo.ts: the source CROP_SOURCE names, raw RGB. */
-async function cropSourceFor(image: NormalizedImage): Promise<RawImage> {
-  if (CROP_SOURCE === 'master') return image.upright;
-  const { data, info } = await sharp(image.vision.jpeg)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height, channels: 3 };
-}
 
 /** Fits a crop inside one montage cell. */
 async function cell(webp: Buffer) {

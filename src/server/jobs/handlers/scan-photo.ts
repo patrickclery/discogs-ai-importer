@@ -1,11 +1,9 @@
 import 'server-only';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
 import { z } from 'zod';
 import type { PhotoStatus } from '@/lib/scan-types';
 import {
-  CROP_SOURCE,
   SPINE_MEDIA_KINDS,
   VISION_MAX_EDGE,
   VISION_MAX_TOKENS,
@@ -15,11 +13,11 @@ import { getDb } from '../../db/client';
 import { newId } from '../../ids';
 import { cutSpine, normalizeBox } from '../../images/crop';
 import {
+  cropSourceFor,
   ImageDecodeError,
   type ImageKind,
   type NormalizedImage,
   normalizeImage,
-  type RawImage,
 } from '../../images/normalize';
 import type { RunResult } from '../../proc/run';
 import { rawPathFor } from '../../scan/reconcile';
@@ -161,16 +159,6 @@ async function prepare(
   });
   if (!stamped) throw new Error('run left preparing during normalization');
   return { image, imagePath: resolveData(visionRel) };
-}
-
-/** The crop source CROP_SOURCE names, as raw RGB. */
-async function cropSourceFor(image: NormalizedImage): Promise<RawImage> {
-  if (CROP_SOURCE === 'master') return image.upright;
-  const { data, info } = await sharp(image.vision.jpeg)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height, channels: 3 };
 }
 
 /** Cuts every CD/unsure crop; detections keep Claude's array order. */

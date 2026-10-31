@@ -2,6 +2,7 @@ import 'server-only';
 import decodeHeic from 'heic-decode';
 import sharp, { type Metadata, type Sharp } from 'sharp';
 import {
+  CROP_SOURCE,
   THUMB_LONG_EDGE,
   VISION_JPEG_MAX_BYTES,
   VISION_JPEG_MIN_QUALITY,
@@ -230,4 +231,17 @@ export async function normalizeImage(
     vision,
     thumb: { webp, width: info.width, height: info.height },
   };
+}
+
+/**
+ * The crop source CROP_SOURCE names, as raw RGB. Shared by the scan job,
+ * the demo builder and the tilt report so they cut from the same pixels.
+ */
+export async function cropSourceFor(image: NormalizedImage): Promise<RawImage> {
+  if (CROP_SOURCE === 'master') return image.upright;
+  const { data, info } = await sharp(image.vision.jpeg)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height, channels: 3 };
 }

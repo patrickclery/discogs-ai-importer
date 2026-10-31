@@ -13,7 +13,6 @@ import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import type { DensityFlag } from '@/lib/scan-types';
 import {
-  CROP_SOURCE,
   DEFAULT_DENSITY_MAX_SPINES,
   DEFAULT_DENSITY_MIN_SHORT_SIDE_PX,
   type Legibility,
@@ -26,11 +25,7 @@ import {
   VISION_MAX_TOKENS,
 } from '@/lib/vision-contract';
 import { type Box, cutSpine, normalizeBox } from '@/server/images/crop';
-import {
-  type NormalizedImage,
-  normalizeImage,
-  type RawImage,
-} from '@/server/images/normalize';
+import { cropSourceFor, normalizeImage } from '@/server/images/normalize';
 import type { RunResult } from '@/server/proc/run';
 import { computeDensityFlags } from '@/server/vision/density';
 import { classifyVisionRun } from '@/server/vision/parse';
@@ -70,16 +65,6 @@ type ShelfSpine = {
     confidence: number;
   }>;
 };
-
-/** cropSourceFor in scan-photo.ts: the source CROP_SOURCE names, raw RGB. */
-async function cropSourceFor(image: NormalizedImage): Promise<RawImage> {
-  if (CROP_SOURCE === 'master') return image.upright;
-  const { data, info } = await sharp(image.vision.jpeg)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height, channels: 3 };
-}
 
 it('builds the sample shelf from cd-spines.heic and the saved read', async () => {
   if (!fs.existsSync(HEIC)) {
