@@ -125,7 +125,10 @@ async function writeMontage(name: string, rows: Straightened[]) {
 const fmt = (n: number, d = 2) => n.toFixed(d);
 
 it('straightened crops hold the thresholds on every saved real read', async () => {
+  // Start from an empty folder so no montage from an earlier run survives.
+  fs.rmSync(OUT, { recursive: true, force: true });
   let processed = 0;
+  const montages: string[] = [];
   const failures: string[] = [];
   for (const name of PHOTOS) {
     const heic = heicFor(name);
@@ -208,10 +211,12 @@ it('straightened crops hold the thresholds on every saved real read', async () =
       `${name}: kept ${kept}, straightened ${rows.length}, tilt ${fmt(Math.min(...tilts))}..${fmt(Math.max(...tilts))}, min drop ${fmt(Math.min(...rows.map((r) => r.drop)), 3)}, max rival ${fmt(Math.max(...rows.map((r) => r.rival)), 3)}, min ratio ${fmt(Math.min(...rows.map((r) => r.ratio)), 3)}`,
     );
     await writeMontage(name, rows);
+    montages.push(name);
   }
 
   for (const f of failures) console.log(`FINDING ${f}`);
   expect(processed).toBeGreaterThan(0);
   expect(failures).toEqual([]);
+  expect(montages).toContain('cd-spines');
   expect(fs.existsSync(path.join(OUT, 'cd-spines.png'))).toBe(true);
 });
