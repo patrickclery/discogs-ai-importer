@@ -49,16 +49,24 @@ export function normalizeBox(
 }
 
 /**
- * Pads 15% of the short side (at least 3 px) across the short axis and 2% of
- * the long side along the long axis, then clamps to the image.
+ * Today's padding of a w x h vision box: 15% of the short side (at least
+ * 3 px) across the short axis and 2% of the long side along the long axis.
  */
+export function padAmounts(
+  w: number,
+  h: number,
+): { across: number; along: number } {
+  return {
+    across: Math.max(3, Math.round(Math.min(w, h) * 0.15)),
+    along: Math.round(Math.max(w, h) * 0.02),
+  };
+}
+
+/** Pads a vision box by padAmounts, then clamps it to the image. */
 export function padBox(box: Box, visionW: number, visionH: number): Box {
   const w = box.x2 - box.x1;
   const h = box.y2 - box.y1;
-  const short = Math.min(w, h);
-  const long = Math.max(w, h);
-  const across = Math.max(3, Math.round(short * 0.15));
-  const along = Math.round(long * 0.02);
+  const { across, along } = padAmounts(w, h);
   const [px, py] = w <= h ? [across, along] : [along, across];
   return {
     x1: clamp(box.x1 - px, 0, visionW),
@@ -142,10 +150,14 @@ export type StraightCut = {
  * rotated-rectangle inversion (S*cos - L*sin) / cos(2*tilt) is rejected: it
  * halves real spines (60 to 30 px on cd-spines, RESEARCH Pitfall 1).
  *
- * Padding matches padBox, dropped (along first, then across) for a box near
- * the photo edge. The region is the bounding box of the padded cut rotated
- * about the box centre plus a 2 px margin, and the cut size is floored, so
- * no fill colour from the rotation ever reaches the cut.
+ * Padding is today's (padAmounts), given in source pixels. cutSpine passes
+ * padBox's vision-pixel amounts scaled to the source, so the 3 px floor is
+ * 3 vision pixels as today; the default computes them from this box, which
+ * is the same thing when source and vision frames match. The padding is
+ * dropped (along first, then across) for a box near the photo edge. The
+ * region is the bounding box of the padded cut rotated about the box centre
+ * plus a 2 px margin, and the cut size is floored, so no fill colour from
+ * the rotation ever reaches the cut.
  */
 export function straightCut(
   box: Box,
@@ -153,6 +165,10 @@ export function straightCut(
   orientation: TextOrientation,
   srcW: number,
   srcH: number,
+  pad: { across: number; along: number } = padAmounts(
+    box.x2 - box.x1,
+    box.y2 - box.y1,
+  ),
 ): StraightCut | null {
   const w = box.x2 - box.x1;
   const h = box.y2 - box.y1;
@@ -169,8 +185,8 @@ export function straightCut(
   // then no padding at all. Never clamp: that would let fill or a skewed
   // cut through, so a box that still does not fit is cut as today.
   const pads: Array<[number, number]> = [
-    [Math.max(3, Math.round(t * 0.15)), Math.round(l * 0.02)],
-    [Math.max(3, Math.round(t * 0.15)), 0],
+    [pad.across, pad.along],
+    [pad.across, 0],
     [0, 0],
   ];
   let fit: { a: number; b: number; region: Region } | null = null;
@@ -337,12 +353,20 @@ export async function cutSpine(
     await estimateRegionTilt(source, region, horizontal),
   );
   if (tilt !== null) {
+    // Today's padding in vision pixels, scaled to the source per axis.
+    const p = padAmounts(box.x2 - box.x1, box.y2 - box.y1);
+    const sx = to.w / vision.w;
+    const sy = to.h / vision.h;
     const cut = straightCut(
       sourceBox(box, vision, to),
       tilt,
       orientation,
       source.width,
       source.height,
+      {
+        across: p.across * (horizontal ? sy : sx),
+        along: p.along * (horizontal ? sx : sy),
+      },
     );
     const crop = cut ? await cropStraight(source, cut) : null;
     if (crop) return { ...crop, tilt };

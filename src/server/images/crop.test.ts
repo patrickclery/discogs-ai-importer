@@ -20,6 +20,7 @@ import {
   cutSpine,
   normalizeBox,
   ORIENTATION_ANGLE,
+  padAmounts,
   padBox,
   type StraightCut,
   scaleBox,
@@ -497,6 +498,24 @@ describe('cutSpine', () => {
       expect(Math.abs((crop.tilt as number) - angle)).toBeLessThanOrEqual(0.5);
     },
   );
+
+  it('pads a straightened spine as today, in vision pixels, when the source is larger', async () => {
+    // A 32 px source spine seen at half size: 16 vision px thick, so today's
+    // across padding is the 3 px floor in vision pixels, 6 source px.
+    const { raw, box } = await stackScene(5, 32);
+    const vision = { w: raw.width / 2, h: raw.height / 2 };
+    const vbox = {
+      x1: box.x1 / 2,
+      y1: box.y1 / 2,
+      x2: box.x2 / 2,
+      y2: box.y2 / 2,
+    };
+    expect(padAmounts(vbox.x2 - vbox.x1, vbox.y2 - vbox.y1).across).toBe(3);
+    const crop = await cutSpine(raw, vbox, vision, 'horizontal');
+    expect(crop.tilt).not.toBeNull();
+    const c = Math.cos(((crop.tilt as number) * Math.PI) / 180);
+    expect(crop.height).toBe(Math.floor(32 * c + 2 * 6));
+  });
 
   const tilted = makeSyntheticShelf(LAYOUTS.tiltedShelf);
   const tiltedRaw = tilted.then((s) => rawOf(s.jpeg));
