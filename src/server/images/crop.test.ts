@@ -606,3 +606,64 @@ describe('cutSpine', () => {
     }
   });
 });
+
+/** Pure-green neighbour pixels in a webp crop. */
+async function neighbourPixels(webp: Buffer): Promise<number> {
+  const { data, info } = await sharp(webp)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let n = 0;
+  for (let i = 0; i < info.width * info.height * 3; i += 3) {
+    if (data[i] < 60 && data[i + 1] > 200 && data[i + 2] < 60) n += 1;
+  }
+  return n;
+}
+
+describe('tilted spine between neighbours', () => {
+  // A 600x60 spine with pure-green neighbours 20 px off each long side,
+  // more than the 9 px across padding, all turned 12 degrees.
+  async function neighbourScene(angle: number) {
+    const svg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900">',
+      '<rect width="900" height="900" fill="#808080"/>',
+      `<g transform="rotate(${angle} 450 450)">`,
+      '<rect x="150" y="340" width="600" height="60" fill="#00ff00"/>',
+      '<rect x="150" y="420" width="600" height="60" fill="#c04040"/>',
+      '<rect x="170" y="430" width="40" height="40" fill="#f0f0f0"/>',
+      '<rect x="230" y="440" width="400" height="20" fill="#3050c0"/>',
+      '<rect x="150" y="500" width="600" height="60" fill="#00ff00"/>',
+      '</g></svg>',
+    ].join('');
+    const { data, info } = await sharp(Buffer.from(svg))
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const raw: RawImage = {
+      data,
+      width: info.width,
+      height: info.height,
+      channels: 3,
+    };
+    const box = { x1: 150, y1: 420, x2: 750, y2: 480 };
+    return { raw, box, size: { w: info.width, h: info.height } };
+  }
+
+  it('the straightened cut has no neighbour colour and no fill; today cut does have neighbour colour', async () => {
+    const { raw, box, size } = await neighbourScene(12);
+    expect(padAmounts(600, 60).across).toBeLessThan(20);
+    const { crop, fillFree } = await withoutFill((fill) =>
+      cutSpine(raw, box, size, 'horizontal', { fill }),
+    );
+    expect(crop.tilt).not.toBeNull();
+    expect(fillFree).toBe(true);
+    expect(await neighbourPixels(crop.webp)).toBe(0);
+    // Control: today's axis-aligned padded cut of the same box.
+    const today = await cropSpine(
+      raw,
+      scaleBox(padBox(box, size.w, size.h), size, size),
+      'horizontal',
+    );
+    expect(await neighbourPixels(today.webp)).toBeGreaterThan(100);
+  });
+});
