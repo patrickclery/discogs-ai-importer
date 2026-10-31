@@ -92,6 +92,34 @@ describe('estimateTilt on a tilted synthetic spine', () => {
   );
 });
 
+describe('estimateTilt options', () => {
+  async function sceneGray(angle: number) {
+    const { raw } = await barScene(angle, false);
+    const { data, info } = await sharp(raw.data, {
+      raw: { width: raw.width, height: raw.height, channels: 3 },
+    })
+      .resize(300, 300)
+      .greyscale()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return { gray: new Uint8Array(data), w: info.width, h: info.height };
+  }
+
+  it('flags the range edge when the coarse step skips +range itself', async () => {
+    // coarse 0.6 samples -25 .. 24.8; a 30 degree bar peaks at 24.8.
+    const { gray, w, h } = await sceneGray(30);
+    const e = estimateTilt(gray, w, h, true, { coarse: 0.6 });
+    expect(e?.atEdge).toBe(true);
+    expect(trustedTilt(e)).toBeNull();
+  });
+
+  it('a keep of 1 or more keeps no points instead of reading past the end', async () => {
+    const { gray, w, h } = await sceneGray(8);
+    expect(estimateTilt(gray, w, h, true, { keep: 1 })).toBeNull();
+    expect(estimateTilt(gray, w, h, true, { keep: 0.5 })).not.toBeNull();
+  });
+});
+
 describe('estimateTilt with no clear angle', () => {
   it.each([1, 2, 3])('seeded noise (seed %s) is not trusted', (seed) => {
     const w = 300;

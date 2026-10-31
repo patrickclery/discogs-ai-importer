@@ -32,7 +32,7 @@ export const TILT_MAX_RIVAL = 0.9;
 /**
  * tilt in degrees (one decimal); drop = 1 - best score at +-2 degrees over
  * the peak; rival = best coarse score more than 3 degrees away over the peak;
- * atEdge = the coarse best sat on the range limit.
+ * atEdge = the coarse best sat within half a coarse step of the range limit.
  */
 export type TiltEstimate = {
   tilt: number;
@@ -86,7 +86,9 @@ export function estimateTilt(
       mag[i] = Math.hypot(gx[i], gy[i]);
     }
   }
-  const thr = Float32Array.from(mag).sort()[Math.floor(n * keep)];
+  // keep is a quantile: clamp it so the index stays inside the array.
+  const q = Math.min(Math.max(keep, 0), 1 - 1 / n);
+  const thr = Float32Array.from(mag).sort()[Math.floor(n * q)];
 
   // Strong points, centred on the region.
   const px: number[] = [];
@@ -140,7 +142,9 @@ export function estimateTilt(
       best = deg;
     }
   }
-  const atEdge = Math.abs(best) >= range;
+  // Within half a coarse step of the limit: a step that does not divide the
+  // range evenly never samples +-range itself.
+  const atEdge = Math.abs(best) >= range - coarse / 2;
 
   // Fine search around the coarse best, clamped to the range (Pitfall 4).
   let fineBest = best;
