@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
   SPINE_MEDIA_KINDS,
   TEXT_ORIENTATIONS,
@@ -37,6 +37,8 @@ import { normalizeImage, type RawImage } from './normalize';
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const W = 1449;
 const H = 2576;
+
+type Shelf = Awaited<ReturnType<typeof makeSyntheticShelf>>;
 
 async function rawOf(jpeg: Buffer): Promise<RawImage> {
   const { data, info } = await sharp(jpeg)
@@ -97,13 +99,18 @@ describe('ORIENTATION_ANGLE', () => {
 });
 
 describe('cropSpine on synthetic spines', () => {
-  const shelf = makeSyntheticShelf(LAYOUTS.tracerShelf);
-  const raw = shelf.then((s) => rawOf(s.jpeg));
+  // Built in beforeAll, not at collection, so a failure belongs to a test.
+  let shelf: Shelf;
+  let raw: RawImage;
+  beforeAll(async () => {
+    shelf = await makeSyntheticShelf(LAYOUTS.tracerShelf);
+    raw = await rawOf(shelf.jpeg);
+  });
 
   it.each(TEXT_ORIENTATIONS)(
     '%s crop comes out horizontal with the start marker in the left third',
     async (orientation) => {
-      const { truth, width, height } = await shelf;
+      const { truth, width, height } = shelf;
       const spine = truth.find((s) => s.orientation === orientation);
       expect(spine).toBeDefined();
       if (!spine) return;
@@ -119,7 +126,7 @@ describe('cropSpine on synthetic spines', () => {
         { w: width, h: height },
         { w: width, h: height },
       );
-      const crop = await cropSpine(await raw, region, orientation);
+      const crop = await cropSpine(raw, region, orientation);
       expect(crop.width).toBeGreaterThan(crop.height);
       const mx = await markerX(crop.webp);
       expect(mx).not.toBeNull();
@@ -527,13 +534,17 @@ describe('cutSpine', () => {
     expect(crop.height).toBe(Math.floor(32 * c + 2 * 6));
   });
 
-  const tilted = makeSyntheticShelf(LAYOUTS.tiltedShelf);
-  const tiltedRaw = tilted.then((s) => rawOf(s.jpeg));
+  let tilted: Shelf;
+  let tiltedRaw: RawImage;
+  beforeAll(async () => {
+    tilted = await makeSyntheticShelf(LAYOUTS.tiltedShelf);
+    tiltedRaw = await rawOf(tilted.jpeg);
+  });
 
   it.each(TEXT_ORIENTATIONS)(
     'a tilted %s spine is straightened and reads left to right',
     async (orientation) => {
-      const { truth, width, height } = await tilted;
+      const { truth, width, height } = tilted;
       const spine = truth.find((s) => s.orientation === orientation);
       expect(spine).toBeDefined();
       if (!spine) return;
@@ -544,7 +555,7 @@ describe('cutSpine', () => {
       );
       if (!box) throw new Error('no box');
       const size = { w: width, h: height };
-      const src = await tiltedRaw;
+      const src = tiltedRaw;
       const { crop, fillFree } = await withoutFill((fill) =>
         cutSpine(src, box, size, orientation, { fill }),
       );
