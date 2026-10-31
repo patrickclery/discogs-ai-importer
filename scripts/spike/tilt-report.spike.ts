@@ -145,6 +145,7 @@ it('straightened crops hold the thresholds on every saved real read', async () =
     const to = { w: source.width, h: source.height };
     const rows: Straightened[] = [];
     let kept = 0;
+    let noFit = 0;
     for (const [position, read] of outcome.result.spines.entries()) {
       const box = normalizeBox(read.bbox, vision.w, vision.h);
       if (!box || !SPINE_MEDIA_KINDS.includes(read.media_kind)) continue;
@@ -158,8 +159,14 @@ it('straightened crops hold the thresholds on every saved real read', async () =
       const orientation = read.text_orientation;
       const today = await cropSpine(source, region, orientation);
       const cut = await cutSpine(source, box, vision, orientation);
+      const trusted = trustedTilt(est);
       if (cut.tilt === null) {
-        if (est && Math.abs(est.tilt) >= TILT_MIN_DEG && !trustedTilt(est)) {
+        if (trusted !== null) {
+          noFit += 1;
+          console.log(
+            `  ${name} #${idx} trusted but no fit: tilt ${fmt(trusted)} (cut as today, too near the photo edge)`,
+          );
+        } else if (est && Math.abs(est.tilt) >= TILT_MIN_DEG) {
           console.log(
             `  ${name} #${idx} rejected: tilt ${fmt(est.tilt)} drop ${fmt(est.drop, 3)} rival ${fmt(est.rival, 3)} atEdge ${est.atEdge}`,
           );
@@ -176,8 +183,16 @@ it('straightened crops hold the thresholds on every saved real read', async () =
         today: today.webp,
         cut: cut.webp,
       });
-      const abs = Math.abs(cut.tilt);
-      if (abs < TILT_MIN_DEG || abs > TILT_RANGE_DEG) {
+      // cutSpine must straighten by exactly the trusted estimate, which is
+      // itself inside 1..25 degrees.
+      if (cut.tilt !== trusted) {
+        failures.push(
+          `${name} #${idx}: cut tilt ${fmt(cut.tilt)} is not the trusted estimate ${trusted === null ? 'null' : fmt(trusted)}`,
+        );
+      } else if (
+        Math.abs(cut.tilt) < TILT_MIN_DEG ||
+        Math.abs(cut.tilt) > TILT_RANGE_DEG
+      ) {
         failures.push(`${name} #${idx}: tilt ${fmt(cut.tilt)} out of range`);
       }
       if (!(ratio >= MIN_RATIO)) {
@@ -188,12 +203,12 @@ it('straightened crops hold the thresholds on every saved real read', async () =
     }
 
     if (rows.length === 0) {
-      console.log(`${name}: kept ${kept}, straightened 0`);
+      console.log(`${name}: kept ${kept}, straightened 0, no fit ${noFit}`);
       continue;
     }
     const tilts = rows.map((r) => r.tilt);
     console.log(
-      `${name}: kept ${kept}, straightened ${rows.length}, tilt ${fmt(Math.min(...tilts))}..${fmt(Math.max(...tilts))}, min drop ${fmt(Math.min(...rows.map((r) => r.drop)), 3)}, max rival ${fmt(Math.max(...rows.map((r) => r.rival)), 3)}, min ratio ${fmt(Math.min(...rows.map((r) => r.ratio)), 3)}`,
+      `${name}: kept ${kept}, straightened ${rows.length}, no fit ${noFit}, tilt ${fmt(Math.min(...tilts))}..${fmt(Math.max(...tilts))}, min drop ${fmt(Math.min(...rows.map((r) => r.drop)), 3)}, max rival ${fmt(Math.max(...rows.map((r) => r.rival)), 3)}, min ratio ${fmt(Math.min(...rows.map((r) => r.ratio)), 3)}`,
     );
     await writeMontage(name, rows);
     montages.push(name);
