@@ -17,11 +17,13 @@ import { barScene, stackScene } from '../../../test/helpers/bar-scene';
 import {
   type Box,
   cropSpine,
+  cropStraight,
   cutSpine,
   normalizeBox,
   ORIENTATION_ANGLE,
   padAmounts,
   padBox,
+  type Rgb,
   type StraightCut,
   scaleBox,
   sourceBox,
@@ -64,17 +66,23 @@ async function markerX(webp: Buffer): Promise<number | null> {
   return n ? sum / n / info.width : null;
 }
 
-/** Pixels with every channel below 8 (rotation fill on a source with none). */
-async function nearBlack(webp: Buffer): Promise<number> {
-  const { data, info } = await sharp(webp)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  let n = 0;
-  for (let i = 0; i < info.width * info.height * 3; i += 3) {
-    if (data[i] < 8 && data[i + 1] < 8 && data[i + 2] < 8) n += 1;
-  }
-  return n;
+/** Two rotation fills that differ in every channel. */
+const FILLS = [
+  { r: 255, g: 0, b: 255 },
+  { r: 0, g: 255, b: 0 },
+] as const;
+
+/**
+ * Cuts twice, once per fill. Any fill pixel in the cut, even one blended
+ * into content at the edge, makes the two outputs differ; with none they are
+ * byte-identical. Returns the first cut and whether it is fill-free.
+ */
+async function withoutFill<T extends { webp: Buffer }>(
+  cut: (fill: Rgb) => Promise<T | null>,
+): Promise<{ crop: T; fillFree: boolean }> {
+  const [a, b] = await Promise.all(FILLS.map((f) => cut(f)));
+  if (!a || !b) throw new Error('no cut');
+  return { crop: a, fillFree: a.webp.equals(b.webp) };
 }
 
 describe('ORIENTATION_ANGLE', () => {
@@ -473,12 +481,14 @@ describe('cutSpine', () => {
           angle,
           orientation !== 'horizontal',
         );
-        const crop = await cutSpine(raw, box, size, orientation);
+        const { crop, fillFree } = await withoutFill((fill) =>
+          cutSpine(raw, box, size, orientation, { fill }),
+        );
         expect(crop.tilt).not.toBeNull();
         expect(Math.abs((crop.tilt as number) - angle)).toBeLessThanOrEqual(
           0.5,
         );
-        expect(await nearBlack(crop.webp)).toBe(0);
+        expect(fillFree).toBe(true);
       },
     );
   }
@@ -534,8 +544,12 @@ describe('cutSpine', () => {
       );
       if (!box) throw new Error('no box');
       const size = { w: width, h: height };
-      const crop = await cutSpine(await tiltedRaw, box, size, orientation);
+      const src = await tiltedRaw;
+      const { crop, fillFree } = await withoutFill((fill) =>
+        cutSpine(src, box, size, orientation, { fill }),
+      );
       expect(crop.tilt).not.toBeNull();
+      expect(fillFree).toBe(true);
       expect(
         Math.abs((crop.tilt as number) - (spine.tilt ?? 0)),
       ).toBeLessThanOrEqual(0.5);
@@ -543,6 +557,25 @@ describe('cutSpine', () => {
       expect((await markerX(crop.webp)) as number).toBeLessThan(1 / 3);
     },
   );
+
+  it('the fill check sees fill when a cut reaches the rotated corners', async () => {
+    const { raw, box } = await barScene(12, false);
+    const cut = straightCut(box, 12, 'horizontal', raw.width, raw.height);
+    if (!cut) throw new Error('no cut');
+    // Ask for the whole rotated canvas, corners and all.
+    const c = Math.cos((12 * Math.PI) / 180);
+    const s = Math.sin((12 * Math.PI) / 180);
+    const { width: rw, height: rh } = cut.region;
+    const wide = {
+      ...cut,
+      cutW: Math.floor(rw * c + rh * s),
+      cutH: Math.floor(rw * s + rh * c),
+    };
+    const { fillFree } = await withoutFill((fill) =>
+      cropStraight(raw, wide, fill),
+    );
+    expect(fillFree).toBe(false);
+  });
 
   it('cuts every axis-aligned tracer spine byte-identically to today', async () => {
     const shelf = await makeSyntheticShelf(LAYOUTS.tracerShelf);

@@ -113,6 +113,10 @@ export async function cropSpine(
 
 type RawSource = { data: Buffer; width: number; height: number; channels: 3 };
 
+export type Rgb = { r: number; g: number; b: number };
+/** Background of the straightening rotation in production. */
+export const ROTATION_FILL: Rgb = { r: 0, g: 0, b: 0 };
+
 /**
  * Maps a box between two frames as floats with no rounding, so the centre
  * of a straightened cut is not biased by scaleBox's outward rounding
@@ -278,11 +282,14 @@ export async function estimateRegionTilt(
  * Cuts a StraightCut from a raw source: extract the region, rotate it ONCE
  * by the combined angle (sharp keeps only the last rotate of a pipeline,
  * RESEARCH Pitfall 2), then take the centred cut from the exact rotated
- * size in a second pipeline. Null when the cut does not fit.
+ * size in a second pipeline. Null when the cut does not fit. `fill` is the
+ * rotation background; it never reaches a correct cut, and tests pass a
+ * colour found nowhere else to prove it.
  */
 export async function cropStraight(
   source: RawSource,
   cut: StraightCut,
+  fill: Rgb = ROTATION_FILL,
 ): Promise<{ webp: Buffer; width: number; height: number } | null> {
   const { region } = cut;
   if (
@@ -301,7 +308,7 @@ export async function cropStraight(
     },
   })
     .extract(region)
-    .rotate(cut.angle, { background: { r: 0, g: 0, b: 0 } })
+    .rotate(cut.angle, { background: fill })
     .raw()
     .toBuffer({ resolveWithObject: true });
   const left = Math.round((rot.info.width - cut.cutW) / 2);
@@ -340,6 +347,7 @@ export async function cutSpine(
   box: Box,
   vision: { w: number; h: number },
   orientation: TextOrientation,
+  opts: { fill?: Rgb } = {},
 ): Promise<{
   webp: Buffer;
   width: number;
@@ -368,7 +376,7 @@ export async function cutSpine(
         along: p.along * (horizontal ? sx : sy),
       },
     );
-    const crop = cut ? await cropStraight(source, cut) : null;
+    const crop = cut ? await cropStraight(source, cut, opts.fill) : null;
     if (crop) return { ...crop, tilt };
   }
   return { ...(await cropSpine(source, region, orientation)), tilt: null };

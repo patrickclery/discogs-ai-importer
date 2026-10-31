@@ -572,7 +572,11 @@ describe('runScanPhoto failure modes', () => {
   });
 });
 
-/** Background rows (every channel within 40 of #262626) from each end of a column. */
+/**
+ * Background rows (every channel within 16 of #262626) from each end of a
+ * column. The band excludes black, so black rotation fill at a crop's edge
+ * is not mistaken for background margin.
+ */
 function edgeRows(
   raw: Buffer,
   width: number,
@@ -582,13 +586,31 @@ function edgeRows(
   const x = Math.min(width - 1, Math.round(width * xFrac));
   const bg = (y: number) => {
     const i = (y * width + x) * 3;
-    return [0, 1, 2].every((c) => Math.abs(raw[i + c] - 38) <= 40);
+    return [0, 1, 2].every((c) => Math.abs(raw[i + c] - 38) <= 16);
   };
   let top = 0;
   while (top < height && bg(top)) top += 1;
   let bottom = 0;
   while (bottom < height && bg(height - 1 - bottom)) bottom += 1;
   return { top, bottom };
+}
+
+/** Border pixels (first and last row and column) outside the background band. */
+function nonBackgroundBorder(raw: Buffer, width: number, height: number) {
+  const bg = (x: number, y: number) => {
+    const i = (y * width + x) * 3;
+    return [0, 1, 2].every((c) => Math.abs(raw[i + c] - 38) <= 16);
+  };
+  let n = 0;
+  for (let x = 0; x < width; x += 1) {
+    if (!bg(x, 0)) n += 1;
+    if (!bg(x, height - 1)) n += 1;
+  }
+  for (let y = 1; y < height - 1; y += 1) {
+    if (!bg(0, y)) n += 1;
+    if (!bg(width - 1, y)) n += 1;
+  }
+  return n;
 }
 
 describe('runScanPhoto on a tilted shelf', () => {
@@ -661,6 +683,8 @@ describe('runScanPhoto on a tilted shelf', () => {
       expect(b.bottom).toBeGreaterThanOrEqual(4);
       expect(Math.abs(a.top - b.top)).toBeLessThanOrEqual(2);
       expect(Math.abs(a.bottom - b.bottom)).toBeLessThanOrEqual(2);
+      // No black rotation fill at the corners: the whole border is margin.
+      expect(nonBackgroundBorder(data, info.width, info.height)).toBe(0);
     }
   });
 });
