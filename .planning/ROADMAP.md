@@ -4,6 +4,7 @@
 
 - ✅ **v1 MVP** — Phases 1-4 (shipped 2026-10-23)
 - ✅ **v1.1 Demo & Polish** — Phases 5-7 (shipped 2026-10-28)
+- ✅ **v1.2 Straight Spines** — Phase 8 (shipped 2026-11-01)
 
 ## Phases
 
@@ -30,24 +31,14 @@ Full details: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md)
 
 </details>
 
-### Next milestone (not yet named)
+<details>
+<summary>✅ v1.2 Straight Spines (Phase 8) — SHIPPED 2026-11-01</summary>
 
-- [x] Phase 8: Straighten tilted spine crops (completed 2026-11-01)
+- [x] Phase 8: Straighten tilted spine crops (2/2 plans) — completed 2026-11-01
 
-### Phase 8: Straighten tilted spine crops
+Full details: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md)
 
-**Goal:** A tilted spine's crop is rotated so its text runs perfectly horizontal and neighbouring spines no longer bleed into it
-**Depends on:** Phase 7
-**Source:** Promoted from backlog 999.1 (Phase 02 UAT Test 4, deferred 2026-10-20)
-**Problem:** Crops of tilted spines are axis-aligned boxes, so they sit at a slant and neighbouring spines bleed in; `crop.ts` only rotates in 90-degree steps
-**Plans:** 2/2 plans complete
-
-Plans:
-**Wave 1**
-- [x] 08-01-PLAN.md — Tracer: local tilt estimate plus band-model straightened cut through cutSpine in the scan job; confidence rule; edge fit and real-photo guard
-
-**Wave 2** *(blocked on Wave 1 completion)*
-- [x] 08-02-PLAN.md — Re-cut and rebuild the demo with cutSpine; developer tilt report with before/after montages over all saved real reads
+</details>
 
 ## Backlog
 

@@ -1,5 +1,14 @@
 # Milestones
 
+## v1.2 Straight Spines (Shipped: 2026-11-01)
+
+**Phases completed:** 1 phase, 2 plans, 5 tasks
+
+**Key accomplishments:**
+- Tilted spines are now cut level: a local projection-profile estimate on Sobel gradient energy, a band-model cut and one combined sharp rotate, all behind `cutSpine`, with today's byte-identical cut as the fallback.
+
+---
+
 ## v1.1 Demo & Polish (Shipped: 2026-10-28)
 
 **Phases completed:** 3 phases, 36 plans, 28 tasks
@@ -21,7 +30,6 @@
 - In-memory demo bulk import (startBulk) that resolves each pick at its readyAt from canned pressing outcomes, with the demo read model emitting the same spine.bulk, response.bulk (shared summarizeRun), Fallback and status-lane fields as the real one
 - A `Fallback {k}` toggle in the /spines filter bar, saved in the URL as `?fallback=1`. It uses 06-04's server filter to list only the spines whose bulk import used another country. It comes with a "No fallbacks" empty state, an updated combined-filters empty state, and server-rendered initial data on both the app and demo pages.
 - The /spines status tabs now wrap onto extra lines as separate outlined buttons, so All through Failed are all on screen at phone width (G-06-9).
-
 
 **Closeout:** override_closeout (all phases verified passed; 2 open items acknowledged)
 
