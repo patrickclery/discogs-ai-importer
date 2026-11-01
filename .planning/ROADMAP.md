@@ -32,7 +32,7 @@ Full details: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md)
 
 ### Next milestone (not yet named)
 
-- [ ] Phase 8: Straighten tilted spine crops
+- [x] Phase 8: Straighten tilted spine crops (completed 2026-11-01)
 
 ### Phase 8: Straighten tilted spine crops
 
@@ -40,7 +40,7 @@ Full details: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md)
 **Depends on:** Phase 7
 **Source:** Promoted from backlog 999.1 (Phase 02 UAT Test 4, deferred 2026-10-20)
 **Problem:** Crops of tilted spines are axis-aligned boxes, so they sit at a slant and neighbouring spines bleed in; `crop.ts` only rotates in 90-degree steps
-**Plans:** 2/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 **Wave 1**

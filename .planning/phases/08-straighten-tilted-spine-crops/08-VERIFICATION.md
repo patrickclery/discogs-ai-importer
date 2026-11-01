@@ -1,7 +1,7 @@
 ---
 phase: 08-straighten-tilted-spine-crops
 verified: 2026-10-31T07:39:22Z
-status: human_needed
+status: passed
 score: 12/12 must-haves verified
 covered_files:
   - ".planning/phases/08-straighten-tilted-spine-crops/08-01-PLAN.md"
