@@ -255,6 +255,12 @@ function readAuth(
     reason: null,
   };
   if (!loggedIn) return { state: 'logged-out', ...base };
+  // A Bedrock, Vertex or other cloud provider bills that cloud account, not
+  // the plan, whatever the login method. No apiProvider field (older CLIs)
+  // keeps the claude.ai rule below.
+  if (apiProvider && apiProvider !== 'firstParty') {
+    return { state: 'other', ...base };
+  }
   if (authMethod === 'claude.ai') return { state: 'subscription', ...base };
   // A setup-token OAuth token (CLAUDE_CODE_OAUTH_TOKEN, which buildClaudeEnv
   // keeps on purpose) only exists for Claude subscription accounts and bills

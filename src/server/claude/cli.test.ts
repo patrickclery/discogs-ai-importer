@@ -373,6 +373,56 @@ describe('getClaudeCliStatus', () => {
     expect(isClaudeReady(await getClaudeCliStatus())).toBe(false);
     fake.setMode('logged-out');
     expect(isClaudeReady(await getClaudeCliStatus())).toBe(false);
+    fake.setMode('oauth-token');
+    expect(isClaudeReady(await getClaudeCliStatus())).toBe(true);
+  });
+
+  it.each(['bedrock', 'vertex'])(
+    'mode oauth-token on apiProvider %s is not a subscription',
+    async (provider) => {
+      fake.setMode('oauth-token');
+      process.env.FAKE_CLAUDE_API_PROVIDER = provider;
+      const s = await getClaudeCliStatus();
+      expect(s.auth.state).toBe('other');
+      expect(s.auth.authMethod).toBe('oauth_token');
+      expect(isClaudeReady(s)).toBe(false);
+    },
+  );
+
+  it('mode oauth-token with no apiProvider is not a subscription', async () => {
+    fake.setMode('oauth-token');
+    process.env.FAKE_CLAUDE_API_PROVIDER = 'omit';
+    const s = await getClaudeCliStatus();
+    expect(s.auth.state).toBe('other');
+    expect(isClaudeReady(s)).toBe(false);
+  });
+
+  it('a non-firstParty apiProvider is other even for claude.ai; claude.ai with no apiProvider stays a subscription', async () => {
+    process.env.FAKE_CLAUDE_API_PROVIDER = 'vertex';
+    expect((await getClaudeCliStatus()).auth.state).toBe('other');
+    clearClaudeCliStatusCache();
+    process.env.FAKE_CLAUDE_API_PROVIDER = 'omit';
+    expect((await getClaudeCliStatus()).auth.state).toBe('subscription');
+  });
+
+  it('mode oauth-token keeps API-billing env out of the child and reports it by name', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-CANARY-0123456789zz';
+    process.env.ANTHROPIC_AUTH_TOKEN = 'CANARY-TOKEN-AUTH';
+    fake.setMode('oauth-token');
+    const s = await getClaudeCliStatus();
+    expect(s.auth.state).toBe('subscription');
+    expect(s.apiKeyInEnv).toBe(true);
+    expect(s.apiBillingEnv).toEqual([
+      'ANTHROPIC_API_KEY',
+      'ANTHROPIC_AUTH_TOKEN',
+    ]);
+    const entries = fake.log();
+    expect(entries.length).toBeGreaterThan(0);
+    for (const e of entries) {
+      expect(e.env.ANTHROPIC_API_KEY).toBe(false);
+      expect(e.env.ANTHROPIC_AUTH_TOKEN).toBe(false);
+    }
+    expect(JSON.stringify(s)).not.toContain('CANARY');
   });
 
   it('returns the cached object within maxAgeMs without spawning; maxAgeMs 0 always spawns', async () => {
@@ -546,6 +596,24 @@ describe('testClaude', () => {
     expect(calls[0].cwd).not.toBe(fs.realpathSync(os.tmpdir()));
     expect(calls[0].env.ANTHROPIC_API_KEY).toBe(false);
     expect(calls[0].env.DISCOGS_CONSUMER_SECRET).toBe(false);
+  });
+
+  it('mode oauth-token answers through the subscription with exactly one -p call', async () => {
+    fake.setMode('oauth-token');
+    const res = await testClaude({ model: 'claude-opus-5-5' });
+    expect(res.ok).toBe(true);
+    if (res.ok)
+      expect(res.message).toContain('answered through your subscription');
+    expect(promptCalls().length).toBe(1);
+  });
+
+  it('mode oauth-token on a non-firstParty provider returns not-subscription without a -p call', async () => {
+    fake.setMode('oauth-token');
+    process.env.FAKE_CLAUDE_API_PROVIDER = 'bedrock';
+    const res = await testClaude({ model: 'claude-opus-5-5' });
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.kind).toBe('not-subscription');
+    expect(promptCalls().length).toBe(0);
   });
 
   it('CLAUDE_BIN missing returns not-installed', async () => {
