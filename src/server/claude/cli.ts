@@ -88,9 +88,11 @@ export function buildClaudeEnv(
 }
 
 // Only these fields survive parsing; email and org fields are dropped here.
+// apiProvider is parsed only to classify the login and is never returned.
 const AuthStatusSchema = z.object({
   loggedIn: z.boolean(),
   authMethod: z.string().nullish(),
+  apiProvider: z.string().nullish(),
   subscriptionType: z.string().nullish(),
 });
 
@@ -246,7 +248,7 @@ function readAuth(
     const detail = firstLine(res.stderr);
     return unknown(detail || 'unreadable CLI output');
   }
-  const { loggedIn, authMethod, subscriptionType } = parsed.data;
+  const { loggedIn, authMethod, apiProvider, subscriptionType } = parsed.data;
   const base = {
     authMethod: authMethod ? cut(authMethod) : null,
     subscriptionType: subscriptionType ? cut(subscriptionType) : null,
@@ -254,6 +256,13 @@ function readAuth(
   };
   if (!loggedIn) return { state: 'logged-out', ...base };
   if (authMethod === 'claude.ai') return { state: 'subscription', ...base };
+  // A setup-token OAuth token (CLAUDE_CODE_OAUTH_TOKEN, which buildClaudeEnv
+  // keeps on purpose) only exists for Claude subscription accounts and bills
+  // the plan, but only on the first-party API, so a missing or other
+  // apiProvider is not accepted (D-18, WR-06).
+  if (authMethod === 'oauth_token' && apiProvider === 'firstParty') {
+    return { state: 'subscription', ...base };
+  }
   return { state: 'other', ...base };
 }
 

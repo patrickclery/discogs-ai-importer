@@ -32,6 +32,7 @@ const ENV_KEYS = [
   'FAKE_CLAUDE_MODE',
   'FAKE_CLAUDE_LOG',
   'FAKE_CLAUDE_ERROR_TEXT',
+  'FAKE_CLAUDE_API_PROVIDER',
   'ANTHROPIC_API_KEY',
   'ANTHROPIC_AUTH_TOKEN',
   'DISCOGS_CONSUMER_KEY',
@@ -278,6 +279,23 @@ describe('getClaudeCliStatus', () => {
     const s = await getClaudeCliStatus();
     expect(s.auth.state).toBe('other');
     expect(s.auth.authMethod).toBe('api_key');
+  });
+
+  it('mode oauth-token (claude setup-token / CLAUDE_CODE_OAUTH_TOKEN) on firstParty is a subscription with no subscriptionType', async () => {
+    fake.setMode('oauth-token');
+    const s = await getClaudeCliStatus();
+    expect(s.installed).toBe(true);
+    expect(s.auth).toEqual({
+      state: 'subscription',
+      authMethod: 'oauth_token',
+      subscriptionType: null,
+      reason: null,
+    });
+    expect(isClaudeReady(s)).toBe(true);
+    const json = JSON.stringify(s);
+    expect(json).not.toContain(FAKE_EMAIL);
+    expect(json).not.toContain(FAKE_ORG);
+    expect(json).not.toContain('fake-org-0000');
   });
 
   it('mode status-hang gives unknown with a reason mentioning the timeout', async () => {

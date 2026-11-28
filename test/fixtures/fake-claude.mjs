@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Stand-in for the Claude Code CLI, used by unit tests and verify-claude-cli.
 // Never contacts anything. Behavior is chosen by FAKE_CLAUDE_MODE:
-//   ok (default) | logged-out | api-key | status-hang | login-error | error |
+//   ok (default) | logged-out | api-key | oauth-token | status-hang |
+//   login-error | error |
 //   hang | bad-json | vision | vision-refused | vision-max-turns |
 //   vision-invalid | vision-retries
 // vision: requires --json-schema, --effort and exactly one --add-dir holding
@@ -13,6 +14,10 @@
 //   vision-max-turns  is_error, subtype error_max_turns, exit 1
 //   vision-invalid    success with structured_output { spines: 'nope' }
 //   vision-retries    is_error, subtype error_max_structured_output_retries
+// oauth-token: a `claude setup-token` login (authMethod oauth_token, no
+// subscriptionType key at all).
+// FAKE_CLAUDE_API_PROVIDER, when set, replaces apiProvider in auth status
+// (default firstParty); the value omit removes the apiProvider key.
 // FAKE_CLAUDE_STDERR, when set, is written to stderr by every -p call.
 // When FAKE_CLAUDE_LOG is set, one JSON line per invocation is appended to
 // that file recording argv, cwd, pid and which sensitive variables the
@@ -158,21 +163,30 @@ if (args[0] === 'auth' && args[1] === 'status') {
   if (mode === 'status-hang') {
     hang();
   } else {
-    print({
+    const authStatus = {
       loggedIn: mode !== 'logged-out',
       authMethod:
         mode === 'logged-out'
           ? 'none'
           : mode === 'api-key'
             ? 'api_key'
-            : 'claude.ai',
-      apiProvider: 'firstParty',
+            : mode === 'oauth-token'
+              ? 'oauth_token'
+              : 'claude.ai',
+      apiProvider: process.env.FAKE_CLAUDE_API_PROVIDER || 'firstParty',
       email: 'fake-owner@example.invalid',
       orgId: 'fake-org-0000',
       orgName: 'Fake Org Name',
-      subscriptionType:
-        mode === 'api-key' || mode === 'logged-out' ? null : 'max',
-    });
+    };
+    if (process.env.FAKE_CLAUDE_API_PROVIDER === 'omit') {
+      delete authStatus.apiProvider;
+    }
+    // The real CLI omits subscriptionType for a setup-token login.
+    if (mode !== 'oauth-token') {
+      authStatus.subscriptionType =
+        mode === 'api-key' || mode === 'logged-out' ? null : 'max';
+    }
+    print(authStatus);
     process.exit(mode === 'logged-out' ? 1 : 0);
   }
 } else if (args[0] === '-p') {
