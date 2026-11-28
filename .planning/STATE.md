@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.2
 status: Awaiting next milestone
 stopped_at: Phase 8 complete — all phases complete
-last_updated: "2026-11-01T22:03:37.389Z"
-last_activity: 2026-11-01
+last_updated: "2026-11-28T23:52:28.911Z"
+last_activity: 2026-11-28
 last_activity_desc: Milestone v1.2 completed and archived
-state_head: 8f916f5bfb954c4457fd7d13a86faa858037ea43
+state_head: 4dd18459b6c91be8d390bc13caa31d4ca932df9f
+milestone_name: Demo & Polish
+current_phase: 8
 progress:
   total_phases: 3
   completed_phases: 4
   total_plans: 2
   completed_plans: 50
-milestone_name: Demo & Polish
-current_phase: 8
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 Phase: Milestone v1.2 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-11-01 — Milestone v1.2 completed and archived
+Last activity: 2026-11-28 - Completed quick task 261128-om1: Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription
 
 ## Performance Metrics
 
@@ -331,6 +331,12 @@ None.
 ### Blockers/Concerns
 
 - [Phase 4]: Light research. Verify folder-0 POST behaviour and duplicate-instance creation on a real account
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261128-om1 | Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription | 2026-11-28 | 4dd1845 | [261128-om1-treat-claude-cli-oauth-token-auth-setup-](./quick/261128-om1-treat-claude-cli-oauth-token-auth-setup-/) |
 
 ## Deferred Items
 
