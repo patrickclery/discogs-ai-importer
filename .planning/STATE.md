@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.2
 status: Awaiting next milestone
 stopped_at: Phase 8 complete — all phases complete
-last_updated: "2026-11-28T23:52:28.911Z"
+last_updated: "2026-12-03T00:19:52.448Z"
 last_activity: 2026-11-28
 last_activity_desc: Milestone v1.2 completed and archived
-state_head: 4dd18459b6c91be8d390bc13caa31d4ca932df9f
+state_head: 736a31d4edf16f390741a55e6c20c124eebc7c34
 milestone_name: Demo & Polish
 current_phase: 8
 progress:
@@ -337,6 +337,7 @@ None.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261128-om1 | Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription | 2026-11-28 | 4dd1845 | [261128-om1-treat-claude-cli-oauth-token-auth-setup-](./quick/261128-om1-treat-claude-cli-oauth-token-auth-setup-/) |
+| 2 | Reconcile stale backlog/todo statuses (999.1-999.4, repo-link todo) | 2026-12-02 | 736a31d | — |
 
 ## Deferred Items
 
@@ -345,12 +346,16 @@ Items acknowledged and deferred at milestone close, most recent first:
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
 | debug_session | search-uses-only-catno | awaiting_human_verify (re-record demo spines 01, 02, 07, 22, 59) | 2026-10-28 | v1.1 |
-| todo | 2026-10-28-add-github-repo-link-icon-to-top-bar.md | pending | 2026-10-28 | v1.1 |
+| todo | 2026-10-28-add-github-repo-link-icon-to-top-bar.md | done (00e6343) | 2026-10-28 | v1.1 |
 | debug_session | wrong-match-import-recovery | diagnosed | 2026-10-23 | v1 |
 | debug_session | long-photo-name-overflow (fixed by 04-15) | diagnosed | 2026-10-23 | v1 |
 | debug_session | escape-saves-draft-on-first-edit | diagnosed | 2026-10-23 | v1 |
 | debug_session | refresh-alert-never-clears | diagnosed | 2026-10-23 | v1 |
 | debug_session | couldnt-refresh-alert-never-clears | diagnosed | 2026-10-23 | v1 |
+| backlog | 999.1 straighten tilted spine crops | done (Phase 8, v1.2) | 2026-10-20 | v1 |
+| backlog | 999.2 sticky photo filter bar on /spines | done (spines-filter-bar.tsx is sticky) | 2026-10-20 | v1 |
+| backlog | 999.3 manual UAT: orphan Re-attach / Dismiss spine | pending manual UAT | 2026-10-20 | v1 |
+| backlog | 999.4 manual UAT: Re-scan from failed upload row, narrow Re-scan icon, Use new read | pending manual UAT | 2026-10-20 | v1 |
 
 ## Session Continuity
 

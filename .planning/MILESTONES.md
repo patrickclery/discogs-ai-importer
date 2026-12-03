@@ -64,6 +64,6 @@
 - Phase 4: 4 owner overrides in 04-VERIFICATION.md (WR-06 status rule, CR-01 check-only Change match ×2, UAT test 5 accepted without a browser check).
 - 5 diagnosed debug sessions acknowledged as deferred (see STATE.md Deferred Items).
 
-**Known tech debt:** see `milestones/v1-MILESTONE-AUDIT.md` (undo import deferred, match ranking, migrations only at boot, Phase 2 backlog 999.1–999.4).
+**Known tech debt:** see `milestones/v1-MILESTONE-AUDIT.md` (undo import deferred, match ranking, migrations only at boot, Phase 2 backlog: 999.1 and 999.2 since done, 999.3 and 999.4 still need manual UAT).
 
 ---
