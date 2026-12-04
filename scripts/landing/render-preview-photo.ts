@@ -14,7 +14,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const CROP = { left: 830, top: 580, width: 470, height: 639 };
+const CROP = { left: 25, top: 1400, width: 570, height: 775 };
 
 const jpeg = await sharp(path.join(root, 'demo/assets/vision.jpg'))
   .extract(CROP)

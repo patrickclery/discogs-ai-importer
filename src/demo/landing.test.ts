@@ -441,11 +441,11 @@ describe('landing graphic', () => {
 
   it('reads the five albums highlighted in the photo', () => {
     for (const album of [
-      'A Much Better Tomorrow',
-      'Amethyst Rock Star',
-      'Personal Journals',
-      'Supermodified',
-      'Bleach',
+      'Dr. Octagonecologyst',
+      'a.k.a. I-D-I-O-T',
+      'The Campfire Headphase',
+      'God Loves Ugly',
+      'Dead Dogs Two',
     ]) {
       expect(SVG).toContain(`>${album}</text>`);
     }
