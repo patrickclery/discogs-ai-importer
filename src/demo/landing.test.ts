@@ -445,7 +445,7 @@ describe('landing graphic', () => {
       'a.k.a. I-D-I-O-T',
       'The Campfire Headphase',
       'God Loves Ugly',
-      'Dead Dogs Two',
+      'Big Dada · 2001',
     ]) {
       expect(SVG).toContain(`>${album}</text>`);
     }
