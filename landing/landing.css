@@ -215,13 +215,6 @@ h1 {
   height: auto;
   margin-top: var(--sp-md);
   border-radius: 8px;
-  box-shadow: 10px 10px 0 var(--violet);
-}
-
-@media (min-width: 800px) {
-  .hero-picture {
-    box-shadow: 16px 16px 0 var(--violet);
-  }
 }
 
 .actions {
