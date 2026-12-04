@@ -6,10 +6,10 @@ current_phase: 8
 current_phase_name: Plyrix-style landing page with the demo moved to its own URL
 status: verifying
 stopped_at: Completed 09-04-PLAN.md
-last_updated: "2026-12-04T03:41:33.714Z"
+last_updated: "2026-12-04T16:41:36.050Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 9 execution started
-state_head: a46f5ff7cd72e8756abd1210ad4b598b291cc53d
+state_head: c70e663ff4d4ebde9664a99c409164f562299b54
 progress:
   total_phases: 1
   completed_phases: 4
@@ -350,6 +350,7 @@ None.
 |---|-------------|------|--------|-----------|
 | 261128-om1 | Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription | 2026-11-28 | 4dd1845 | [261128-om1-treat-claude-cli-oauth-token-auth-setup-](./quick/261128-om1-treat-claude-cli-oauth-token-auth-setup-/) |
 | 2 | Reconcile stale backlog/todo statuses (999.1-999.4, repo-link todo) | 2026-12-02 | 736a31d | — |
+| 3 | Move the landing hero graphic above the demo and GitHub buttons | 2026-12-04 | c70e663 | — |
 
 ## Deferred Items
 

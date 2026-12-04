@@ -107,6 +107,15 @@ describe('landing page hero', () => {
     expect(HTML).toContain(`<p class="lead">${LEAD}</p>`);
   });
 
+  it('shows the graphic after the lead and before the hero buttons', () => {
+    const lead = HTML.indexOf('<p class="lead">');
+    const picture = HTML.indexOf('class="hero-picture"');
+    const actions = HTML.indexOf('<div class="actions">');
+    expect(lead).toBeGreaterThan(-1);
+    expect(picture).toBeGreaterThan(lead);
+    expect(actions).toBeGreaterThan(picture);
+  });
+
   it('links the demo and the source from the hero buttons', () => {
     expect(HTML).toContain(
       `<a class="button button-primary" href="${DEMO_BASE}/">Try the live demo</a>`,
