@@ -5,6 +5,7 @@
 - ✅ **v1 MVP** — Phases 1-4 (shipped 2026-10-23)
 - ✅ **v1.1 Demo & Polish** — Phases 5-7 (shipped 2026-10-28)
 - ✅ **v1.2 Straight Spines** — Phase 8 (shipped 2026-11-01)
+- 🚧 **v1.3 Landing Page** — Phase 9 (in progress)
 
 ## Phases
 
@@ -39,6 +40,30 @@ Full details: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md)
 Full details: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md)
 
 </details>
+
+### 🚧 v1.3 Landing Page (in progress)
+
+- [ ] Phase 9: Plyrix-style landing page with the demo moved to its own URL
+
+### Phase 9: Plyrix-style landing page with the demo moved to its own URL
+
+**Goal:** `patrickclery.com/discogs-ai-importer/` opens on a real landing page in the style of the Plyrix page (`patrickclery.com/plyrix/`), built around the three-step graphic (take a photo of the CD spines, process it with AI, import into your Discogs library), and the interactive demo lives at its own URL on patrickclery.com that the landing page links to
+**Requirements**: TBD
+**Depends on:** Phase 8
+**Source:** Requested 2026-12-03, after the three-step graphic went onto the patrickclery.com project card
+**Starting points:**
+- The graphic: `public/images/discogs-ai-importer-preview.svg` in the `patrickclery.github.io` repo (animated SVG, 960x540, with a reduced-motion still)
+- The card copy already on patrickclery.com: headline "Add a whole stack of CDs to Discogs with one photo." and its lead
+- The Plyrix page is the model for layout and tone
+- The demo is currently served at the project's GitHub Pages root and rebuilt on every push to `master`
+**Open questions for planning:**
+- The demo's new URL (for example `/discogs-ai-importer/demo/`) and whether the old demo deep links should redirect
+- Whether the landing page is a route in this app's static export or a separate static page deployed beside it
+- Updating the patrickclery.com card's "Live Demo" link and the README demo link to the new URL
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 9 to break down)
 
 ## Backlog
 

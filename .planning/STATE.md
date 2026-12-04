@@ -1,13 +1,13 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.2
-status: Awaiting next milestone
-stopped_at: Phase 8 complete — all phases complete
+milestone: v1.3
+status: Milestone v1.3 started
+stopped_at: Phase 9 added — not planned yet
 last_updated: "2026-12-03T00:19:52.448Z"
-last_activity: 2026-11-28
-last_activity_desc: Milestone v1.2 completed and archived
+last_activity: 2026-12-03
+last_activity_desc: Milestone v1.3 opened and Phase 9 added
 state_head: 736a31d4edf16f390741a55e6c20c124eebc7c34
-milestone_name: Demo & Polish
+milestone_name: Landing Page
 current_phase: 8
 progress:
   total_phases: 3
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-28)
 
 **Core value:** Photograph a shelf once and get every disc on it reliably into Discogs — with the spine image always visible next to what the AI read, so mistakes are easy to see and fix.
-**Current focus:** Phase 8 — Straighten tilted spine crops
+**Current focus:** Phase 9 — Plyrix-style landing page with the demo moved to its own URL
 
 ## Current Position
 
-Phase: Milestone v1.2 complete
+Phase: 9 — not planned yet
 Plan: —
-Status: Awaiting next milestone
+Status: Milestone v1.3 (Landing Page) started
 Last activity: 2026-11-28 - Completed quick task 261128-om1: Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription
 
 ## Performance Metrics
@@ -146,6 +146,7 @@ Last activity: 2026-11-28 - Completed quick task 261128-om1: Treat Claude CLI oa
 
 - Phase 5 added: Stubbed Demo Site — public demo with Claude and Discogs fully stubbed (2026-10-23)
 - Phase 6 added: Bulk Canada auto-import with compact review cards (2026-10-23)
+- Milestone v1.3 (Landing Page) opened and Phase 9 added: Plyrix-style landing page with the demo moved to its own URL (2026-12-03)
 
 ### Decisions
 
