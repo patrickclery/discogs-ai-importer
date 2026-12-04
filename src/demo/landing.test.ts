@@ -417,3 +417,44 @@ describe('landing graphic', () => {
     expect(SVG).toContain('.anim');
   });
 });
+
+describe('landing social preview', () => {
+  it('ships og.png as a 1200x675 PNG', () => {
+    const png = fs.readFileSync(path.join(LANDING_DIR, 'og.png'));
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(675);
+  });
+
+  it('copies og.png to the artifact root and every shipped file exists', () => {
+    expect(LANDING_FILES).toContain('og.png');
+    for (const name of LANDING_FILES) {
+      expect(
+        fs.existsSync(path.join(LANDING_DIR, name)),
+        `missing landing/${name}`,
+      ).toBe(true);
+    }
+  });
+
+  it('has every Open Graph and Twitter card tag with its exact value', () => {
+    expect(metaContent('property', 'og:type')).toBe('website');
+    expect(metaContent('property', 'og:site_name')).toBe('Discogs AI Importer');
+    expect(metaContent('property', 'og:title')).toBe(H1);
+    expect(metaContent('property', 'og:description')).toBe(DESCRIPTION);
+    expect(metaContent('property', 'og:url')).toBe(CANONICAL);
+    expect(metaContent('property', 'og:image')).toBe(`${CANONICAL}og.png`);
+    expect(metaContent('property', 'og:image:width')).toBe('1200');
+    expect(metaContent('property', 'og:image:height')).toBe('675');
+    expect(metaContent('property', 'og:image:alt')).toBe(ALT);
+    expect(metaContent('name', 'twitter:card')).toBe('summary_large_image');
+  });
+
+  it('keeps og:title equal to the h1 and og:image:alt equal to the img alt', () => {
+    const h1 = HTML.match(/<h1>([^<]+)<\/h1>/)?.[1];
+    const alt = HTML.match(
+      /<img [^>]*class="hero-picture"[^>]*alt="([^"]*)"/,
+    )?.[1];
+    expect(metaContent('property', 'og:title')).toBe(h1);
+    expect(metaContent('property', 'og:image:alt')).toBe(alt);
+  });
+});

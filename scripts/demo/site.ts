@@ -19,13 +19,14 @@ export const SITE_BASE = '/discogs-ai-importer';
 export const DEMO_BASE = `${SITE_BASE}/demo`;
 
 /**
- * The exact files copied from landing/ to the artifact root. Plan 02 adds
- * og.png.
+ * The exact files copied from landing/ to the artifact root. og.png is the
+ * social preview, rendered by hand from preview.svg (scripts/landing/render-og.ts).
  */
 export const LANDING_FILES: readonly string[] = [
   'index.html',
   'landing.css',
   'preview.svg',
+  'og.png',
 ];
 
 /** A stub route: lowercase path segments, each followed by a slash. */
