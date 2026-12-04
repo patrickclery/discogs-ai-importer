@@ -314,8 +314,12 @@ describe('verifySite', () => {
       put(path.join(site, 'favicon.ico'), 'ico');
       put(path.join(site, '__next._tree.txt'), 'x');
       const failures = site_().failures;
-      expect(failures).toContain('[j] out/_next/x.js is not part of the site layout');
-      expect(failures).toContain('[j] out/favicon.ico is not part of the site layout');
+      expect(failures).toContain(
+        '[j] out/_next/x.js is not part of the site layout',
+      );
+      expect(failures).toContain(
+        '[j] out/favicon.ico is not part of the site layout',
+      );
       expect(failures).toContain(
         '[j] out/__next._tree.txt is not part of the site layout',
       );
@@ -345,24 +349,27 @@ describe('verifySite', () => {
 
     it('fails an og.png of the wrong size or format', () => {
       put(path.join(site, 'og.png'), pngHeader(1200, 630));
-      expect(site_().failures).toContain('[k] out/og.png is not a 1200x675 PNG');
+      expect(site_().failures).toContain(
+        '[k] out/og.png is not a 1200x675 PNG',
+      );
       put(path.join(site, 'og.png'), Buffer.from('not a png at all'));
-      expect(site_().failures).toContain('[k] out/og.png is not a 1200x675 PNG');
+      expect(site_().failures).toContain(
+        '[k] out/og.png is not a 1200x675 PNG',
+      );
     });
 
     it('fails a script element or inline handler in the landing page or a stub', () => {
       put(path.join(site, 'index.html'), `${LANDING_HTML}<SCRIPT>1</SCRIPT>`);
-      expect(site_().failures).toContain('[k] out/index.html contains a script');
+      expect(site_().failures).toContain(
+        '[k] out/index.html contains a script',
+      );
       put(path.join(site, 'index.html'), LANDING_HTML);
       const stub = path.join(site, 'upload', 'index.html');
       put(stub, `${renderStub('upload/')}<script>1</script>`);
       expect(site_().failures).toContain(
         '[k] out/upload/index.html contains a script',
       );
-      put(
-        stub,
-        renderStub('upload/').replace('<body', '<body ONLOAD="x()"'),
-      );
+      put(stub, renderStub('upload/').replace('<body', '<body ONLOAD="x()"'));
       expect(site_().failures).toContain(
         '[k] out/upload/index.html contains a script',
       );
@@ -462,7 +469,9 @@ describe('verifySite', () => {
       expect(failures).toContain(
         '[g] out/index.html mentions a family photo (IMG_35/img-35)',
       );
-      expect(failures).toContain("[d] out/landing.css contains 'child_process'");
+      expect(failures).toContain(
+        "[d] out/landing.css contains 'child_process'",
+      );
     });
   });
 

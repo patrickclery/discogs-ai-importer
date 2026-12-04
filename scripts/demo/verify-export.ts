@@ -1,14 +1,25 @@
-// Checks a demo static export before it can be published (D-03, D-06, D-18,
-// T-05-01..03, T-05-08). Every rule fails with a short message naming it and
-// never prints a secret value. Rule i: the demo stays dark-only (Phase 7).
+// Checks a site artifact before it can be published (D-03, D-06, D-18,
+// T-05-01..03, T-05-08, T-09-09..11). The artifact is the landing page at the
+// root and the Next demo export under demo/. verifyExport checks the export
+// (rules a-i, run on out/demo); verifySite checks the whole artifact (rules
+// j-n: layout, landing assets, redirect stubs, root pages, shared scans).
+// Every rule fails with a short message naming it and never prints a secret
+// value. Rule i: the demo stays dark-only (Phase 7).
 //   node scripts/demo/verify-export.ts [--out ./out] [--next ./.next] [--secrets ./secrets.json]
+// --out is the artifact root: <out>/demo gets rules a-i and <out> gets j-n.
 // The secrets file defaults to $SECRETS_FILE or ./secrets.json, like the app.
-// build-demo.ts calls verifyExport() after every build. Node built-ins only.
+// build-demo.ts calls both after every build. Node built-ins only.
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  DEMO_BASE,
+  LANDING_FILES,
+  renderStub,
+  SITE_BASE,
+  stubRoutes,
+} from './site.ts';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..');
-const BASE = '/discogs-ai-importer';
 const CROPS_MAX_BYTES = 1_650_000;
 const FORBIDDEN_STRINGS = [
   'better-sqlite3',
@@ -175,6 +186,90 @@ export type VerifyResult = {
   secretValues?: number;
 };
 
+type Fail = (rule: string, msg: string) => void;
+type SecretValue = { key: string; buf: Buffer };
+
+/**
+ * Secret values to scan for (rule h): the secrets file's string values and
+ * the SECRET_ENV_VARS values. Keys are named in messages, values never.
+ */
+function collectSecretValues(
+  secretsPath: string | null,
+  env: EnvMap,
+  fail: Fail,
+): SecretValue[] {
+  const secrets: Array<[string, string]> = [];
+  if (secretsPath && fs.existsSync(secretsPath)) {
+    try {
+      const found: Array<[string, string]> = [];
+      stringValues(readJson(secretsPath), '', found);
+      for (const [k, v] of found) secrets.push([`key ${k}`, v]);
+    } catch {
+      fail('h', 'secrets file exists but is not readable JSON; cannot scan');
+    }
+  }
+  for (const name of SECRET_ENV_VARS) {
+    const v = env[name]?.trim();
+    if (v) secrets.push([`env ${name}`, v]);
+  }
+  return secrets
+    .filter(([, v]) => v.length >= SECRET_MIN_LENGTH)
+    .map(([key, v]) => ({ key, buf: Buffer.from(v, 'utf8') }));
+}
+
+/**
+ * Rules d, g and h for one file, shared by the demo export and the site's
+ * root files so both follow one policy: no server code, no HEIC or family
+ * photo, no secret value or secret-shaped string. `label` is the folder
+ * name used in messages (out, out/demo).
+ */
+function scanFile(
+  label: string,
+  rel: string,
+  buf: Buffer,
+  ext: string,
+  secretValues: SecretValue[],
+  fail: Fail,
+): void {
+  const text = TEXT_EXT.has(ext) ? buf.toString('utf8') : null;
+
+  // d. no server code in the bundle
+  if (text !== null) {
+    for (const s of FORBIDDEN_STRINGS) {
+      if (text.includes(s)) fail('d', `${label}/${rel} contains '${s}'`);
+    }
+    if (SERVER_ACTION_RE.test(text)) {
+      fail('d', `${label}/${rel} contains a server action reference`);
+    }
+  }
+
+  // g. never the HEIC original or the owner's mother's photos (D-06)
+  if (ext === '.heic' || ext === '.heif') {
+    fail('g', `${label}/${rel} is a HEIC/HEIF file`);
+  }
+  if (text !== null && (text.includes('IMG_35') || text.includes('img-35'))) {
+    fail('g', `${label}/${rel} mentions a family photo (IMG_35/img-35)`);
+  }
+
+  // h. no secret value anywhere (binary files included), and no
+  // secret-shaped string in any text file
+  for (const s of secretValues) {
+    if (buf.includes(s.buf)) {
+      fail('h', `secret value of ${s.key} found in ${label}/${rel}`);
+    }
+  }
+  if (text !== null) {
+    for (const p of SECRET_PATTERNS) {
+      if (p.re.test(text)) {
+        fail(
+          'h',
+          `${label}/${rel} contains a secret-shaped string (${p.label})`,
+        );
+      }
+    }
+  }
+}
+
 export function verifyExport(opts: {
   outDir: string;
   nextDir: string;
@@ -182,9 +277,12 @@ export function verifyExport(opts: {
   repoRoot?: string;
   /** Source of SECRET_ENV_VARS values; defaults to process.env. */
   env?: EnvMap;
+  /** Folder name used in messages; 'out' by default, 'out/demo' in a site. */
+  label?: string;
 }): VerifyResult {
   const failures: string[] = [];
-  const fail = (rule: string, msg: string) => failures.push(`[${rule}] ${msg}`);
+  const fail: Fail = (rule, msg) => failures.push(`[${rule}] ${msg}`);
+  const label = opts.label ?? 'out';
   const outDir = path.resolve(opts.outDir);
   if (!fs.existsSync(outDir) || !fs.statSync(outDir).isDirectory()) {
     fail('a', `export folder ${outDir} does not exist`);
@@ -198,16 +296,16 @@ export function verifyExport(opts: {
   for (const route of demoPageRoutes(opts.repoRoot ?? REPO)) {
     const page = route === '/' ? 'index.html' : `${route}index.html`;
     if (!fs.existsSync(path.join(outDir, page))) {
-      fail('a', `missing page out/${page}`);
+      fail('a', `missing page ${label}/${page}`);
     }
   }
   if (!fs.existsSync(path.join(outDir, '404.html'))) {
-    fail('a', 'missing out/404.html');
+    fail('a', `missing ${label}/404.html`);
   }
 
   // b. no route handler output
   if (fs.existsSync(path.join(outDir, 'api'))) {
-    fail('b', 'out/api exists (route handlers leaked into the export)');
+    fail('b', `${label}/api exists (route handlers leaked into the export)`);
   }
 
   // c. no server actions, no proxy/middleware (D-03)
@@ -236,26 +334,12 @@ export function verifyExport(opts: {
     fail('c', `middleware manifest missing or unreadable at ${mw}`);
   }
 
-  // h. secrets-file and env secret values (key names only in messages),
-  // plus secret-shaped patterns below
-  const secrets: Array<[string, string]> = [];
-  if (opts.secretsPath && fs.existsSync(opts.secretsPath)) {
-    try {
-      const found: Array<[string, string]> = [];
-      stringValues(readJson(opts.secretsPath), '', found);
-      for (const [k, v] of found) secrets.push([`key ${k}`, v]);
-    } catch {
-      fail('h', 'secrets file exists but is not readable JSON; cannot scan');
-    }
-  }
-  const env = opts.env ?? process.env;
-  for (const name of SECRET_ENV_VARS) {
-    const v = env[name]?.trim();
-    if (v) secrets.push([`env ${name}`, v]);
-  }
-  const secretValues = secrets
-    .filter(([, v]) => v.length >= SECRET_MIN_LENGTH)
-    .map(([key, v]) => ({ key, buf: Buffer.from(v, 'utf8') }));
+  // h (values): secrets-file and env secret values, key names only in messages
+  const secretValues = collectSecretValues(
+    opts.secretsPath,
+    opts.env ?? process.env,
+    fail,
+  );
 
   let cropBytes = 0;
   for (const file of files) {
@@ -264,21 +348,16 @@ export function verifyExport(opts: {
     const buf = fs.readFileSync(file);
     const text = TEXT_EXT.has(ext) ? buf.toString('utf8') : null;
 
-    // d. no server code in the bundle
-    if (text !== null) {
-      for (const s of FORBIDDEN_STRINGS) {
-        if (text.includes(s)) fail('d', `out/${rel} contains '${s}'`);
-      }
-      if (SERVER_ACTION_RE.test(text)) {
-        fail('d', `out/${rel} contains a server action reference`);
-      }
-    }
+    // d, g, h: server code, family photos, secrets
+    scanFile(label, rel, buf, ext, secretValues, fail);
 
-    // e. root-relative URLs carry the basePath (RESEARCH Pitfall 7)
+    // e. root-relative URLs carry the demo's basePath (RESEARCH Pitfall 7).
+    // The export lives under demo/, so the prefix is DEMO_BASE; a page that
+    // still carries the old /discogs-ai-importer/ prefix fails.
     if (ext === '.html' && text !== null) {
       for (const m of text.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)) {
-        if (!m[1].startsWith(`${BASE}/`)) {
-          fail('e', `out/${rel} has a URL without the basePath: ${m[1]}`);
+        if (!m[1].startsWith(`${DEMO_BASE}/`)) {
+          fail('e', `${label}/${rel} has a URL without the basePath: ${m[1]}`);
         }
       }
     }
@@ -287,31 +366,9 @@ export function verifyExport(opts: {
     if (rel.startsWith('demo-assets/')) {
       const a = rel.slice('demo-assets/'.length);
       if (!ASSET_ALLOW.some((re) => re.test(a))) {
-        fail('f', `out/${rel} is not an allowed demo asset`);
+        fail('f', `${label}/${rel} is not an allowed demo asset`);
       }
       if (a.startsWith('crops/')) cropBytes += buf.byteLength;
-    }
-
-    // g. never the HEIC original or the owner's mother's photos (D-06)
-    if (ext === '.heic' || ext === '.heif') {
-      fail('g', `out/${rel} is a HEIC/HEIF file`);
-    }
-    if (text !== null && (text.includes('IMG_35') || text.includes('img-35'))) {
-      fail('g', `out/${rel} mentions a family photo (IMG_35/img-35)`);
-    }
-
-    // h. no secret value anywhere (binary files included), and no
-    // secret-shaped string in any text file
-    for (const s of secretValues) {
-      if (buf.includes(s.buf)) {
-        fail('h', `secret value of ${s.key} found in out/${rel}`);
-      }
-    }
-    if (text !== null) {
-      for (const p of SECRET_PATTERNS) {
-        if (p.re.test(text))
-          fail('h', `out/${rel} contains a secret-shaped string (${p.label})`);
-      }
     }
   }
   // i. the demo stays dark-only (Phase 7): every layout-rendered page has
@@ -335,7 +392,7 @@ export function verifyExport(opts: {
     if (!htmlHasDarkClass(html) && !(metaOk && hasDarkColorSchemeMeta(html))) {
       fail(
         'i',
-        `export is not dark-only: <html> lacks the dark class (out/${page})`,
+        `export is not dark-only: <html> lacks the dark class (${label}/${page})`,
       );
     }
   }
@@ -355,15 +412,172 @@ export function verifyExport(opts: {
   };
 }
 
+/** True when the buffer is a PNG whose IHDR says width x height. */
+function isPngOfSize(buf: Buffer, width: number, height: number): boolean {
+  return (
+    buf.length >= 24 &&
+    buf.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) &&
+    buf.subarray(12, 16).toString('ascii') === 'IHDR' &&
+    buf.readUInt32BE(16) === width &&
+    buf.readUInt32BE(20) === height
+  );
+}
+
+/** A script element or an inline on* event handler attribute (any case). */
+const SCRIPT_RE = /<script\b|<[a-z][^>]*\son[a-z]+\s*=/i;
+/** CSS that would load something from outside the stylesheet. */
+const CSS_EXTERNAL_RE = /@import|@font-face|url\(/i;
+
+/**
+ * Checks the whole site artifact (landing page at the root, demo export
+ * under demo/). verifyExport on <out>/demo covers the export itself.
+ *   j  layout: only demo/, the landing files, 404.html and the stubs at the root
+ *   k  landing assets: present, og.png is 1200x675, no script, no external CSS
+ *   l  stubs: each equals the generated redirect and its demo page exists
+ *   m  root pages: URLs under the site base, dark-only
+ *   n  the shared scans (rules d, g, h) on every file outside demo/
+ */
+export function verifySite(opts: {
+  outDir: string;
+  secretsPath: string | null;
+  repoRoot?: string;
+  env?: EnvMap;
+}): VerifyResult {
+  const failures: string[] = [];
+  const fail: Fail = (rule, msg) => failures.push(`[${rule}] ${msg}`);
+  const outDir = path.resolve(opts.outDir);
+  if (!fs.existsSync(outDir) || !fs.statSync(outDir).isDirectory()) {
+    fail('j', `site folder ${outDir} does not exist`);
+    return { ok: false, failures, files: 0 };
+  }
+  const demoDir = path.join(outDir, 'demo');
+  if (!fs.existsSync(demoDir) || !fs.statSync(demoDir).isDirectory()) {
+    fail('j', 'out/demo is missing');
+    return { ok: false, failures, files: 0 };
+  }
+  const stubs = stubRoutes(demoPageRoutes(opts.repoRoot ?? REPO));
+  const stubPages = stubs.map((route) => `${route}index.html`);
+  const rootFiles = listFiles(outDir)
+    .map((f) => ({
+      file: f,
+      rel: path.relative(outDir, f).split(path.sep).join('/'),
+    }))
+    .filter(({ rel }) => rel !== 'demo' && !rel.startsWith('demo/'));
+  const read = (rel: string): string | null => {
+    const file = path.join(outDir, rel);
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  };
+
+  // j. the layout: nothing at the root but what the site puts there
+  if (fs.existsSync(path.join(outDir, 'api'))) fail('j', 'out/api exists');
+  const allowed = new Set<string>([...LANDING_FILES, '404.html', ...stubPages]);
+  for (const { rel } of rootFiles) {
+    if (!allowed.has(rel))
+      fail('j', `out/${rel} is not part of the site layout`);
+  }
+
+  // k. landing assets
+  for (const name of LANDING_FILES) {
+    if (!fs.existsSync(path.join(outDir, name)))
+      fail('k', `missing out/${name}`);
+  }
+  const og = path.join(outDir, 'og.png');
+  if (fs.existsSync(og) && !isPngOfSize(fs.readFileSync(og), 1200, 675)) {
+    fail('k', 'out/og.png is not a 1200x675 PNG');
+  }
+  for (const rel of ['index.html', ...stubPages]) {
+    const html = read(rel);
+    if (html !== null && SCRIPT_RE.test(html)) {
+      fail('k', `out/${rel} contains a script`);
+    }
+  }
+  const css = read('landing.css');
+  if (css !== null && CSS_EXTERNAL_RE.test(css)) {
+    fail('k', 'out/landing.css loads an external resource');
+  }
+
+  // l. stubs: the generated redirect, pointing at a page that was exported
+  for (const route of stubs) {
+    const rel = `${route}index.html`;
+    if (read(rel) !== renderStub(route)) {
+      fail('l', `out/${rel} is not the generated redirect stub`);
+    }
+    if (!fs.existsSync(path.join(demoDir, rel))) {
+      fail('l', `out/${rel} redirects to a demo page that was not exported`);
+    }
+  }
+
+  // m. root pages: URLs under the site base, dark-only
+  const rootPages: Array<{ rel: string; darkClassOk: boolean }> = [
+    { rel: 'index.html', darkClassOk: false },
+    { rel: '404.html', darkClassOk: true },
+    ...stubPages.map((rel) => ({ rel, darkClassOk: false })),
+  ];
+  for (const { rel, darkClassOk } of rootPages) {
+    const html = read(rel);
+    if (html === null) continue;
+    for (const m of html.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)) {
+      if (!m[1].startsWith(`${SITE_BASE}/`)) {
+        fail('m', `out/${rel} has a URL outside the site base: ${m[1]}`);
+      }
+    }
+    if (
+      !hasDarkColorSchemeMeta(html) &&
+      !(darkClassOk && htmlHasDarkClass(html))
+    ) {
+      fail('m', `out/${rel} is not dark-only`);
+    }
+  }
+
+  // n. the shared scans (rules d, g, h) on everything outside demo/
+  const secretValues = collectSecretValues(
+    opts.secretsPath,
+    opts.env ?? process.env,
+    fail,
+  );
+  for (const { file, rel } of rootFiles) {
+    scanFile(
+      'out',
+      rel,
+      fs.readFileSync(file),
+      path.extname(file).toLowerCase(),
+      secretValues,
+      fail,
+    );
+  }
+
+  return {
+    ok: failures.length === 0,
+    failures,
+    files: rootFiles.length,
+    secretValues: secretValues.length,
+  };
+}
+
+function scannedSuffix(r: VerifyResult): string {
+  return r.secretValues === undefined
+    ? ''
+    : ` (${r.secretValues} known secret values, ${SECRET_PATTERNS.length} secret patterns)`;
+}
+
 /** Print the result; true when every rule passed. */
 export function reportVerify(r: VerifyResult): boolean {
   for (const f of r.failures) console.error(`[verify-export] FAIL ${f}`);
   if (r.ok) {
-    const scanned =
-      r.secretValues === undefined
-        ? ''
-        : ` (${r.secretValues} known secret values, ${SECRET_PATTERNS.length} secret patterns)`;
-    console.log(`[verify-export] PASS: ${r.files} files, rules a-i${scanned}`);
+    console.log(
+      `[verify-export] PASS: ${r.files} files, rules a-i${scannedSuffix(r)}`,
+    );
+  }
+  return r.ok;
+}
+
+/** Print the site result; true when every rule passed. */
+export function reportSite(r: VerifyResult): boolean {
+  for (const f of r.failures) console.error(`[verify-site] FAIL ${f}`);
+  if (r.ok) {
+    console.log(
+      `[verify-site] PASS: ${r.files} files, rules j-n${scannedSuffix(r)}`,
+    );
   }
   return r.ok;
 }
@@ -388,9 +602,20 @@ function parseArgs(argv: string[]) {
 
 if (import.meta.main) {
   try {
-    if (!reportVerify(verifyExport(parseArgs(process.argv.slice(2))))) {
-      process.exit(1);
-    }
+    const o = parseArgs(process.argv.slice(2));
+    // Report both so one run shows every failure.
+    const exportOk = reportVerify(
+      verifyExport({
+        outDir: path.join(o.outDir, 'demo'),
+        label: 'out/demo',
+        nextDir: o.nextDir,
+        secretsPath: o.secretsPath,
+      }),
+    );
+    const siteOk = reportSite(
+      verifySite({ outDir: o.outDir, secretsPath: o.secretsPath }),
+    );
+    if (!exportOk || !siteOk) process.exit(1);
   } catch (err) {
     console.error(`[verify-export] ${(err as Error).message}`);
     process.exit(1);
