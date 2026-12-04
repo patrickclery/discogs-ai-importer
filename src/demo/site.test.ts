@@ -375,6 +375,50 @@ describe('verifySite', () => {
       );
     });
 
+    it('fails inline handlers with a slash separator or a quoted value', () => {
+      const shapes = [
+        '<svg/onload=alert(1)>',
+        '<img src=x/onerror=alert(1)>',
+        '<svg onload=alert(1)>',
+        "<img src='x'onerror='alert(1)'>",
+        '<a title="a>b" onclick="x()">x</a>',
+        '<div\nonclick\n=\n"x()">x</div>',
+      ];
+      for (const shape of shapes) {
+        put(path.join(site, 'index.html'), `${LANDING_HTML}${shape}`);
+        expect(site_().failures, shape).toContain(
+          '[k] out/index.html contains a script',
+        );
+      }
+    });
+
+    it('fails a javascript: URL in any quoting style or encoding', () => {
+      const shapes = [
+        '<a href="javascript:alert(1)">x</a>',
+        "<a href='javascript:alert(1)'>x</a>",
+        '<a href=javascript:alert(1)>x</a>',
+        '<a href=" JavaScript:alert(1)">x</a>',
+        '<a href="java&#115;cript:alert(1)">x</a>',
+        '<a href="java\tscript:alert(1)">x</a>',
+        '<iframe src="javascript:alert(1)"></iframe>',
+        '<form action="javascript:alert(1)"></form>',
+      ];
+      for (const shape of shapes) {
+        put(path.join(site, 'index.html'), `${LANDING_HTML}${shape}`);
+        expect(site_().failures, shape).toContain(
+          '[k] out/index.html contains a script',
+        );
+      }
+    });
+
+    it('does not mistake prose or a data: icon for a script', () => {
+      put(
+        path.join(site, 'index.html'),
+        `${LANDING_HTML}<link rel="icon" href="data:,"><p title="turn on=yes">no javascript: here, on the web</p>`,
+      );
+      expect(site_().failures).toEqual([]);
+    });
+
     it('fails a landing stylesheet that loads an external resource', () => {
       for (const css of [
         '@import "x.css";',
@@ -425,6 +469,86 @@ describe('verifySite', () => {
       expect(site_().failures).toContain(
         '[m] out/settings/index.html has a URL outside the site base: /landing.css',
       );
+    });
+
+    it('fails single-quoted, unquoted and spaced src/href outside the site base', () => {
+      const shapes: Array<[string, string]> = [
+        ["<a href='/other/'>x</a>", '/other/'],
+        ['<a href=/other/>x</a>', '/other/'],
+        ['<a href = "/other/">x</a>', '/other/'],
+        ["<img src='/other/x.png'>", '/other/x.png'],
+        ['<a href=//evil.example/x>x</a>', '//evil.example/x'],
+        ['<form action="/other/post"></form>', '/other/post'],
+        ['<video poster=/other/p.png></video>', '/other/p.png'],
+      ];
+      for (const [shape, url] of shapes) {
+        put(path.join(site, 'index.html'), `${LANDING_HTML}${shape}`);
+        expect(site_().failures, shape).toContain(
+          `[m] out/index.html has a URL outside the site base: ${url}`,
+        );
+      }
+    });
+
+    it('fails srcset candidates outside the site base', () => {
+      for (const attr of ['srcset', 'SRCSET', 'imagesrcset']) {
+        put(
+          path.join(site, 'index.html'),
+          `${LANDING_HTML}<img ${attr}="${SITE_BASE}/a.png 1x, /other/b.png 2x">`,
+        );
+        expect(site_().failures, attr).toContain(
+          '[m] out/index.html has a URL outside the site base: /other/b.png',
+        );
+      }
+      put(
+        path.join(site, 'index.html'),
+        `${LANDING_HTML}<img srcset="${SITE_BASE}/a.png 1x, ${SITE_BASE}/b.png 2x">`,
+      );
+      expect(site_().failures).toEqual([]);
+    });
+
+    it('fails a meta refresh target outside the site base', () => {
+      for (const meta of [
+        '<meta http-equiv="refresh" content="0; url=/other/">',
+        "<meta http-equiv='refresh' content='0; URL=/other/'>",
+        '<meta http-equiv=refresh content="0;url=\'/other/\'">',
+        '<meta content="0; url=/other/" http-equiv="Refresh">',
+      ]) {
+        put(path.join(site, 'index.html'), `${LANDING_HTML}${meta}`);
+        expect(site_().failures, meta).toContain(
+          '[m] out/index.html has a URL outside the site base: /other/',
+        );
+      }
+    });
+
+    it('allows a meta refresh into the demo, as the generated stubs do', () => {
+      put(
+        path.join(site, 'index.html'),
+        `${LANDING_HTML}<meta http-equiv="refresh" content="0; url=${DEMO_BASE}/upload/">`,
+      );
+      expect(site_().failures).toEqual([]);
+      expect(renderStub('upload/')).toContain(
+        `<meta http-equiv="refresh" content="0; url=${DEMO_BASE}/upload/">`,
+      );
+    });
+
+    it('passes the real landing page, 404 and every generated stub', () => {
+      const real = fs.readFileSync(
+        path.join(import.meta.dirname, '..', '..', 'landing', 'index.html'),
+        'utf8',
+      );
+      put(path.join(site, 'index.html'), real);
+      expect(site_().failures).toEqual([]);
+    });
+
+    it('ignores URL-looking text inside HTML comments and inline script bodies', () => {
+      put(
+        path.join(site, '404.html'),
+        DARK_HTML(`${DEMO_BASE}/`).replace(
+          '</body>',
+          "<!-- <a href=/other/> --><script>var a=' href=/other/ ';</script></body>",
+        ),
+      );
+      expect(site_().failures).toEqual([]);
     });
 
     it('fails a landing page without the dark-only color-scheme meta', () => {

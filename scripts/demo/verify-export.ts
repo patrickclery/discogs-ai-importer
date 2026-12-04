@@ -355,9 +355,9 @@ export function verifyExport(opts: {
     // The export lives under demo/, so the prefix is DEMO_BASE; a page that
     // still carries the old /discogs-ai-importer/ prefix fails.
     if (ext === '.html' && text !== null) {
-      for (const m of text.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)) {
-        if (!m[1].startsWith(`${DEMO_BASE}/`)) {
-          fail('e', `${label}/${rel} has a URL without the basePath: ${m[1]}`);
+      for (const url of rootRelativeUrls(text)) {
+        if (!url.startsWith(`${DEMO_BASE}/`)) {
+          fail('e', `${label}/${rel} has a URL without the basePath: ${url}`);
         }
       }
     }
@@ -423,8 +423,120 @@ function isPngOfSize(buf: Buffer, width: number, height: number): boolean {
   );
 }
 
-/** A script element or an inline on* event handler attribute (any case). */
-const SCRIPT_RE = /<script\b|<[a-z][^>]*\son[a-z]+\s*=/i;
+/**
+ * Loose tripwire for a script element or an inline on* event handler. The
+ * handler may follow whitespace, a slash (`<svg/onload=...>`) or a closing
+ * quote. hasScript() adds the quote-aware attribute check on top of this.
+ */
+const SCRIPT_RE = /<script\b|<[a-z][^>]*[\s/"']on[a-z]+\s*=/i;
+
+/** One tag: its lowercased name and attributes (name lowercased, first wins). */
+interface HtmlTag {
+  tag: string;
+  attrs: Map<string, string>;
+}
+
+/**
+ * Every tag in the page, with quote-aware attribute parsing: double quoted,
+ * single quoted and unquoted values, and a `>` inside a quoted value does
+ * not end the tag. Script element bodies and comments are dropped first so
+ * inline JavaScript text is never read as markup (the script element itself
+ * is still reported, with its own attributes).
+ */
+function htmlTags(html: string): HtmlTag[] {
+  const markup = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi, '$1');
+  const out: HtmlTag[] = [];
+  const tagRe = /<([a-z][a-z0-9-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
+  for (const [, tag, rest] of markup.matchAll(tagRe)) {
+    const attrs = new Map<string, string>();
+    const attrRe =
+      /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+)))?/g;
+    for (const m of rest.matchAll(attrRe)) {
+      const name = m[1].toLowerCase();
+      if (!attrs.has(name)) attrs.set(name, m[2] ?? m[3] ?? m[4] ?? '');
+    }
+    out.push({ tag: tag.toLowerCase(), attrs });
+  }
+  return out;
+}
+
+/** A URL value with whitespace/control chars removed and entities decoded. */
+function normalizeUrl(value: string): string {
+  const char = (code: number): string =>
+    code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
+  const decoded = value
+    .replace(/&#x([0-9a-f]+);?/gi, (_, h: string) =>
+      char(Number.parseInt(h, 16)),
+    )
+    .replace(/&#([0-9]+);?/g, (_, d: string) => char(Number.parseInt(d, 10)));
+  return [...decoded]
+    .filter((ch) => (ch.codePointAt(0) ?? 0) > 32)
+    .join('')
+    .toLowerCase();
+}
+
+const URL_ATTRS = new Set([
+  'href',
+  'src',
+  'action',
+  'formaction',
+  'poster',
+  'data',
+  'background',
+  'xlink:href',
+]);
+
+/**
+ * True when the page has a script element, an inline on* handler (any quoting
+ * or separator) or a javascript:/vbscript: URL in a URL attribute.
+ */
+function hasScript(html: string): boolean {
+  if (SCRIPT_RE.test(html)) return true;
+  for (const { tag, attrs } of htmlTags(html)) {
+    if (tag === 'script') return true;
+    for (const [name, value] of attrs) {
+      if (/^on[a-z]+$/.test(name)) return true;
+      if (
+        URL_ATTRS.has(name) &&
+        /^(?:java|vb)script:/.test(normalizeUrl(value))
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Every root-relative URL (starting with `/`, which includes `//host`) the
+ * page references: src, href, action and the like in any quoting style, each
+ * srcset candidate, and the target of a <meta http-equiv="refresh">.
+ */
+function rootRelativeUrls(html: string): string[] {
+  const urls: string[] = [];
+  for (const { tag, attrs } of htmlTags(html)) {
+    for (const [name, value] of attrs) {
+      if (URL_ATTRS.has(name)) {
+        urls.push(value.trim());
+      } else if (name === 'srcset' || name === 'imagesrcset') {
+        for (const candidate of value.split(',')) {
+          urls.push(candidate.trim().split(/\s+/)[0] ?? '');
+        }
+      }
+    }
+    if (
+      tag === 'meta' &&
+      attrs.get('http-equiv')?.trim().toLowerCase() === 'refresh'
+    ) {
+      const m = /url\s*=\s*["']?([^"']*)/i.exec(attrs.get('content') ?? '');
+      if (m) urls.push(m[1].trim());
+    }
+  }
+  return urls.filter((u) => u.startsWith('/'));
+}
+
 /** CSS that would load something from outside the stylesheet. */
 const CSS_EXTERNAL_RE = /@import|@font-face|url\(/i;
 
@@ -487,7 +599,7 @@ export function verifySite(opts: {
   }
   for (const rel of ['index.html', ...stubPages]) {
     const html = read(rel);
-    if (html !== null && SCRIPT_RE.test(html)) {
+    if (html !== null && hasScript(html)) {
       fail('k', `out/${rel} contains a script`);
     }
   }
@@ -516,9 +628,9 @@ export function verifySite(opts: {
   for (const { rel, darkClassOk } of rootPages) {
     const html = read(rel);
     if (html === null) continue;
-    for (const m of html.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)) {
-      if (!m[1].startsWith(`${SITE_BASE}/`)) {
-        fail('m', `out/${rel} has a URL outside the site base: ${m[1]}`);
+    for (const url of rootRelativeUrls(html)) {
+      if (!url.startsWith(`${SITE_BASE}/`)) {
+        fail('m', `out/${rel} has a URL outside the site base: ${url}`);
       }
     }
     if (

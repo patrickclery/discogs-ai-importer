@@ -337,6 +337,47 @@ describe('verifyExport rule e (the demo base) and the label option', () => {
     expect(run().failures).toEqual([]);
   });
 
+  it('fails single-quoted, unquoted and spaced src/href without /demo/', () => {
+    for (const tag of [
+      "<a href='/discogs-ai-importer/x/'>x</a>",
+      '<a href=/discogs-ai-importer/x/>x</a>',
+      '<img src = "/discogs-ai-importer/x.png">',
+    ]) {
+      addUpload(`<html lang="en" class="dark"><body>${tag}</body></html>`);
+      const failures = run().failures;
+      expect(failures, tag).toHaveLength(1);
+      expect(failures[0], tag).toContain(
+        'has a URL without the basePath: /discogs-ai-importer/x',
+      );
+    }
+  });
+
+  it('fails srcset candidates and a meta refresh target without /demo/', () => {
+    addUpload(
+      '<html lang="en" class="dark"><body><img srcset="/discogs-ai-importer/demo/a.png 1x, /discogs-ai-importer/b.png 2x"></body></html>',
+    );
+    expect(run().failures).toEqual([
+      '[e] out/upload/index.html has a URL without the basePath: /discogs-ai-importer/b.png',
+    ]);
+    addUpload(
+      '<html lang="en" class="dark"><head><meta http-equiv="refresh" content="0; url=/discogs-ai-importer/upload/"></head></html>',
+    );
+    expect(run().failures).toEqual([
+      '[e] out/upload/index.html has a URL without the basePath: /discogs-ai-importer/upload/',
+    ]);
+    addUpload(
+      '<html lang="en" class="dark"><head><meta http-equiv="refresh" content="0; url=/discogs-ai-importer/demo/upload/"></head></html>',
+    );
+    expect(run().failures).toEqual([]);
+  });
+
+  it('does not read URL-looking text inside inline script bodies', () => {
+    addUpload(
+      '<html lang="en" class="dark"><body><script>self.x=" href=/other/ src=\'/y\'";</script></body></html>',
+    );
+    expect(run().failures).toEqual([]);
+  });
+
   it('prefixes every message with the label, not out/', () => {
     write(path.join(repoRoot, 'src', 'app', 'upload', 'page.demo.tsx'), 'x');
     fs.rmSync(path.join(outDir, '404.html'));
