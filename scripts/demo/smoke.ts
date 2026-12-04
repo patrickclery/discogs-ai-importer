@@ -4,7 +4,9 @@
 // page at the root, every demo page under demo/ and one redirect stub. It
 // fails when a page lacks its marker or the demo banner, when a landing or
 // demo file is missing, or when any request reached /api/ or left
-// /discogs-ai-importer/.
+// /discogs-ai-importer/. Local mode also loads the landing page in a 320px
+// iframe harness (served from memory, never written to <out>) and fails when
+// the page scrolls sideways (scrollWidth above clientWidth).
 //   node scripts/demo/smoke.ts [--out <dir>] [--expect "spines/=No spines yet"]...
 //   node scripts/demo/smoke.ts --url https://patrickclery.com/discogs-ai-importer/
 // --out defaults to the artifact recorded by build-demo (<scratch>/LATEST_OUT).
@@ -30,6 +32,30 @@ const NOT_FOUND_TEXT = 'This page could not be found';
 /** The old deep link whose redirect stub is followed in the browser. */
 const STUB_ROUTE = 'upload/';
 const RESERVED_PORTS = new Set([3000, 3001]);
+/** Phone width the landing page must fit without a horizontal scroll. */
+const PHONE_WIDTH = 320;
+/**
+ * Smoke-only page, answered from memory at this exact path: it iframes the
+ * site root at PHONE_WIDTH and writes the iframe document's scrollWidth and
+ * clientWidth into the DOM, which --dump-dom can read. It is never written
+ * to <out> (the artifact stays script-free) and never enters the request
+ * log (it sits outside the site base).
+ */
+const HARNESS_PATH = '/__smoke__/overflow.html';
+const HARNESS_HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><title>overflow harness</title></head>
+<body style="margin:0">
+<iframe id="f" src="${BASE}/" style="width:${PHONE_WIDTH}px;height:800px;border:0"></iframe>
+<pre id="r">pending</pre>
+<script>
+document.getElementById('f').addEventListener('load', function () {
+  var d = document.getElementById('f').contentDocument.documentElement;
+  document.getElementById('r').textContent =
+    'SCROLLW=' + d.scrollWidth + ' CLIENTW=' + d.clientWidth;
+});
+</script>
+</body></html>
+`;
 
 const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -99,6 +125,14 @@ function startStatic(
   const notFound = path.join(outDir, '404.html');
   const server = http.createServer((req, res) => {
     const reqPath = new URL(req.url ?? '/', 'http://x').pathname;
+    if (reqPath === HARNESS_PATH) {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      res.end(HARNESS_HTML);
+      return;
+    }
     const send = (status: number, file: string | null) => {
       logEntries.push({ path: reqPath, status });
       if (!file) {
@@ -227,6 +261,7 @@ async function main(): Promise<void> {
   let server: http.Server | null = null;
   let base: string;
   let localOut: string | null = null;
+  let localPort: number | null = null;
   if (args.url) {
     base = args.url;
   } else {
@@ -242,6 +277,7 @@ async function main(): Promise<void> {
     if (RESERVED_PORTS.has(port)) {
       throw new Error(`refusing reserved port ${port}`);
     }
+    localPort = port;
     base = `http://127.0.0.1:${port}${BASE}/`;
     console.log(`[smoke] serving ${outDir} at ${base}`);
   }
@@ -260,6 +296,30 @@ async function main(): Promise<void> {
       failures.push('landing: DOM shows the demo banner');
     } else {
       console.log('[smoke] landing OK');
+    }
+
+    // Check 1b: no horizontal scroll at 320px. A cross-origin iframe cannot
+    // be read, so this runs against the local server only.
+    if (localPort !== null) {
+      const dom = await dumpDom(
+        chrome,
+        `http://127.0.0.1:${localPort}${HARNESS_PATH}`,
+      );
+      // Digits only: the harness script source also appears in the dump.
+      const m = /SCROLLW=(\d+) CLIENTW=(\d+)/.exec(dom);
+      if (!m) {
+        failures.push('landing: the 320px overflow check did not report');
+      } else if (Number(m[1]) > Number(m[2])) {
+        failures.push(
+          `landing overflows at ${PHONE_WIDTH}px (scrollWidth ${m[1]} > clientWidth ${m[2]})`,
+        );
+      } else {
+        console.log(
+          `[smoke] landing at ${PHONE_WIDTH}px OK (scrollWidth ${m[1]}, clientWidth ${m[2]})`,
+        );
+      }
+    } else {
+      console.log(`[smoke] skipping the ${PHONE_WIDTH}px check (--url mode)`);
     }
 
     // Check 2: every demo page, under demo/.
@@ -333,8 +393,9 @@ async function main(): Promise<void> {
     for (const f of failures) console.error(`[smoke] FAIL ${f}`);
     throw new Error(`${failures.length} smoke check(s) failed`);
   }
+  const phone = localPort !== null ? `, ${PHONE_WIDTH}px no-overflow` : '';
   console.log(
-    `[smoke] PASS landing, ${routes.length} demo page(s), 1 redirect stub, zero /api requests`,
+    `[smoke] PASS landing, ${routes.length} demo page(s), 1 redirect stub${phone}, zero /api requests`,
   );
 }
 

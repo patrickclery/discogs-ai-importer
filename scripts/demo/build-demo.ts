@@ -20,9 +20,11 @@ import { assembleSite } from './site.ts';
 import {
   demoPageRoutes,
   type EnvMap,
+  reportSite,
   reportVerify,
   resolveSecretsPath,
   verifyExport,
+  verifySite,
 } from './verify-export.ts';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..');
@@ -216,8 +218,10 @@ function copyAssets(root: string, outDir: string): void {
 
 /**
  * After each build: copy the assets, assemble the site artifact (the export
- * moves under demo/, landing page and stubs are added), then run every
- * verify-export rule on the moved export.
+ * moves under demo/, landing page and stubs are added), then verify it:
+ * verify-export rules a-i on the moved export (out/demo) and rules j-n on
+ * the whole artifact. Both run before LATEST_OUT is written or ./out is
+ * uploaded, and both always print so one run shows every failure.
  * The secrets scan reads the ORIGINAL checkout's secrets file ($SECRETS_FILE
  * or secrets.json, as the app resolves it; the scratch copy never has one)
  * and the DISCOGS_* and ANTHROPIC_API_KEY env values, so a leaked value fails
@@ -227,16 +231,24 @@ function copyAssets(root: string, outDir: string): void {
 async function afterBuild(root: string, outDir: string): Promise<void> {
   copyAssets(root, outDir);
   assembleSite(outDir, path.join(root, 'landing'), demoPageRoutes(root));
-  const ok = reportVerify(
+  const secretsPath = resolveSecretsPath(REPO);
+  const exportOk = reportVerify(
     verifyExport({
       outDir: path.join(outDir, 'demo'),
+      label: 'out/demo',
       nextDir: path.join(root, '.next'),
-      secretsPath: resolveSecretsPath(REPO),
+      secretsPath,
       repoRoot: root,
     }),
   );
-  if (!ok)
-    throw new Error('verify-export failed; the export is not publishable');
+  const siteOk = reportSite(
+    verifySite({ outDir, secretsPath, repoRoot: root }),
+  );
+  if (!exportOk || !siteOk) {
+    throw new Error(
+      'verification failed; the site artifact is not publishable',
+    );
+  }
 }
 
 export function pruneOuts(scratch: string): void {
