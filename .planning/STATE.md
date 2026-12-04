@@ -5,11 +5,11 @@ milestone_name: Landing Page
 current_phase: 8
 current_phase_name: Plyrix-style landing page with the demo moved to its own URL
 status: executing
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-12-04T03:30:52.074Z"
+stopped_at: Completed 09-03-PLAN.md
+last_updated: "2026-12-04T03:35:49.007Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 9 execution started
-state_head: 9c9acdc19b639f3c98cab5a65ed62dda43b2f908
+state_head: e0873dc4b500746ccea961082ade75997259a6cc
 progress:
   total_phases: 1
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 ## Current Position
 
 Phase: 9 (Plyrix-style landing page with the demo moved to its own URL) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-12-03 — Phase 9 execution started
 
@@ -143,6 +143,7 @@ Last activity: 2026-12-03 — Phase 9 execution started
 | Phase 08 P02 | 6min | 2 tasks | 37 files |
 | Phase 09 P01 | 9 min | 2 tasks | 9 files |
 | Phase 09 P02 | 4 min | 2 tasks | 6 files |
+| Phase 09 P03 | 5 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -331,6 +332,7 @@ Recent decisions affecting current work:
 - [Phase 09]: Demo basePath is /discogs-ai-importer/demo; assembleSite moves the Next export under demo/ and writes validated redirect stubs
 - [Phase 09]: assembleSite validates all inputs before moving anything, so refused or failed runs leave out/ untouched
 - [Phase 09]: Footer owns the UI-SPEC 32px top margin and 64px page-bottom padding; footer link rules scoped as .site-footer p a
+- [Phase 09]: 09-03: verifySite returns early when out/demo is missing; root 404.html accepts dark class or dark color-scheme meta; smoke 320px harness is served from memory and never written to the artifact
 
 ### Pending Todos
 
@@ -367,8 +369,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-04T03:30:52.047Z
-Stopped at: Completed 09-02-PLAN.md
+Last session: 2026-12-04T03:35:48.974Z
+Stopped at: Completed 09-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

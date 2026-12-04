@@ -60,7 +60,7 @@ Full details: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md)
 - The demo's new URL (for example `/discogs-ai-importer/demo/`) and whether the old demo deep links should redirect
 - Whether the landing page is a route in this app's static export or a separate static page deployed beside it
 - Updating the patrickclery.com card's "Live Demo" link and the README demo link to the new URL
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 **Wave 1**
@@ -70,7 +70,7 @@ Plans:
 - [x] 09-02-PLAN.md — Complete Plyrix-style landing page (sections, compare cards, note, link cards, footer), content test, og.png social image
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 09-03-PLAN.md — Safety gates: verifySite rules j-n, strict demo basePath for rule e, whole-artifact CLI, 320px no-overflow smoke check
+- [x] 09-03-PLAN.md — Safety gates: verifySite rules j-n, strict demo basePath for rule e, whole-artifact CLI, 320px no-overflow smoke check
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 09-04-PLAN.md — README and workflow comments, then push to master, watch the Demo site run, verify the live URLs
