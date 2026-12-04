@@ -8,225 +8,225 @@
     }
   </style>
   <defs>
-    <marker id="lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M1 1 L9 5 L1 9 Z" fill="#a3ff3c"/>
+    <marker id="pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#ff5c8a"/>
     </marker>
     <radialGradient id="glow" cx="0.5" cy="0" r="0.9">
-      <stop offset="0" stop-color="#a3ff3c" stop-opacity="0.14"/>
-      <stop offset="1" stop-color="#a3ff3c" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ff5c8a" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ff5c8a" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="960" height="540" fill="#0F172A"/>
+  <rect width="960" height="540" fill="#0d0820"/>
   <rect width="960" height="540" fill="url(#glow)"/>
 
   <!-- The photo: a stack of CD spines, with the box that marks the spine being read -->
   <rect x="43" y="108" width="264" height="356" rx="16" fill="#000" fill-opacity="0.5"/>
-  <rect x="36" y="100" width="264" height="356" rx="16" fill="#1c2526" stroke="#F8FAFC" stroke-width="4"/>
-  <rect x="50" y="149" width="236" height="46" rx="3" fill="#c2410c"/>
+  <rect x="36" y="100" width="264" height="356" rx="16" fill="#160a3c" stroke="#fdf2f8" stroke-width="4"/>
+  <rect x="50" y="149" width="236" height="46" rx="3" fill="#c2306a"/>
   <rect x="50" y="149" width="236" height="5" rx="2" fill="#fff" fill-opacity="0.14"/>
-  <text x="60" y="178" font-size="12" font-weight="700" fill="#F8FAFC">OLIVER TREE<tspan dx="9" font-weight="500" fill-opacity="0.85">Ugly is Beautiful</tspan></text>
-  <rect x="50" y="199" width="236" height="46" rx="3" fill="#3f4a5a"/>
+  <text x="60" y="178" font-size="12" font-weight="700" fill="#fdf2f8">OLIVER TREE<tspan dx="9" font-weight="500" fill-opacity="0.85">Ugly is Beautiful</tspan></text>
+  <rect x="50" y="199" width="236" height="46" rx="3" fill="#3b2585"/>
   <rect x="50" y="199" width="236" height="5" rx="2" fill="#fff" fill-opacity="0.14"/>
-  <text x="60" y="228" font-size="12" font-weight="700" fill="#F8FAFC">PANTERA<tspan dx="9" font-weight="500" fill-opacity="0.85">Vulgar Display of Power</tspan></text>
-  <rect x="50" y="249" width="236" height="46" rx="3" fill="#7f1d1d"/>
+  <text x="60" y="228" font-size="12" font-weight="700" fill="#fdf2f8">PANTERA<tspan dx="9" font-weight="500" fill-opacity="0.85">Vulgar Display of Power</tspan></text>
+  <rect x="50" y="249" width="236" height="46" rx="3" fill="#7a1f5c"/>
   <rect x="50" y="249" width="236" height="5" rx="2" fill="#fff" fill-opacity="0.14"/>
-  <text x="60" y="278" font-size="13" font-weight="700" fill="#F8FAFC">SLIPKNOT<tspan dx="9" font-weight="500" fill-opacity="0.85">Slipknot</tspan></text>
-  <rect x="50" y="299" width="236" height="46" rx="3" fill="#8a6d3b"/>
+  <text x="60" y="278" font-size="13" font-weight="700" fill="#fdf2f8">SLIPKNOT<tspan dx="9" font-weight="500" fill-opacity="0.85">Slipknot</tspan></text>
+  <rect x="50" y="299" width="236" height="46" rx="3" fill="#9a3d8f"/>
   <rect x="50" y="299" width="236" height="5" rx="2" fill="#fff" fill-opacity="0.14"/>
-  <text x="60" y="328" font-size="13" font-weight="700" fill="#F8FAFC">LINKIN PARK<tspan dx="9" font-weight="500" fill-opacity="0.85">Meteora</tspan></text>
-  <rect x="50" y="349" width="236" height="46" rx="3" fill="#e2e8f0"/>
+  <text x="60" y="328" font-size="13" font-weight="700" fill="#fdf2f8">LINKIN PARK<tspan dx="9" font-weight="500" fill-opacity="0.85">Meteora</tspan></text>
+  <rect x="50" y="349" width="236" height="46" rx="3" fill="#f5d0e0"/>
   <rect x="50" y="349" width="236" height="5" rx="2" fill="#fff" fill-opacity="0.14"/>
-  <text x="60" y="378" font-size="13" font-weight="700" fill="#0F172A">GOJIRA<tspan dx="9" font-weight="500" fill-opacity="0.85">Magma</tspan></text>
-  <rect x="48" y="395" width="240" height="12" rx="3" fill="#644c33"/>
-  <path d="M48 134 V112 H70" fill="none" stroke="#F8FAFC" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
-  <path d="M288 134 V112 H266" fill="none" stroke="#F8FAFC" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
-  <path d="M48 422 V444 H70" fill="none" stroke="#F8FAFC" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
-  <path d="M288 422 V444 H266" fill="none" stroke="#F8FAFC" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
-  <rect class="anim" x="46" y="146" width="244" height="52" rx="5" fill="#a3ff3c" fill-opacity="0.12" stroke="#a3ff3c" stroke-width="4">
+  <text x="60" y="378" font-size="13" font-weight="700" fill="#0d0820">GOJIRA<tspan dx="9" font-weight="500" fill-opacity="0.85">Magma</tspan></text>
+  <rect x="48" y="395" width="240" height="12" rx="3" fill="#5a2a78"/>
+  <path d="M48 134 V112 H70" fill="none" stroke="#fdf2f8" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M288 134 V112 H266" fill="none" stroke="#fdf2f8" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 422 V444 H70" fill="none" stroke="#fdf2f8" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M288 422 V444 H266" fill="none" stroke="#fdf2f8" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <rect class="anim" x="46" y="146" width="244" height="52" rx="5" fill="#ff5c8a" fill-opacity="0.12" stroke="#ff5c8a" stroke-width="4">
     <animate attributeName="y" values="146;146;196;196;246;246;296;296;346;346;346;146" keyTimes="0;0.1333;0.1667;0.3;0.3333;0.4667;0.5;0.6333;0.6667;0.8;0.97;1" dur="12s" repeatCount="indefinite"/>
     <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.8233;0.8533;0.97;1" dur="12s" repeatCount="indefinite"/>
   </rect>
-  <rect class="still" x="46" y="246" width="244" height="52" rx="5" fill="#a3ff3c" fill-opacity="0.12" stroke="#a3ff3c" stroke-width="4"/>
+  <rect class="still" x="46" y="246" width="244" height="52" rx="5" fill="#ff5c8a" fill-opacity="0.12" stroke="#ff5c8a" stroke-width="4"/>
 
   <!-- Photo to Claude, Claude to Discogs -->
-  <path d="M306 278 H336" fill="none" stroke="#a3ff3c" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round" marker-end="url(#lime)"/>
-  <path d="M620 278 H650" fill="none" stroke="#a3ff3c" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round" marker-end="url(#lime)"/>
+  <path d="M306 278 H336" fill="none" stroke="#ff5c8a" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round" marker-end="url(#pink)"/>
+  <path d="M620 278 H650" fill="none" stroke="#ff5c8a" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round" marker-end="url(#pink)"/>
 
   <!-- Claude: the cropped spine and what was read from it -->
   <rect x="355" y="156" width="264" height="260" rx="12" fill="#000" fill-opacity="0.5"/>
-  <rect x="348" y="148" width="264" height="260" rx="12" fill="#115e59" stroke="#F8FAFC" stroke-width="4"/>
+  <rect x="348" y="148" width="264" height="260" rx="12" fill="#2e1c8a" stroke="#fdf2f8" stroke-width="4"/>
   <text x="480.0" y="186" text-anchor="middle" font-size="23" font-weight="700" letter-spacing="1.5" fill="#fff">CLAUDE VISION</text>
   <g class="anim" opacity="0">
-    <rect x="364" y="204" width="232" height="34" rx="3" fill="#c2410c" stroke="#a3ff3c" stroke-width="3"/>
-    <text x="374" y="226" font-size="11.5" font-weight="700" fill="#F8FAFC">OLIVER TREE<tspan dx="8" font-weight="500" fill-opacity="0.85">Ugly is Beautiful</tspan></text>
-    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">ARTIST</text>
-    <text x="366" y="292" font-size="19" font-weight="700" fill="#F8FAFC">Oliver Tree</text>
-    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">TITLE</text>
-    <text x="366" y="338" font-size="19" font-weight="700" fill="#F8FAFC">Ugly is Beautiful</text>
-    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">LABEL</text>
-    <text x="366" y="384" font-size="19" font-weight="700" fill="#F8FAFC">Atlantic · 2020</text>
+    <rect x="364" y="204" width="232" height="34" rx="3" fill="#c2306a" stroke="#ff5c8a" stroke-width="3"/>
+    <text x="374" y="226" font-size="11.5" font-weight="700" fill="#fdf2f8">OLIVER TREE<tspan dx="8" font-weight="500" fill-opacity="0.85">Ugly is Beautiful</tspan></text>
+    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">ARTIST</text>
+    <text x="366" y="292" font-size="19" font-weight="700" fill="#fdf2f8">Oliver Tree</text>
+    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">TITLE</text>
+    <text x="366" y="338" font-size="19" font-weight="700" fill="#fdf2f8">Ugly is Beautiful</text>
+    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">LABEL</text>
+    <text x="366" y="384" font-size="19" font-weight="700" fill="#fdf2f8">Atlantic · 2020</text>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0167;0.15;0.1667;1" dur="12s" begin="0s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="364" y="204" width="232" height="34" rx="3" fill="#3f4a5a" stroke="#a3ff3c" stroke-width="3"/>
-    <text x="374" y="226" font-size="11.5" font-weight="700" fill="#F8FAFC">PANTERA<tspan dx="8" font-weight="500" fill-opacity="0.85">Vulgar Display of Power</tspan></text>
-    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">ARTIST</text>
-    <text x="366" y="292" font-size="19" font-weight="700" fill="#F8FAFC">Pantera</text>
-    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">TITLE</text>
-    <text x="366" y="338" font-size="17" font-weight="700" fill="#F8FAFC">Vulgar Display of Power</text>
-    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">LABEL</text>
-    <text x="366" y="384" font-size="19" font-weight="700" fill="#F8FAFC">ATCO · 1992</text>
+    <rect x="364" y="204" width="232" height="34" rx="3" fill="#3b2585" stroke="#ff5c8a" stroke-width="3"/>
+    <text x="374" y="226" font-size="11.5" font-weight="700" fill="#fdf2f8">PANTERA<tspan dx="8" font-weight="500" fill-opacity="0.85">Vulgar Display of Power</tspan></text>
+    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">ARTIST</text>
+    <text x="366" y="292" font-size="19" font-weight="700" fill="#fdf2f8">Pantera</text>
+    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">TITLE</text>
+    <text x="366" y="338" font-size="17" font-weight="700" fill="#fdf2f8">Vulgar Display of Power</text>
+    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">LABEL</text>
+    <text x="366" y="384" font-size="19" font-weight="700" fill="#fdf2f8">ATCO · 1992</text>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0167;0.15;0.1667;1" dur="12s" begin="2s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="364" y="204" width="232" height="34" rx="3" fill="#7f1d1d" stroke="#a3ff3c" stroke-width="3"/>
-    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#F8FAFC">SLIPKNOT<tspan dx="8" font-weight="500" fill-opacity="0.85">Slipknot</tspan></text>
-    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">ARTIST</text>
-    <text x="366" y="292" font-size="19" font-weight="700" fill="#F8FAFC">Slipknot</text>
-    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">TITLE</text>
-    <text x="366" y="338" font-size="19" font-weight="700" fill="#F8FAFC">Slipknot</text>
-    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">LABEL</text>
-    <text x="366" y="384" font-size="19" font-weight="700" fill="#F8FAFC">Roadrunner · 1999</text>
+    <rect x="364" y="204" width="232" height="34" rx="3" fill="#7a1f5c" stroke="#ff5c8a" stroke-width="3"/>
+    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#fdf2f8">SLIPKNOT<tspan dx="8" font-weight="500" fill-opacity="0.85">Slipknot</tspan></text>
+    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">ARTIST</text>
+    <text x="366" y="292" font-size="19" font-weight="700" fill="#fdf2f8">Slipknot</text>
+    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">TITLE</text>
+    <text x="366" y="338" font-size="19" font-weight="700" fill="#fdf2f8">Slipknot</text>
+    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">LABEL</text>
+    <text x="366" y="384" font-size="19" font-weight="700" fill="#fdf2f8">Roadrunner · 1999</text>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0167;0.15;0.1667;1" dur="12s" begin="4s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="364" y="204" width="232" height="34" rx="3" fill="#8a6d3b" stroke="#a3ff3c" stroke-width="3"/>
-    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#F8FAFC">LINKIN PARK<tspan dx="8" font-weight="500" fill-opacity="0.85">Meteora</tspan></text>
-    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">ARTIST</text>
-    <text x="366" y="292" font-size="19" font-weight="700" fill="#F8FAFC">Linkin Park</text>
-    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">TITLE</text>
-    <text x="366" y="338" font-size="19" font-weight="700" fill="#F8FAFC">Meteora</text>
-    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">LABEL</text>
-    <text x="366" y="384" font-size="19" font-weight="700" fill="#F8FAFC">Warner Bros. · 2003</text>
+    <rect x="364" y="204" width="232" height="34" rx="3" fill="#9a3d8f" stroke="#ff5c8a" stroke-width="3"/>
+    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#fdf2f8">LINKIN PARK<tspan dx="8" font-weight="500" fill-opacity="0.85">Meteora</tspan></text>
+    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">ARTIST</text>
+    <text x="366" y="292" font-size="19" font-weight="700" fill="#fdf2f8">Linkin Park</text>
+    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">TITLE</text>
+    <text x="366" y="338" font-size="19" font-weight="700" fill="#fdf2f8">Meteora</text>
+    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">LABEL</text>
+    <text x="366" y="384" font-size="19" font-weight="700" fill="#fdf2f8">Warner Bros. · 2003</text>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0167;0.15;0.1667;1" dur="12s" begin="6s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="364" y="204" width="232" height="34" rx="3" fill="#e2e8f0" stroke="#a3ff3c" stroke-width="3"/>
-    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#0F172A">GOJIRA<tspan dx="8" font-weight="500" fill-opacity="0.85">Magma</tspan></text>
-    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">ARTIST</text>
-    <text x="366" y="292" font-size="19" font-weight="700" fill="#F8FAFC">Gojira</text>
-    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">TITLE</text>
-    <text x="366" y="338" font-size="19" font-weight="700" fill="#F8FAFC">Magma</text>
-    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">LABEL</text>
-    <text x="366" y="384" font-size="19" font-weight="700" fill="#F8FAFC">Roadrunner · 2016</text>
+    <rect x="364" y="204" width="232" height="34" rx="3" fill="#f5d0e0" stroke="#ff5c8a" stroke-width="3"/>
+    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#0d0820">GOJIRA<tspan dx="8" font-weight="500" fill-opacity="0.85">Magma</tspan></text>
+    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">ARTIST</text>
+    <text x="366" y="292" font-size="19" font-weight="700" fill="#fdf2f8">Gojira</text>
+    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">TITLE</text>
+    <text x="366" y="338" font-size="19" font-weight="700" fill="#fdf2f8">Magma</text>
+    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">LABEL</text>
+    <text x="366" y="384" font-size="19" font-weight="700" fill="#fdf2f8">Roadrunner · 2016</text>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.0167;0.15;0.1667;1" dur="12s" begin="8s" repeatCount="indefinite"/>
   </g>
   <g class="still">
-    <rect x="364" y="204" width="232" height="34" rx="3" fill="#7f1d1d" stroke="#a3ff3c" stroke-width="3"/>
-    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#F8FAFC">SLIPKNOT<tspan dx="8" font-weight="500" fill-opacity="0.85">Slipknot</tspan></text>
-    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">ARTIST</text>
-    <text x="366" y="292" font-size="19" font-weight="700" fill="#F8FAFC">Slipknot</text>
-    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">TITLE</text>
-    <text x="366" y="338" font-size="19" font-weight="700" fill="#F8FAFC">Slipknot</text>
-    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a3ff3c">LABEL</text>
-    <text x="366" y="384" font-size="19" font-weight="700" fill="#F8FAFC">Roadrunner · 1999</text>
+    <rect x="364" y="204" width="232" height="34" rx="3" fill="#7a1f5c" stroke="#ff5c8a" stroke-width="3"/>
+    <text x="374" y="226" font-size="12.5" font-weight="700" fill="#fdf2f8">SLIPKNOT<tspan dx="8" font-weight="500" fill-opacity="0.85">Slipknot</tspan></text>
+    <text x="366" y="270" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">ARTIST</text>
+    <text x="366" y="292" font-size="19" font-weight="700" fill="#fdf2f8">Slipknot</text>
+    <text x="366" y="316" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">TITLE</text>
+    <text x="366" y="338" font-size="19" font-weight="700" fill="#fdf2f8">Slipknot</text>
+    <text x="366" y="362" font-size="12" font-weight="700" letter-spacing="1.5" fill="#ff5c8a">LABEL</text>
+    <text x="366" y="384" font-size="19" font-weight="700" fill="#fdf2f8">Roadrunner · 1999</text>
   </g>
 
   <!-- The Discogs collection: each row lights up once its album is added -->
   <rect x="667" y="108" width="264" height="356" rx="16" fill="#000" fill-opacity="0.5"/>
-  <rect x="660" y="100" width="264" height="356" rx="16" fill="#0B1220" stroke="#F8FAFC" stroke-width="4"/>
+  <rect x="660" y="100" width="264" height="356" rx="16" fill="#120a2e" stroke="#fdf2f8" stroke-width="4"/>
   <text x="792.0" y="138" text-anchor="middle" font-size="17.5" font-weight="700" letter-spacing="1" fill="#fff">MY DISCOGS COLLECTION</text>
-  <rect x="672" y="160" width="240" height="48" rx="8" fill="#1E293B" fill-opacity="0.45" stroke="#F8FAFC" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
-  <rect x="672" y="216" width="240" height="48" rx="8" fill="#1E293B" fill-opacity="0.45" stroke="#F8FAFC" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
-  <rect x="672" y="272" width="240" height="48" rx="8" fill="#1E293B" fill-opacity="0.45" stroke="#F8FAFC" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
-  <rect x="672" y="328" width="240" height="48" rx="8" fill="#1E293B" fill-opacity="0.45" stroke="#F8FAFC" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
-  <rect x="672" y="384" width="240" height="48" rx="8" fill="#1E293B" fill-opacity="0.45" stroke="#F8FAFC" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="672" y="160" width="240" height="48" rx="8" fill="#1f1250" fill-opacity="0.45" stroke="#fdf2f8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="672" y="216" width="240" height="48" rx="8" fill="#1f1250" fill-opacity="0.45" stroke="#fdf2f8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="672" y="272" width="240" height="48" rx="8" fill="#1f1250" fill-opacity="0.45" stroke="#fdf2f8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="672" y="328" width="240" height="48" rx="8" fill="#1f1250" fill-opacity="0.45" stroke="#fdf2f8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="672" y="384" width="240" height="48" rx="8" fill="#1f1250" fill-opacity="0.45" stroke="#fdf2f8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="5 5"/>
   <g class="anim" opacity="0">
-    <rect x="672" y="160" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="169" width="30" height="30" rx="3" fill="#c2410c"/>
-    <circle cx="695" cy="184" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="181" font-size="14.5" font-weight="700" fill="#F8FAFC">Ugly is Beautiful</text>
-    <text x="718" y="198" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Oliver Tree</text>
-    <circle cx="892" cy="184" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 184.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="160" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="169" width="30" height="30" rx="3" fill="#c2306a"/>
+    <circle cx="695" cy="184" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="181" font-size="14.5" font-weight="700" fill="#fdf2f8">Ugly is Beautiful</text>
+    <text x="718" y="198" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Oliver Tree</text>
+    <circle cx="892" cy="184" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 184.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.1;0.13;0.97;1" dur="12s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="672" y="216" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="225" width="30" height="30" rx="3" fill="#3f4a5a"/>
-    <circle cx="695" cy="240" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="237" font-size="12.5" font-weight="700" fill="#F8FAFC">Vulgar Display of Power</text>
-    <text x="718" y="254" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Pantera</text>
-    <circle cx="892" cy="240" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 240.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="216" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="225" width="30" height="30" rx="3" fill="#3b2585"/>
+    <circle cx="695" cy="240" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="237" font-size="12.5" font-weight="700" fill="#fdf2f8">Vulgar Display of Power</text>
+    <text x="718" y="254" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Pantera</text>
+    <circle cx="892" cy="240" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 240.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2667;0.2967;0.97;1" dur="12s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="672" y="272" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="281" width="30" height="30" rx="3" fill="#7f1d1d"/>
-    <circle cx="695" cy="296" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="293" font-size="14.5" font-weight="700" fill="#F8FAFC">Slipknot</text>
-    <text x="718" y="310" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Slipknot</text>
-    <circle cx="892" cy="296" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 296.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="272" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="281" width="30" height="30" rx="3" fill="#7a1f5c"/>
+    <circle cx="695" cy="296" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="293" font-size="14.5" font-weight="700" fill="#fdf2f8">Slipknot</text>
+    <text x="718" y="310" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Slipknot</text>
+    <circle cx="892" cy="296" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 296.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4333;0.4633;0.97;1" dur="12s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="672" y="328" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="337" width="30" height="30" rx="3" fill="#8a6d3b"/>
-    <circle cx="695" cy="352" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="349" font-size="14.5" font-weight="700" fill="#F8FAFC">Meteora</text>
-    <text x="718" y="366" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Linkin Park</text>
-    <circle cx="892" cy="352" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 352.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="328" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="337" width="30" height="30" rx="3" fill="#9a3d8f"/>
+    <circle cx="695" cy="352" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="349" font-size="14.5" font-weight="700" fill="#fdf2f8">Meteora</text>
+    <text x="718" y="366" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Linkin Park</text>
+    <circle cx="892" cy="352" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 352.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.63;0.97;1" dur="12s" repeatCount="indefinite"/>
   </g>
   <g class="anim" opacity="0">
-    <rect x="672" y="384" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="393" width="30" height="30" rx="3" fill="#e2e8f0"/>
-    <circle cx="695" cy="408" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="405" font-size="14.5" font-weight="700" fill="#F8FAFC">Magma</text>
-    <text x="718" y="422" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Gojira</text>
-    <circle cx="892" cy="408" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 408.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="384" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="393" width="30" height="30" rx="3" fill="#f5d0e0"/>
+    <circle cx="695" cy="408" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="405" font-size="14.5" font-weight="700" fill="#fdf2f8">Magma</text>
+    <text x="718" y="422" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Gojira</text>
+    <circle cx="892" cy="408" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 408.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.7667;0.7967;0.97;1" dur="12s" repeatCount="indefinite"/>
   </g>
   <g class="still">
-    <rect x="672" y="160" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="169" width="30" height="30" rx="3" fill="#c2410c"/>
-    <circle cx="695" cy="184" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="181" font-size="14.5" font-weight="700" fill="#F8FAFC">Ugly is Beautiful</text>
-    <text x="718" y="198" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Oliver Tree</text>
-    <circle cx="892" cy="184" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 184.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="672" y="216" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="225" width="30" height="30" rx="3" fill="#3f4a5a"/>
-    <circle cx="695" cy="240" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="237" font-size="12.5" font-weight="700" fill="#F8FAFC">Vulgar Display of Power</text>
-    <text x="718" y="254" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Pantera</text>
-    <circle cx="892" cy="240" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 240.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="672" y="272" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="281" width="30" height="30" rx="3" fill="#7f1d1d"/>
-    <circle cx="695" cy="296" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="293" font-size="14.5" font-weight="700" fill="#F8FAFC">Slipknot</text>
-    <text x="718" y="310" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Slipknot</text>
-    <circle cx="892" cy="296" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 296.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="672" y="328" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="337" width="30" height="30" rx="3" fill="#8a6d3b"/>
-    <circle cx="695" cy="352" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="349" font-size="14.5" font-weight="700" fill="#F8FAFC">Meteora</text>
-    <text x="718" y="366" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Linkin Park</text>
-    <circle cx="892" cy="352" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 352.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="672" y="384" width="240" height="48" rx="8" fill="#1E293B" stroke="#a3ff3c" stroke-opacity="0.55" stroke-width="2"/>
-    <rect x="680" y="393" width="30" height="30" rx="3" fill="#e2e8f0"/>
-    <circle cx="695" cy="408" r="5" fill="#0B1220" fill-opacity="0.55"/>
-    <text x="718" y="405" font-size="14.5" font-weight="700" fill="#F8FAFC">Magma</text>
-    <text x="718" y="422" font-size="12" fill="#F8FAFC" fill-opacity="0.7">Gojira</text>
-    <circle cx="892" cy="408" r="11" fill="#a3ff3c"/>
-    <path d="M886.5 408.5 l4 4 l7 -8.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="160" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="169" width="30" height="30" rx="3" fill="#c2306a"/>
+    <circle cx="695" cy="184" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="181" font-size="14.5" font-weight="700" fill="#fdf2f8">Ugly is Beautiful</text>
+    <text x="718" y="198" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Oliver Tree</text>
+    <circle cx="892" cy="184" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 184.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="216" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="225" width="30" height="30" rx="3" fill="#3b2585"/>
+    <circle cx="695" cy="240" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="237" font-size="12.5" font-weight="700" fill="#fdf2f8">Vulgar Display of Power</text>
+    <text x="718" y="254" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Pantera</text>
+    <circle cx="892" cy="240" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 240.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="272" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="281" width="30" height="30" rx="3" fill="#7a1f5c"/>
+    <circle cx="695" cy="296" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="293" font-size="14.5" font-weight="700" fill="#fdf2f8">Slipknot</text>
+    <text x="718" y="310" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Slipknot</text>
+    <circle cx="892" cy="296" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 296.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="328" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="337" width="30" height="30" rx="3" fill="#9a3d8f"/>
+    <circle cx="695" cy="352" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="349" font-size="14.5" font-weight="700" fill="#fdf2f8">Meteora</text>
+    <text x="718" y="366" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Linkin Park</text>
+    <circle cx="892" cy="352" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 352.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="672" y="384" width="240" height="48" rx="8" fill="#1f1250" stroke="#ff5c8a" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="680" y="393" width="30" height="30" rx="3" fill="#f5d0e0"/>
+    <circle cx="695" cy="408" r="5" fill="#120a2e" fill-opacity="0.55"/>
+    <text x="718" y="405" font-size="14.5" font-weight="700" fill="#fdf2f8">Magma</text>
+    <text x="718" y="422" font-size="12" fill="#fdf2f8" fill-opacity="0.7">Gojira</text>
+    <circle cx="892" cy="408" r="11" fill="#ff5c8a"/>
+    <path d="M886.5 408.5 l4 4 l7 -8.5" fill="none" stroke="#0d0820" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <!-- The three steps -->
-  <circle cx="90.25" cy="46" r="14" fill="#a3ff3c"/>
-  <text x="90.25" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">1</text>
-  <text x="114.25" y="41" font-size="19" font-weight="700" fill="#F8FAFC">Take a photo of<tspan x="114.25" dy="23">the CD spines</tspan></text>
-  <circle cx="426.5" cy="46" r="14" fill="#a3ff3c"/>
-  <text x="426.5" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">2</text>
-  <text x="450.5" y="41" font-size="19" font-weight="700" fill="#F8FAFC">Process it<tspan x="450.5" dy="23">with AI</tspan></text>
-  <circle cx="709.4" cy="46" r="14" fill="#a3ff3c"/>
-  <text x="709.4" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">3</text>
-  <text x="733.4" y="41" font-size="19" font-weight="700" fill="#F8FAFC">Import into your<tspan x="733.4" dy="23">Discogs Library</tspan></text>
+  <circle cx="90.25" cy="46" r="14" fill="#ff5c8a"/>
+  <text x="90.25" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0d0820">1</text>
+  <text x="114.25" y="41" font-size="19" font-weight="700" fill="#fdf2f8">Take a photo of<tspan x="114.25" dy="23">the CD spines</tspan></text>
+  <circle cx="426.5" cy="46" r="14" fill="#ff5c8a"/>
+  <text x="426.5" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0d0820">2</text>
+  <text x="450.5" y="41" font-size="19" font-weight="700" fill="#fdf2f8">Process it<tspan x="450.5" dy="23">with AI</tspan></text>
+  <circle cx="709.4" cy="46" r="14" fill="#ff5c8a"/>
+  <text x="709.4" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0d0820">3</text>
+  <text x="733.4" y="41" font-size="19" font-weight="700" fill="#fdf2f8">Import into your<tspan x="733.4" dy="23">Discogs Library</tspan></text>
 </svg>

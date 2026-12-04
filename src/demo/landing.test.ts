@@ -80,7 +80,7 @@ describe('landing page head', () => {
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
     );
     expect(HTML).toContain('<meta name="color-scheme" content="dark">');
-    expect(HTML).toContain('<meta name="theme-color" content="#0F172A">');
+    expect(HTML).toContain('<meta name="theme-color" content="#0D0820">');
   });
 
   it('carries the exact title, description and canonical URL', () => {
@@ -340,6 +340,10 @@ describe('landing.css', () => {
       'text',
       'text-muted',
       'accent',
+      'violet',
+      'ink',
+      'duo-dark',
+      'duo-light',
       'no',
       'yes',
       'caution',
@@ -353,8 +357,9 @@ describe('landing.css', () => {
     ]) {
       expect(CSS).toMatch(new RegExp(`--${name}:\\s*\\S`));
     }
-    expect(CSS_LOWER).toContain('#a3ff3c');
-    expect(CSS_LOWER).toContain('#0f172a');
+    expect(CSS_LOWER).toContain('--duo-dark: #160a3c');
+    expect(CSS_LOWER).toContain('--duo-light: #ff5c8a');
+    expect(CSS_LOWER).toContain('--bg: #0d0820');
   });
 
   it('has the 800px breakpoint, reduced motion and the new component classes', () => {

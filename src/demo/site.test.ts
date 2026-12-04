@@ -272,6 +272,7 @@ describe('verifySite', () => {
     put(path.join(landing, 'landing.css'), 'body{color:#fff}');
     put(path.join(landing, 'preview.svg'), '<svg xmlns="x"></svg>');
     put(path.join(landing, 'og.png'), pngHeader(1200, 675));
+    put(path.join(landing, 'shelf.webp'), 'RIFF....WEBP');
     put(
       path.join(nextDir, 'server', 'server-reference-manifest.json'),
       JSON.stringify({ node: {}, edge: {} }),
@@ -304,8 +305,8 @@ describe('verifySite', () => {
   });
 
   it('counts only the files outside demo/', () => {
-    // index.html, landing.css, preview.svg, og.png, 404.html + 3 stubs
-    expect(site_().files).toBe(8);
+    // index.html, landing.css, preview.svg, og.png, shelf.webp, 404.html + 3 stubs
+    expect(site_().files).toBe(9);
   });
 
   describe('rule j (layout)', () => {

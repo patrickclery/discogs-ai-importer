@@ -27,6 +27,7 @@ export const LANDING_FILES: readonly string[] = [
   'landing.css',
   'preview.svg',
   'og.png',
+  'shelf.webp',
 ];
 
 /** A stub route: lowercase path segments, each followed by a slash. */
