@@ -57,3 +57,28 @@ describe('demo-pages workflow', () => {
     expect(WORKFLOW).not.toMatch(/pull_request/);
   });
 });
+
+describe('demo-pages workflow gates the artifact (D4, D7)', () => {
+  it('builds in place and runs the smoke check on out before any deploy', () => {
+    const build = job('build');
+    expect(build).toContain('node scripts/demo/build-demo.ts --in-place');
+    expect(build).toContain('node scripts/demo/smoke.ts --out out');
+    expect(build.indexOf('build-demo.ts')).toBeLessThan(
+      build.indexOf('smoke.ts'),
+    );
+    expect(job('deploy')).not.toContain('smoke.ts');
+  });
+});
+
+describe('README links the landing page and the demo (D7)', () => {
+  const README = fs.readFileSync(
+    path.join(import.meta.dirname, '..', '..', 'README.md'),
+    'utf8',
+  );
+  it('links the project page and the demo at patrickclery.com', () => {
+    expect(README).toContain('https://patrickclery.com/discogs-ai-importer/**');
+    expect(README).toContain(
+      'https://patrickclery.com/discogs-ai-importer/demo/',
+    );
+  });
+});
