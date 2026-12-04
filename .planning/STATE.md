@@ -4,12 +4,12 @@ milestone: v1.3
 milestone_name: Landing Page
 current_phase: 8
 current_phase_name: Plyrix-style landing page with the demo moved to its own URL
-status: Milestone v1.3 started
-stopped_at: Phase 9 UI-SPEC approved
-last_updated: "2026-12-04T03:16:41.331Z"
+status: executing
+stopped_at: Completed 09-01-PLAN.md
+last_updated: "2026-12-04T03:23:41.408Z"
 last_activity: 2026-12-03
-last_activity_desc: Milestone v1.3 opened and Phase 9 added
-state_head: 4dbf4499da29819bbe6e343594e7bf3301ec6f74
+last_activity_desc: Phase 9 execution started
+state_head: 22607a9282841e793e18f4eb2f294971dcfe928a
 progress:
   total_phases: 1
   completed_phases: 4
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 
 ## Current Position
 
-Phase: 9 (Plyrix-style landing page with the demo moved to its own URL) — READY TO EXECUTE
-Plan: —
-Status: Milestone v1.3 (Landing Page) started
-Last activity: 2026-11-28 - Completed quick task 261128-om1: Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription
+Phase: 9 (Plyrix-style landing page with the demo moved to its own URL) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-12-03 — Phase 9 execution started
 
 ## Performance Metrics
 
@@ -141,6 +141,7 @@ Last activity: 2026-11-28 - Completed quick task 261128-om1: Treat Claude CLI oa
 | Phase 06 P19 | 4min | 3 tasks | 6 files |
 | Phase 08 P01 | 6min | 3 tasks | 8 files |
 | Phase 08 P02 | 6min | 2 tasks | 37 files |
+| Phase 09 P01 | 9 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -326,6 +327,8 @@ Recent decisions affecting current work:
 - [Phase 08]: Band model for straightened spine thickness (S*cos|tilt|); rotated-rectangle inversion rejected
 - [Phase 08]: Spine tilt not stored or logged (no reader; avoids a migration)
 - [Phase 08]: Local demo builds verify with SECRETS_FILE minus discogsUsername; rule h flags the public GitHub handle in the header link (deferred)
+- [Phase 09]: Demo basePath is /discogs-ai-importer/demo; assembleSite moves the Next export under demo/ and writes validated redirect stubs
+- [Phase 09]: assembleSite validates all inputs before moving anything, so refused or failed runs leave out/ untouched
 
 ### Pending Todos
 
@@ -362,9 +365,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-04T02:43:19.170Z
-Stopped at: Phase 9 UI-SPEC approved
-Resume file: .planning/phases/09-plyrix-style-landing-page/09-UI-SPEC.md
+Last session: 2026-12-04T03:23:41.381Z
+Stopped at: Completed 09-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 

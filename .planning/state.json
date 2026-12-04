@@ -4,9 +4,9 @@
   "milestone": "v1.3 — Landing Page",
   "phases": [],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 8 of 1 · 100% · executing"
   },
-  "updated_at": "2026-12-04T02:21:08.272Z"
+  "updated_at": "2026-12-04T03:23:40.866Z"
 }
