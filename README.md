@@ -4,15 +4,17 @@ A local web app that turns photos of DVD/CD shelves into Discogs collection entr
 
 ## Demo
 
-Try it in the browser: **https://patrickclery.github.io/discogs-ai-importer/**
+Project page: **https://patrickclery.com/discogs-ai-importer/**
 
-The demo is a static copy of the app with one sample shelf photo. Claude and Discogs are simulated in the browser, and any changes you make reset when you reload the page. It is rebuilt and redeployed on every push to `master`.
+Try the demo in the browser: **https://patrickclery.com/discogs-ai-importer/demo/**
 
-To build and check the demo locally:
+The demo is a static copy of the app with one sample shelf photo. Claude and Discogs are simulated in the browser, and any changes you make reset when you reload the page. The project page (plain HTML and CSS in `landing/`) and the demo are built into one GitHub Pages artifact and redeployed on every push to `master`. The demo's old addresses (`/discogs-ai-importer/upload/`, `/spines/` and `/settings/`) redirect to the same pages under `/demo/`.
+
+To build and check the site locally:
 
 ```sh
-pnpm demo:build   # static export, built in a scratch copy outside the checkout
-pnpm demo:smoke   # loads every demo page in headless Chrome
+pnpm demo:build   # landing page + static demo export, built in a scratch copy outside the checkout
+pnpm demo:smoke   # loads the landing page, every demo page and one old-address redirect in headless Chrome
 ```
 
 **Never run a `NEXT_PUBLIC_DEMO=1` build directly in the checkout.** It replaces the real `.next` build with the demo export; `pnpm demo:build` avoids that by building in a scratch copy. `next.config.ts` refuses a demo config unless `build-demo.ts` started the build.

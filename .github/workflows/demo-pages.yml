@@ -1,6 +1,8 @@
-# Demo site (D-01, D-19, D-20): build the static demo export, check it and
-# deploy it to GitHub Pages on every push to master. CI builds in place
-# (CI=true); local builds always go through a scratch copy instead.
+# Demo site (D-01, D-19, D-20): build the site artifact (the landing page
+# from landing/ at the root, the static demo export under demo/, and
+# redirect stubs for the old demo URLs), check it and deploy it to GitHub
+# Pages on every push to master. CI builds in place (CI=true); local builds
+# always go through a scratch copy instead.
 #
 # Least privilege (WR-02): the build job runs third-party install scripts,
 # `next build` and headless Chrome, so it gets contents:read only and no
@@ -44,13 +46,18 @@ jobs:
       - name: Demo unit tests
         run: pnpm exec vitest run src/demo
 
-      # NEXT_PUBLIC_DEMO=1 static export into ./out, then verify-export
-      # (file allowlist, no family photos, no server code, no secret-shaped
-      # strings). No secrets exist in CI, so known-value scans are local-only.
+      # NEXT_PUBLIC_DEMO=1 static export, moved under out/demo/ beside the
+      # landing page and the redirect stubs. Then verify-export rules a-i on
+      # the demo export and rules j-n on the whole artifact (layout
+      # allowlist, landing files, stubs, root URLs, dark only, and the
+      # no-server-code, no-family-photo and no-secret scans). No secrets
+      # exist in CI, so known-value scans are local-only.
       - name: Build demo export
         run: node scripts/demo/build-demo.ts --in-place
 
-      # Headless Chrome (preinstalled on ubuntu runners) loads every page.
+      # Headless Chrome (preinstalled on ubuntu runners) loads the landing
+      # page, every demo page under demo/, one redirect stub, and checks the
+      # landing page at 320px.
       - name: Smoke-test demo export
         run: >-
           node scripts/demo/smoke.ts --out out

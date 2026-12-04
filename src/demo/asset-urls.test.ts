@@ -11,7 +11,7 @@ import * as demo from './asset-urls';
 // (next.config aliases '@/lib/asset-urls' to it), so tsc checks this.
 const demoAsReal: typeof real = demo;
 
-const BASE = '/discogs-ai-importer';
+const BASE = '/discogs-ai-importer/demo';
 
 afterEach(() => {
   vi.unstubAllEnvs();

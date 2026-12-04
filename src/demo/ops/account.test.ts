@@ -66,12 +66,12 @@ async function statusConnected(): Promise<boolean> {
 
 describe('POST /api/discogs/connect', () => {
   it('answers the fixed same-site settings URL under the basePath', async () => {
-    vi.stubEnv('NEXT_PUBLIC_BASE_PATH', '/discogs-ai-importer');
+    vi.stubEnv('NEXT_PUBLIC_BASE_PATH', '/discogs-ai-importer/demo');
     const res = await call('POST', '/api/discogs/connect', {});
     expect(res).toEqual({
       status: 200,
       body: {
-        authorizeUrl: '/discogs-ai-importer/settings/?discogs=connected',
+        authorizeUrl: '/discogs-ai-importer/demo/settings/?discogs=connected',
       },
     });
     expect(getState().account.pendingConnectAt).toBe(T0);
