@@ -6,10 +6,10 @@ current_phase: 8
 current_phase_name: Plyrix-style landing page with the demo moved to its own URL
 status: verifying
 stopped_at: Completed 09-04-PLAN.md
-last_updated: "2026-12-04T19:04:52.793Z"
+last_updated: "2026-12-04T19:20:00.207Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 9 execution started
-state_head: 6468c8b4eff1648121a72c6962389cd0da99dff5
+state_head: 21fe2527afbcbedbb0e954bab8e39825b648a9ae
 progress:
   total_phases: 1
   completed_phases: 4
@@ -352,6 +352,7 @@ None.
 | 2 | Reconcile stale backlog/todo statuses (999.1-999.4, repo-link todo) | 2026-12-02 | 736a31d | — |
 | 3 | Move the landing hero graphic above the demo and GitHub buttons | 2026-12-04 | c70e663 | — |
 | 261204-i2r | Restyle the landing page as dark Duotone | 2026-12-04 | 6468c8b | [261204-i2r-landing-duotone-redesign](./quick/261204-i2r-landing-duotone-redesign/) |
+| 5 | Use a crop of the real shelf photo in the landing graphic | 2026-12-04 | 21fe252 | — |
 
 ## Deferred Items
 
