@@ -39,17 +39,17 @@ created: "2026-12-03"
 
 ## Per-Task Verification Map
 
-The phase has no requirement IDs; D1–D7 are the deliverable IDs from `09-RESEARCH.md`. Task IDs are filled in by the planner.
+The phase has no requirement IDs; D1–D7 are the deliverable IDs from `09-RESEARCH.md` (D5 landing files, D6 landing content test, D7 workflow + README + deploy). Task IDs filled in by the planner: `09-PP-Tn` = plan PP, task n.
 
-| Deliverable | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| D1 | Demo config `basePath` and `NEXT_PUBLIC_BASE_PATH` are `/discogs-ai-importer/demo` | unit | `corepack pnpm exec vitest run src/demo/next-config.test.ts src/demo/asset-urls.test.ts src/demo/ops/account.test.ts` | ✅ edit | ⬜ pending |
-| D2 | Site assembly: export moved under `demo/`, landing copied, one stub per non-root route, root `404.html` | unit | `corepack pnpm exec vitest run src/demo/site.test.ts` | ❌ W0 | ⬜ pending |
-| D3 | `verifyExport` on the demo and `verifySite` on the whole artifact | unit | `corepack pnpm exec vitest run src/demo/site.test.ts src/demo/verify-export.test.ts` | ❌ W0 / ✅ extend | ⬜ pending |
-| D4 | Landing, demo pages under `demo/`, one stub, 320px no-overflow, no `/api` request, nothing outside the site base | e2e | `corepack pnpm demo:build && corepack pnpm demo:smoke` | ✅ extend | ⬜ pending |
-| D5 | Landing content, head metadata, no script or external font, `og.png` 1200x675, graphic present | unit | `corepack pnpm exec vitest run src/demo/landing.test.ts` | ❌ W0 | ⬜ pending |
-| D6 | README links the landing page and the demo at `patrickclery.com` | unit/grep | `grep -c "patrickclery.com/discogs-ai-importer/demo/" README.md` | ✅ | ⬜ pending |
-| D7 | Workflow still valid; deploy succeeds; live URLs serve the right pages | unit + live | `corepack pnpm exec vitest run src/demo/workflow.test.ts`; `gh run list --workflow demo-pages.yml --limit 1`; `curl` checks | ✅ | ⬜ pending |
+| Deliverable | Task(s) | Behavior | Test Type | Automated Command | File Exists | Status |
+|-------------|---------|----------|-----------|-------------------|-------------|--------|
+| D1 | 09-01-T1, 09-04-T1 | Demo config `basePath` and `NEXT_PUBLIC_BASE_PATH` are `/discogs-ai-importer/demo` | unit | `corepack pnpm exec vitest run src/demo/next-config.test.ts src/demo/asset-urls.test.ts src/demo/ops/account.test.ts` | ✅ edit | ⬜ pending |
+| D2 | 09-01-T1, 09-01-T2 | Site assembly: export moved under `demo/`, landing copied, one stub per non-root route, root `404.html` | unit | `corepack pnpm exec vitest run src/demo/site.test.ts` | ❌ W0 (09-01-T2 creates) | ⬜ pending |
+| D3 | 09-03-T1, 09-03-T2 | `verifyExport` on the demo and `verifySite` on the whole artifact | unit | `corepack pnpm exec vitest run src/demo/site.test.ts src/demo/verify-export.test.ts` | ❌ W0 / ✅ extend | ⬜ pending |
+| D4 | 09-01-T1, 09-03-T2 | Landing, demo pages under `demo/`, one stub, 320px no-overflow, no `/api` request, nothing outside the site base | e2e | `corepack pnpm demo:build && corepack pnpm demo:smoke` | ✅ extend | ⬜ pending |
+| D5, D6 | 09-01-T1, 09-02-T1, 09-02-T2 | Landing content, head metadata, no script or external font, `og.png` 1200x675, graphic present | unit | `corepack pnpm exec vitest run src/demo/landing.test.ts` | ❌ W0 (09-02-T1 creates) | ⬜ pending |
+| D7 (README) | 09-04-T1 | README links the landing page and the demo at `patrickclery.com` | unit/grep | `grep -c "patrickclery.com/discogs-ai-importer/demo/" README.md` | ✅ | ⬜ pending |
+| D7 (deploy) | 09-04-T1, 09-04-T2 | Workflow still valid; deploy succeeds; live URLs serve the right pages | unit + live | `corepack pnpm exec vitest run src/demo/workflow.test.ts`; `gh run list --workflow demo-pages.yml --branch master --commit "$(git rev-parse HEAD)" --limit 1 --json conclusion`; `curl` checks; `node scripts/demo/smoke.ts --url https://patrickclery.com/discogs-ai-importer/ ...` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
