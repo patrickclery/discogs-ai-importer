@@ -1,4 +1,7 @@
-// Demo build (D-02, D-20): NEXT_PUBLIC_DEMO=1 next build → static export.
+// Demo build (D-02, D-20): NEXT_PUBLIC_DEMO=1 next build → static export, then
+// assembled into the whole site artifact (scripts/demo/site.ts): the landing
+// page from landing/ at the root, the Next export under demo/, a root
+// 404.html and a redirect stub for each old demo deep link.
 // A demo build always writes .next and would wipe the owner's real build, so
 // by default it runs in a scratch copy of the repo outside the checkout:
 //   node scripts/demo/build-demo.ts            (scratch copy; prints DEMO_OUT=)
@@ -13,7 +16,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { assembleSite } from './site.ts';
 import {
+  demoPageRoutes,
   type EnvMap,
   reportVerify,
   resolveSecretsPath,
@@ -210,7 +215,9 @@ function copyAssets(root: string, outDir: string): void {
 }
 
 /**
- * After each build: copy the assets, then run every verify-export rule.
+ * After each build: copy the assets, assemble the site artifact (the export
+ * moves under demo/, landing page and stubs are added), then run every
+ * verify-export rule on the moved export.
  * The secrets scan reads the ORIGINAL checkout's secrets file ($SECRETS_FILE
  * or secrets.json, as the app resolves it; the scratch copy never has one)
  * and the DISCOGS_* and ANTHROPIC_API_KEY env values, so a leaked value fails
@@ -219,9 +226,10 @@ function copyAssets(root: string, outDir: string): void {
  */
 async function afterBuild(root: string, outDir: string): Promise<void> {
   copyAssets(root, outDir);
+  assembleSite(outDir, path.join(root, 'landing'), demoPageRoutes(root));
   const ok = reportVerify(
     verifyExport({
-      outDir,
+      outDir: path.join(outDir, 'demo'),
       nextDir: path.join(root, '.next'),
       secretsPath: resolveSecretsPath(REPO),
       repoRoot: root,

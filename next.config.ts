@@ -37,7 +37,11 @@ const nextConfig: NextConfig = {
 // No distDir: with output 'export' a custom distDir only renames out/, the
 // build itself always goes to .next (scripts/demo/build-demo.ts builds in a
 // scratch copy for that reason, D-20). assetPrefix follows basePath.
-const DEMO_BASE_PATH = '/discogs-ai-importer';
+// The demo lives under /demo/ of the site: the site artifact's root holds the
+// landing page from landing/, and scripts/demo/build-demo.ts moves this export
+// under demo/ (Next writes every file at the root of out/ whatever the
+// basePath, so the move is the build script's job, not Next's).
+const DEMO_BASE_PATH = '/discogs-ai-importer/demo';
 
 const demoConfig: NextConfig = {
   output: 'export',

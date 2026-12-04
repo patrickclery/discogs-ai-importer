@@ -92,12 +92,12 @@ describe('next.config', () => {
       NEXT_DIST_DIR: '.next/verify',
     });
     expect(c.output).toBe('export');
-    expect(c.basePath).toBe('/discogs-ai-importer');
+    expect(c.basePath).toBe('/discogs-ai-importer/demo');
     expect(c.assetPrefix).toBeUndefined();
     expect(c.trailingSlash).toBe(true);
     expect(c.pageExtensions).toEqual(['demo.tsx', 'demo.ts']);
     expect(c.distDir).toBeUndefined();
-    expect(c.env?.NEXT_PUBLIC_BASE_PATH).toBe('/discogs-ai-importer');
+    expect(c.env?.NEXT_PUBLIC_BASE_PATH).toBe('/discogs-ai-importer/demo');
     expect(c.experimental?.proxyClientMaxBodySize).toBeUndefined();
     expect(c.turbopack?.rules?.['*.css']).toBeDefined();
     // D-03: Settings server actions become an in-memory client module.

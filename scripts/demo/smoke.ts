@@ -1,12 +1,15 @@
-// Headless smoke check of a demo export (D-03, D-05, D-15).
+// Headless smoke check of the site artifact (D-03, D-05, D-15).
 // Serves <out> at /discogs-ai-importer/ on an ephemeral 127.0.0.1 port (never
-// 3000 or 3001), loads every demo page in headless Chrome with --dump-dom and
-// fails when a page lacks the banner or an --expect marker, or when any
-// request reached /api/ or left /discogs-ai-importer/.
+// 3000 or 3001), then in headless Chrome with --dump-dom loads the landing
+// page at the root, every demo page under demo/ and one redirect stub. It
+// fails when a page lacks its marker or the demo banner, when a landing or
+// demo file is missing, or when any request reached /api/ or left
+// /discogs-ai-importer/.
 //   node scripts/demo/smoke.ts [--out <dir>] [--expect "spines/=No spines yet"]...
-//   node scripts/demo/smoke.ts --url https://patrickclery.github.io/discogs-ai-importer/
-// --out defaults to the export recorded by build-demo (<scratch>/LATEST_OUT).
-// --url skips the local server and only checks DOM markers on a live site.
+//   node scripts/demo/smoke.ts --url https://patrickclery.com/discogs-ai-importer/
+// --out defaults to the artifact recorded by build-demo (<scratch>/LATEST_OUT).
+// --url takes the SITE ROOT of a live deploy: it skips the local server and
+// only checks DOM markers there.
 // CHROME_BIN overrides the browser. Node built-ins only.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,12 +17,18 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { DEMO_BASE, SITE_BASE, stubRoutes } from './site.ts';
 import { demoPageRoutes } from './verify-export.ts';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..');
-const BASE = '/discogs-ai-importer';
+const BASE = SITE_BASE;
 const BANNER =
   'Demo — Claude and Discogs are simulated. Changes reset when you reload.';
+const LANDING_H1 = 'Add a whole stack of CDs to Discogs with one photo.';
+const LANDING_CTA = 'Try the live demo';
+const NOT_FOUND_TEXT = 'This page could not be found';
+/** The old deep link whose redirect stub is followed in the browser. */
+const STUB_ROUTE = 'upload/';
 const RESERVED_PORTS = new Set([3000, 3001]);
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -209,20 +218,25 @@ async function main(): Promise<void> {
       );
     }
   }
+  if (!stubRoutes(routes).includes(STUB_ROUTE)) {
+    throw new Error(`${STUB_ROUTE} is not a redirect stub route of this site`);
+  }
   const chrome = findChrome();
   const failures: string[] = [];
   const logEntries: LogEntry[] = [];
   let server: http.Server | null = null;
   let base: string;
+  let localOut: string | null = null;
   if (args.url) {
     base = args.url;
   } else {
     const outDir = args.out ?? defaultOut();
     if (!fs.existsSync(path.join(outDir, '404.html'))) {
       throw new Error(
-        `${outDir} does not look like a demo export (no 404.html)`,
+        `${outDir} does not look like a site artifact (no 404.html)`,
       );
     }
+    localOut = outDir;
     server = await startStatic(outDir, logEntries);
     const { port } = server.address() as AddressInfo;
     if (RESERVED_PORTS.has(port)) {
@@ -231,9 +245,26 @@ async function main(): Promise<void> {
     base = `http://127.0.0.1:${port}${BASE}/`;
     console.log(`[smoke] serving ${outDir} at ${base}`);
   }
+  const siteRoot = `${base.replace(/\/+$/, '')}/`;
   try {
+    // Check 1: the landing page at the site root (no demo banner there).
+    const landing = await dumpDom(chrome, siteRoot);
+    const landingMissing: string[] = [];
+    if (!landing.includes(LANDING_H1)) landingMissing.push(`"${LANDING_H1}"`);
+    if (!landing.includes(LANDING_CTA)) landingMissing.push(`"${LANDING_CTA}"`);
+    if (!landing.includes(`href="${DEMO_BASE}/"`))
+      landingMissing.push(`a link to ${DEMO_BASE}/`);
+    if (landingMissing.length > 0) {
+      failures.push(`landing: DOM lacks ${landingMissing.join(', ')}`);
+    } else if (landing.includes(BANNER)) {
+      failures.push('landing: DOM shows the demo banner');
+    } else {
+      console.log('[smoke] landing OK');
+    }
+
+    // Check 2: every demo page, under demo/.
     for (const route of routes) {
-      const url = pageUrl(base, route);
+      const url = pageUrl(`${siteRoot}demo/`, route);
       const dom = await dumpDom(chrome, url);
       const missing: string[] = [];
       if (!dom.includes(BANNER)) missing.push('the demo banner');
@@ -247,11 +278,39 @@ async function main(): Promise<void> {
         console.log(`[smoke] ${route} OK`);
       }
     }
+
+    // Check 3: an old deep link redirects to a real demo page. The demo's
+    // 404 page also renders the banner, so the negative check is what proves
+    // the meta refresh landed on a real page.
+    const stubDom = await dumpDom(chrome, `${siteRoot}${STUB_ROUTE}`);
+    // The not-found text also sits inside every page's script payload, so
+    // only the rendered markup counts.
+    const stub = stubDom.replace(/<script[\s\S]*?<\/script>/g, '');
+    if (!stub.includes(BANNER) || stub.includes(NOT_FOUND_TEXT)) {
+      failures.push(`stub ${STUB_ROUTE}: did not land on the demo page`);
+    } else if (localOut) {
+      const stubFile = path.join(localOut, STUB_ROUTE, 'index.html');
+      const html = fs.existsSync(stubFile)
+        ? fs.readFileSync(stubFile, 'utf8')
+        : '';
+      if (!html.includes(`url=${DEMO_BASE}/${STUB_ROUTE}`)) {
+        failures.push(`stub ${STUB_ROUTE}: no refresh to ${DEMO_BASE}/`);
+      } else {
+        console.log(`[smoke] stub ${STUB_ROUTE} OK`);
+      }
+    } else {
+      console.log(`[smoke] stub ${STUB_ROUTE} OK`);
+    }
   } finally {
     server?.close();
     cleanupProfiles();
   }
 
+  const mustExist = (p: string): boolean =>
+    p.startsWith(`${DEMO_BASE}/_next/`) ||
+    p.startsWith(`${DEMO_BASE}/demo-assets/`) ||
+    p === `${BASE}/landing.css` ||
+    p === `${BASE}/preview.svg`;
   for (const e of logEntries) console.log(`[smoke] ${e.status} ${e.path}`);
   for (const e of logEntries) {
     if (e.path.startsWith('/api/')) {
@@ -263,10 +322,7 @@ async function main(): Promise<void> {
     ) {
       failures.push(`request outside ${BASE}/: ${e.path}`);
     } else if (e.status === 404) {
-      if (
-        e.path.startsWith(`${BASE}/_next/`) ||
-        e.path.startsWith(`${BASE}/demo-assets/`)
-      ) {
+      if (mustExist(e.path)) {
         failures.push(`missing file: ${e.path}`);
       } else {
         console.warn(`[smoke] warning: 404 ${e.path}`);
@@ -277,7 +333,9 @@ async function main(): Promise<void> {
     for (const f of failures) console.error(`[smoke] FAIL ${f}`);
     throw new Error(`${failures.length} smoke check(s) failed`);
   }
-  console.log(`[smoke] PASS ${routes.length} page(s), zero /api requests`);
+  console.log(
+    `[smoke] PASS landing, ${routes.length} demo page(s), 1 redirect stub, zero /api requests`,
+  );
 }
 
 process.on('exit', cleanupProfiles);
