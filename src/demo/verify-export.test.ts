@@ -315,3 +315,42 @@ describe('verifyExport rule i (dark only, Phase 7)', () => {
     expect(run().failures).toEqual(['[a] missing page out/spines/index.html']);
   });
 });
+
+describe('verifyExport rule e (the demo base) and the label option', () => {
+  const page = (url: string) =>
+    `<html lang="en" class="dark"><head><script src="${url}"></script></head></html>`;
+
+  function addUpload(html: string) {
+    write(path.join(repoRoot, 'src', 'app', 'upload', 'page.demo.tsx'), 'x');
+    write(path.join(outDir, 'upload', 'index.html'), html);
+  }
+
+  it('fails a page that still carries the old prefix without /demo/', () => {
+    addUpload(page('/discogs-ai-importer/_next/a.js'));
+    expect(run().failures).toEqual([
+      '[e] out/upload/index.html has a URL without the basePath: /discogs-ai-importer/_next/a.js',
+    ]);
+  });
+
+  it('passes a page whose URLs carry /discogs-ai-importer/demo/', () => {
+    addUpload(page('/discogs-ai-importer/demo/_next/a.js'));
+    expect(run().failures).toEqual([]);
+  });
+
+  it('prefixes every message with the label, not out/', () => {
+    write(path.join(repoRoot, 'src', 'app', 'upload', 'page.demo.tsx'), 'x');
+    fs.rmSync(path.join(outDir, '404.html'));
+    fs.mkdirSync(path.join(outDir, 'api'));
+    const failures = run({ label: 'out/demo' }).failures;
+    expect(failures).toContain('[a] missing page out/demo/upload/index.html');
+    expect(failures).toContain('[a] missing out/demo/404.html');
+    expect(failures).toContain(
+      '[b] out/demo/api exists (route handlers leaked into the export)',
+    );
+  });
+
+  it('keeps the default label out', () => {
+    write(path.join(repoRoot, 'src', 'app', 'upload', 'page.demo.tsx'), 'x');
+    expect(run().failures).toEqual(['[a] missing page out/upload/index.html']);
+  });
+});

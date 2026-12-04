@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assembleSite,
   DEMO_BASE,
@@ -11,6 +11,11 @@ import {
   SITE_ORIGIN,
   stubRoutes,
 } from '../../scripts/demo/site.ts';
+import {
+  reportSite,
+  verifyExport,
+  verifySite,
+} from '../../scripts/demo/verify-export.ts';
 
 // The site artifact layout: landing page at the root, the Next export moved
 // under demo/, a root 404.html and one redirect stub per old demo deep link.
@@ -192,5 +197,285 @@ describe('renderStub', () => {
     expect(html).not.toMatch(/<script/i);
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
     expect(html.endsWith('\n')).toBe(true);
+  });
+});
+
+// verifySite (rules j-n) and its cooperation with verifyExport on out/demo,
+// on a synthetic artifact assembled by assembleSite.
+
+const DARK_HTML = (url: string) =>
+  `<html lang="en" class="dark"><head><meta name="color-scheme" content="dark"></head><body><a href="${url}">x</a></body></html>`;
+const LANDING_HTML = `<!doctype html><html lang="en"><head><meta name="color-scheme" content="dark"><link rel="stylesheet" href="${SITE_BASE}/landing.css"></head><body><a href="${DEMO_BASE}/">Open the demo</a><img src="${SITE_BASE}/preview.svg" alt="x"></body></html>`;
+
+function pngHeader(width: number, height: number): Buffer {
+  const b = Buffer.alloc(33);
+  Buffer.from('89504e470d0a1a0a', 'hex').copy(b, 0);
+  b.writeUInt32BE(13, 8);
+  b.write('IHDR', 12, 'ascii');
+  b.writeUInt32BE(width, 16);
+  b.writeUInt32BE(height, 20);
+  return b;
+}
+
+describe('verifySite', () => {
+  let art: string;
+  let site: string;
+  let repoRoot: string;
+  let nextDir: string;
+
+  function put(file: string, content: string | Buffer) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  }
+
+  function site_(extra: Partial<Parameters<typeof verifySite>[0]> = {}) {
+    return verifySite({
+      outDir: site,
+      secretsPath: null,
+      repoRoot,
+      env: {},
+      ...extra,
+    });
+  }
+
+  function demoExport(extra: Partial<Parameters<typeof verifyExport>[0]> = {}) {
+    return verifyExport({
+      outDir: path.join(site, 'demo'),
+      label: 'out/demo',
+      nextDir,
+      secretsPath: null,
+      repoRoot,
+      env: {},
+      ...extra,
+    });
+  }
+
+  beforeEach(() => {
+    art = fs.mkdtempSync(path.join(os.tmpdir(), 'dai-site-verify-'));
+    site = path.join(art, 'out');
+    repoRoot = path.join(art, 'repo');
+    nextDir = path.join(art, '.next');
+    const landing = path.join(art, 'landing');
+    for (const route of ['', 'upload', 'spines', 'settings']) {
+      put(path.join(repoRoot, 'src', 'app', route, 'page.demo.tsx'), 'x');
+    }
+    put(path.join(site, 'index.html'), DARK_HTML(`${DEMO_BASE}/upload/`));
+    for (const route of ['upload', 'spines', 'settings']) {
+      put(
+        path.join(site, route, 'index.html'),
+        DARK_HTML(`${DEMO_BASE}/${route}/`),
+      );
+    }
+    put(path.join(site, '404.html'), DARK_HTML(`${DEMO_BASE}/`));
+    put(path.join(site, '_next', 'app.js'), 'console.log("demo");');
+    put(path.join(landing, 'index.html'), LANDING_HTML);
+    put(path.join(landing, 'landing.css'), 'body{color:#fff}');
+    put(path.join(landing, 'preview.svg'), '<svg xmlns="x"></svg>');
+    put(path.join(landing, 'og.png'), pngHeader(1200, 675));
+    put(
+      path.join(nextDir, 'server', 'server-reference-manifest.json'),
+      JSON.stringify({ node: {}, edge: {} }),
+    );
+    put(
+      path.join(nextDir, 'server', 'middleware-manifest.json'),
+      JSON.stringify({ middleware: {} }),
+    );
+    assembleSite(site, landing, ['/', 'settings/', 'spines/', 'upload/']);
+  });
+
+  afterEach(() => {
+    fs.rmSync(art, { recursive: true, force: true });
+  });
+
+  it('passes a correctly assembled artifact and both verifiers agree', () => {
+    const r = site_();
+    expect(r.failures).toEqual([]);
+    expect(r.ok).toBe(true);
+    expect(demoExport().failures).toEqual([]);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      expect(reportSite(r)).toBe(true);
+      expect(log.mock.calls[0]?.[0]).toMatch(
+        /^\[verify-site\] PASS: \d+ files, rules j-n/,
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('counts only the files outside demo/', () => {
+    // index.html, landing.css, preview.svg, og.png, 404.html + 3 stubs
+    expect(site_().files).toBe(8);
+  });
+
+  describe('rule j (layout)', () => {
+    it('fails a skipped relocation: stray _next/, favicon.ico, __next txt', () => {
+      put(path.join(site, '_next', 'x.js'), 'x');
+      put(path.join(site, 'favicon.ico'), 'ico');
+      put(path.join(site, '__next._tree.txt'), 'x');
+      const failures = site_().failures;
+      expect(failures).toContain('[j] out/_next/x.js is not part of the site layout');
+      expect(failures).toContain('[j] out/favicon.ico is not part of the site layout');
+      expect(failures).toContain(
+        '[j] out/__next._tree.txt is not part of the site layout',
+      );
+    });
+
+    it('fails when out/demo is missing', () => {
+      fs.rmSync(path.join(site, 'demo'), { recursive: true });
+      expect(site_().failures).toContain('[j] out/demo is missing');
+    });
+
+    it('fails when route handler output exists', () => {
+      put(path.join(site, 'api', 'x', 'index.html'), 'x');
+      expect(site_().failures).toContain('[j] out/api exists');
+    });
+  });
+
+  describe('rule k (landing assets)', () => {
+    it('fails each missing landing file', () => {
+      for (const name of LANDING_FILES) {
+        const file = path.join(site, name);
+        const saved = fs.readFileSync(file);
+        fs.rmSync(file);
+        expect(site_().failures, name).toContain(`[k] missing out/${name}`);
+        fs.writeFileSync(file, saved);
+      }
+    });
+
+    it('fails an og.png of the wrong size or format', () => {
+      put(path.join(site, 'og.png'), pngHeader(1200, 630));
+      expect(site_().failures).toContain('[k] out/og.png is not a 1200x675 PNG');
+      put(path.join(site, 'og.png'), Buffer.from('not a png at all'));
+      expect(site_().failures).toContain('[k] out/og.png is not a 1200x675 PNG');
+    });
+
+    it('fails a script element or inline handler in the landing page or a stub', () => {
+      put(path.join(site, 'index.html'), `${LANDING_HTML}<SCRIPT>1</SCRIPT>`);
+      expect(site_().failures).toContain('[k] out/index.html contains a script');
+      put(path.join(site, 'index.html'), LANDING_HTML);
+      const stub = path.join(site, 'upload', 'index.html');
+      put(stub, `${renderStub('upload/')}<script>1</script>`);
+      expect(site_().failures).toContain(
+        '[k] out/upload/index.html contains a script',
+      );
+      put(
+        stub,
+        renderStub('upload/').replace('<body', '<body ONLOAD="x()"'),
+      );
+      expect(site_().failures).toContain(
+        '[k] out/upload/index.html contains a script',
+      );
+    });
+
+    it('fails a landing stylesheet that loads an external resource', () => {
+      for (const css of [
+        '@import "x.css";',
+        '@font-face{font-family:x}',
+        'a{background:url(x.png)}',
+      ]) {
+        put(path.join(site, 'landing.css'), css);
+        expect(site_().failures, css).toContain(
+          '[k] out/landing.css loads an external resource',
+        );
+      }
+    });
+  });
+
+  describe('rule l (stubs)', () => {
+    it('fails a stub that is not the generated one', () => {
+      put(path.join(site, 'spines', 'index.html'), renderStub('upload/'));
+      expect(site_().failures).toContain(
+        '[l] out/spines/index.html is not the generated redirect stub',
+      );
+    });
+
+    it('fails a stub whose demo page is missing, and rule a fails too', () => {
+      fs.rmSync(path.join(site, 'demo', 'upload', 'index.html'));
+      expect(site_().failures).toContain(
+        '[l] out/upload/index.html redirects to a demo page that was not exported',
+      );
+      expect(demoExport().failures).toContain(
+        '[a] missing page out/demo/upload/index.html',
+      );
+    });
+  });
+
+  describe('rule m (root pages)', () => {
+    it('fails a root-relative URL outside the site base', () => {
+      put(path.join(site, 'index.html'), DARK_HTML('/other/x'));
+      expect(site_().failures).toContain(
+        '[m] out/index.html has a URL outside the site base: /other/x',
+      );
+      put(path.join(site, 'index.html'), LANDING_HTML);
+      put(
+        path.join(site, 'settings', 'index.html'),
+        renderStub('settings/').replace(
+          `href="${SITE_BASE}/landing.css"`,
+          'href="/landing.css"',
+        ),
+      );
+      expect(site_().failures).toContain(
+        '[m] out/settings/index.html has a URL outside the site base: /landing.css',
+      );
+    });
+
+    it('fails a landing page without the dark-only color-scheme meta', () => {
+      put(
+        path.join(site, 'index.html'),
+        LANDING_HTML.replace('content="dark"', 'content="light dark"'),
+      );
+      expect(site_().failures).toContain('[m] out/index.html is not dark-only');
+    });
+
+    it('fails a 404.html with neither the dark class nor the meta', () => {
+      put(path.join(site, '404.html'), '<html lang="en"><body></body></html>');
+      expect(site_().failures).toContain('[m] out/404.html is not dark-only');
+    });
+  });
+
+  describe('rule n (shared scans on the root files)', () => {
+    it('fails a secret-shaped string without printing it', () => {
+      const token = `sk-ant-${'Ab3_'.repeat(8)}`;
+      put(path.join(site, 'index.html'), `${LANDING_HTML}<!-- ${token} -->`);
+      const r = site_();
+      expect(r.failures).toContain(
+        '[h] out/index.html contains a secret-shaped string (Anthropic API key)',
+      );
+      expect(r.failures.join('\n')).not.toContain(token);
+    });
+
+    it('fails a known secret value without printing it', () => {
+      const secret = 'zq9consumersecret';
+      put(path.join(site, 'index.html'), `${LANDING_HTML}<!-- ${secret} -->`);
+      const r = site_({ env: { DISCOGS_CONSUMER_SECRET: secret } });
+      expect(r.failures).toContain(
+        '[h] secret value of env DISCOGS_CONSUMER_SECRET found in out/index.html',
+      );
+      expect(r.failures.join('\n')).not.toContain(secret);
+    });
+
+    it('fails a family photo name (rule g) and server code (rule d)', () => {
+      put(path.join(site, 'index.html'), `${LANDING_HTML}<!-- IMG_35 -->`);
+      put(path.join(site, 'landing.css'), '/* child_process */');
+      const failures = site_().failures;
+      expect(failures).toContain(
+        '[g] out/index.html mentions a family photo (IMG_35/img-35)',
+      );
+      expect(failures).toContain("[d] out/landing.css contains 'child_process'");
+    });
+  });
+
+  it('prints one FAIL line per failure through reportSite', () => {
+    put(path.join(site, 'favicon.ico'), 'ico');
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(reportSite(site_())).toBe(false);
+      expect(err.mock.calls[0]?.[0]).toBe(
+        '[verify-site] FAIL [j] out/favicon.ico is not part of the site layout',
+      );
+    } finally {
+      err.mockRestore();
+    }
   });
 });
