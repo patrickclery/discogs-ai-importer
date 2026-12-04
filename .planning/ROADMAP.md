@@ -63,9 +63,16 @@ Full details: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md)
 **Plans:** 4 plans
 
 Plans:
+**Wave 1**
 - [ ] 09-01-PLAN.md — Tracer: demo basePath to /discogs-ai-importer/demo, site assembly (landing hero at the root, export under demo/, redirect stubs), smoke over the whole site; unit tests and stub styling
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 09-02-PLAN.md — Complete Plyrix-style landing page (sections, compare cards, note, link cards, footer), content test, og.png social image
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 09-03-PLAN.md — Safety gates: verifySite rules j-n, strict demo basePath for rule e, whole-artifact CLI, 320px no-overflow smoke check
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 09-04-PLAN.md — README and workflow comments, then push to master, watch the Demo site run, verify the live URLs
 
 ## Backlog

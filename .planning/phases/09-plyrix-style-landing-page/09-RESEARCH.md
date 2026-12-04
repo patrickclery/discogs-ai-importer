@@ -514,18 +514,21 @@ for (const m of text.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)) {
 | A4 | The first-run `next build` security nudge is local/first-run only (CI has been green throughout) | Pitfall 9 | Low: if CI starts failing with it, rerun or have the owner decide on the Next upgrade |
 | A5 | An optional meta-CSP on the landing would not break the page (`default-src 'none'; img-src 'self' data:; style-src 'self'`) | Security | Low: it is optional hardening, not required; skip if smoke shows a block |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Root `404.html`: copy of the demo's vs a landing-styled one**
    - What we know: root `404.html` must exist (Pages serves it with status 404 for any miss); the copy needs no new code and satisfies rule a, rule i and smoke as they are.
    - What's unclear: whether the owner prefers a landing-styled 404 (UI-SPEC does not specify one).
    - Recommendation: ship the copy; list a styled 404 as a follow-up.
+   - RESOLVED: the copy ships (plan 09-01); a styled 404 is a follow-up.
 
 2. **Whether `verifySite` runs inside `reportVerify`'s single PASS line**
    - Recommendation: separate `reportVerify`-style line (`rules j-n`) so the existing `rules a-i` test string stays valid.
+   - RESOLVED: a separate `rules j-n` line (plan 09-03).
 
 3. **Optional demo back-link to the landing page**
    - Recommendation: skip (rule e interaction above). If requested later, one `<a href="/discogs-ai-importer/">` in `DemoRoot` plus an exact-match exception in rule e.
+   - RESOLVED: skipped; no plan adds a back-link.
 
 ## Environment Availability
 

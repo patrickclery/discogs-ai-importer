@@ -1,19 +1,21 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.3
-status: Milestone v1.3 started
-stopped_at: Phase 9 added — not planned yet
-last_updated: "2026-12-03T00:19:52.448Z"
-last_activity: 2026-12-03
-last_activity_desc: Milestone v1.3 opened and Phase 9 added
-state_head: 736a31d4edf16f390741a55e6c20c124eebc7c34
 milestone_name: Landing Page
 current_phase: 8
+current_phase_name: Plyrix-style landing page with the demo moved to its own URL
+status: Milestone v1.3 started
+stopped_at: Phase 9 UI-SPEC approved
+last_updated: "2026-12-04T03:16:41.331Z"
+last_activity: 2026-12-03
+last_activity_desc: Milestone v1.3 opened and Phase 9 added
+state_head: 4dbf4499da29819bbe6e343594e7bf3301ec6f74
 progress:
-  total_phases: 3
+  total_phases: 1
   completed_phases: 4
-  total_plans: 2
+  total_plans: 4
   completed_plans: 50
+  percent: 100
 ---
 
 # Project State
@@ -27,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 
 ## Current Position
 
-Phase: 9 — not planned yet
+Phase: 9 (Plyrix-style landing page with the demo moved to its own URL) — READY TO EXECUTE
 Plan: —
 Status: Milestone v1.3 (Landing Page) started
 Last activity: 2026-11-28 - Completed quick task 261128-om1: Treat Claude CLI oauth_token auth (setup-token) on firstParty as subscription
@@ -360,9 +362,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-29T23:22:52.954Z
-Stopped at: Phase 8 complete — all phases complete
-Resume file: None
+Last session: 2026-12-04T02:43:19.170Z
+Stopped at: Phase 9 UI-SPEC approved
+Resume file: .planning/phases/09-plyrix-style-landing-page/09-UI-SPEC.md
 
 ## Operator Next Steps
 
