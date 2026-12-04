@@ -31,6 +31,69 @@
 <!-- biome-ignore lint/a11y/noRedundantAlt: the alt text is the graphic's own title text, fixed by the UI contract -->
 <img class="hero-picture" src="/discogs-ai-importer/preview.svg" width="960" height="540" fetchpriority="high" alt="A photo of a stack of CD spines; Claude reads the artist, title and label from each spine in turn; each album is then added to a Discogs collection.">
 </section>
+<div class="content">
+<section aria-labelledby="how">
+<h2 id="how">How it works</h2>
+<p>The picture of each spine stays next to what the AI read, so a wrong read is easy to see and fix.</p>
+<ol class="steps">
+<li class="step"><span class="step-num" aria-hidden="true">1</span><p class="step-title">Take a photo</p><p>Photograph a shelf of CDs with the spines facing the camera. One photo can hold a whole stack.</p></li>
+<li class="step"><span class="step-num" aria-hidden="true">2</span><p class="step-title">Let AI read it</p><p>Claude reads every spine in the photo in a single call. Each spine is cropped and kept beside what was read from it.</p></li>
+<li class="step"><span class="step-num" aria-hidden="true">3</span><p class="step-title">Add to Discogs</p><p>The app looks up each spine on Discogs. You confirm each match, then it goes into your collection.</p></li>
+</ol>
+</section>
+<section aria-labelledby="compare">
+<h2 id="compare">One photo, not one album at a time</h2>
+<div class="compare">
+<div class="side side-no">
+<h3>Typing albums in one at a time</h3>
+<ul>
+<li class="row-no"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8 L16 16 M16 8 L8 16"/></svg><span><span class="sr-only">No: </span>You type the artist and title of every disc.</span></li>
+<li class="row-no"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8 L16 16 M16 8 L8 16"/></svg><span><span class="sr-only">No: </span>You search Discogs again for each album.</span></li>
+<li class="row-no"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8 L16 16 M16 8 L8 16"/></svg><span><span class="sr-only">No: </span>A slip while typing can add the wrong release.</span></li>
+<li class="row-no"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8 L16 16 M16 8 L8 16"/></svg><span><span class="sr-only">No: </span>You add each release to your collection by hand.</span></li>
+</ul>
+</div>
+<div class="side side-yes">
+<h3>One photo with Discogs AI Importer</h3>
+<ul>
+<li class="row-yes"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5 L10.5 16 L17 8.5"/></svg><span><span class="sr-only">Yes: </span>One photo covers every spine on the shelf.</span></li>
+<li class="row-yes"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5 L10.5 16 L17 8.5"/></svg><span><span class="sr-only">Yes: </span>The app searches Discogs for each spine it read.</span></li>
+<li class="row-yes"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5 L10.5 16 L17 8.5"/></svg><span><span class="sr-only">Yes: </span>The spine's picture sits next to what was read, so a mistake shows.</span></li>
+<li class="row-yes"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5 L10.5 16 L17 8.5"/></svg><span><span class="sr-only">Yes: </span>You confirm each match before it goes into your collection.</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section aria-labelledby="demo-note">
+<h2 id="demo-note">What the demo is</h2>
+<div class="note" role="note">
+<p class="note-title">The demo is simulated</p>
+<p>Claude and Discogs are simulated in your browser. The demo has one sample photo, and any change you make resets when you reload the page. Nothing is sent anywhere.</p>
+</div>
+</section>
+<section aria-labelledby="run">
+<h2 id="run">Run it yourself</h2>
+<p>Discogs AI Importer is a local app. It is made for CDs.</p>
+<ul class="features">
+<li><strong>On your machine:</strong> it runs on your own computer and keeps everything in one folder you can copy elsewhere.</li>
+<li><strong>Your Claude subscription:</strong> spines are read through the Claude Code CLI, so there is no API key to set up.</li>
+<li><strong>Your Discogs account:</strong> you sign in to your own account, and nothing is added until you confirm the match.</li>
+<li><strong>One call per photo:</strong> each photo is sent to Claude once, however many spines are in it.</li>
+</ul>
+<p>Setup steps are in the <a href="https://github.com/patrickclery/discogs-ai-importer#readme">README on GitHub</a>.</p>
+</section>
+<section aria-labelledby="start">
+<h2 id="start">Get started</h2>
+<div class="cards">
+<a class="card" href="/discogs-ai-importer/demo/"><span class="card-title">Try the live demo<span aria-hidden="true"> →</span></span><span class="card-desc">One sample photo, simulated in your browser.</span></a>
+<a class="card" href="https://github.com/patrickclery/discogs-ai-importer"><span class="card-title">Source on GitHub<span aria-hidden="true"> →</span></span><span class="card-desc">Run it yourself. Setup steps are in the README.</span></a>
+</div>
+</section>
+</div>
 </main>
+<footer class="site-footer">
+<p>Not affiliated with Discogs or Anthropic. Their names are used only to say what the app works with.</p>
+<p>Built by Patrick Clery. More projects at <a href="https://patrickclery.com/">patrickclery.com</a>.</p>
+</footer>
 </body>
 </html>

@@ -197,8 +197,252 @@ h1 {
   box-shadow: 0 0 60px rgba(163, 255, 60, 0.09);
 }
 
+.content {
+  display: grid;
+  gap: var(--sp-2xl);
+  max-width: 800px;
+  margin-inline: auto;
+  padding: var(--sp-2xl) var(--sp-lg) 0;
+}
+
+@media (min-width: 800px) {
+  .content {
+    gap: var(--sp-3xl);
+  }
+}
+
+.content section {
+  min-width: 0;
+}
+
+h2 {
+  margin: 0 0 var(--sp-md);
+  color: var(--heading);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.content p {
+  margin: 0 0 var(--sp-md);
+  text-wrap: pretty;
+}
+
+.content p:last-child {
+  margin-bottom: 0;
+}
+
+.content a:not(.card),
+.site-footer p a {
+  color: var(--heading);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.content a:not(.card):hover,
+.site-footer p a:hover {
+  text-decoration-thickness: 3px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-xl);
+  margin: var(--sp-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 800px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.step {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-xs);
+  padding-top: var(--sp-md);
+  border-top: 1px solid var(--border);
+}
+
+.step p {
+  margin: 0;
+}
+
+.step-num {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.step-title {
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-lg);
+}
+
+@media (min-width: 800px) {
+  .compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.side {
+  min-width: 0;
+  padding: var(--sp-lg);
+  border: 1px solid var(--tone);
+  border-radius: 12px;
+  background: var(--tint);
+}
+
+.side-no {
+  --tone: var(--no);
+  --tint: rgba(248, 113, 113, 0.1);
+}
+
+.side-yes {
+  --tone: var(--yes);
+  --tint: rgba(74, 222, 128, 0.1);
+}
+
+.side h3 {
+  margin: 0 0 var(--sp-md);
+  color: var(--heading);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.side ul {
+  display: grid;
+  gap: var(--sp-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row-no,
+.row-yes {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: var(--sp-md);
+}
+
+.mark {
+  width: 24px;
+  height: 24px;
+}
+
+.mark circle {
+  fill: var(--tone);
+}
+
+.mark path {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note {
+  padding: var(--sp-md) var(--sp-lg);
+  border-left: 4px solid var(--caution);
+  border-radius: 0 12px 12px 0;
+  background: #3a2f14;
+  color: var(--heading);
+}
+
+.content .note-title {
+  margin: 0 0 var(--sp-sm);
+  color: #fcd34d;
+  font-weight: 700;
+}
+
+.features {
+  margin: 0 0 var(--sp-md);
+  padding-left: var(--sp-lg);
+}
+
+.features li + li {
+  margin-top: var(--sp-md);
+}
+
+.features li::marker {
+  color: var(--text-muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-lg);
+}
+
+@media (min-width: 800px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: block;
+  min-height: 48px;
+  padding: var(--sp-lg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.card:hover {
+  border-color: rgba(163, 255, 60, 0.3);
+  box-shadow: 0 0 20px rgba(163, 255, 60, 0.09);
+}
+
+.card-title {
+  display: block;
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.card-desc {
+  display: block;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.site-footer {
+  max-width: 800px;
+  margin: var(--sp-xl) auto 0;
+  padding: var(--sp-lg) var(--sp-lg) var(--sp-3xl);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.site-footer p {
+  margin: 0 0 var(--sp-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button,
+  .card,
   .site-header nav a {
     transition: none;
   }
