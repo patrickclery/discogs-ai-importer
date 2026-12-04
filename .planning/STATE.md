@@ -369,6 +369,12 @@ Items acknowledged and deferred at milestone close, most recent first:
 | backlog | 999.3 manual UAT: orphan Re-attach / Dismiss spine | pending manual UAT | 2026-10-20 | v1 |
 | backlog | 999.4 manual UAT: Re-scan from failed upload row, narrow Re-scan icon, Use new read | pending manual UAT | 2026-10-20 | v1 |
 
+## Deferred Verification
+
+| Phase | State | Resume |
+|-------|-------|--------|
+| 9 | verification_deferred_human | /gsd-verify-work 9 |
+
 ## Session Continuity
 
 Last session: 2026-12-04T03:41:33.684Z
