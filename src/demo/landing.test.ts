@@ -430,6 +430,26 @@ describe('landing graphic', () => {
     expect(SVG).toContain('.still');
     expect(SVG).toContain('.anim');
   });
+
+  it('embeds the real shelf photo crop and loads nothing external', () => {
+    expect(SVG).toMatch(
+      /<image id="shelf-photo"[^>]* href="data:image\/jpeg;base64,[A-Za-z0-9+/=]{1000,}"/,
+    );
+    const urls = SVG.match(/https?:\/\/[^\s"')]+/g) ?? [];
+    expect(urls).toEqual(['http://www.w3.org/2000/svg']);
+  });
+
+  it('reads the five albums highlighted in the photo', () => {
+    for (const album of [
+      'A Much Better Tomorrow',
+      'Amethyst Rock Star',
+      'Personal Journals',
+      'Supermodified',
+      'Bleach',
+    ]) {
+      expect(SVG).toContain(`>${album}</text>`);
+    }
+  });
 });
 
 describe('landing social preview', () => {
