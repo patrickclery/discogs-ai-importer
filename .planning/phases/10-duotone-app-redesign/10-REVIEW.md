@@ -1,77 +1,46 @@
 ---
 phase: 10-duotone-app-redesign
-reviewed: 2026-12-05T00:00:00Z
+reviewed: 2026-12-05T01:00:00Z
 depth: standard
-files_reviewed: 99
+files_reviewed: 2
 files_reviewed_list:
-  - scripts/demo/smoke.ts
-  - src/app/globals.css
-  - src/app/layout.tsx
-  - src/app/layout.demo.tsx
-  - src/app/error.tsx
-  - src/app/settings/loading.tsx
-  - src/app/settings/page.tsx
-  - src/app/settings/page.demo.tsx
-  - src/app/spines/loading.tsx
-  - src/app/upload/loading.tsx
-  - src/app/upload/page.tsx
-  - src/app/upload/page.demo.tsx
-  - src/app/demo-parity.test.ts
-  - src/app/duotone-guards.test.ts
-  - src/app/globals-css.test.ts
-  - src/components/ (all changed *.tsx and *.test.ts under src/components, including src/components/ui/*.tsx)
-  - src/demo/demo-root.tsx
-  - src/lib/utils.ts
+  - src/components/dropzone.tsx
+  - src/components/ui/toggle-group.tsx
 findings:
   critical: 0
-  warning: 2
+  warning: 0
   info: 4
-  total: 6
+  total: 4
   necessity: 0
-status: issues_found
+status: clean
 ---
 
 # Phase 10: Code Review Report
 
 **Reviewed:** 2026-12-05
 **Depth:** standard
-**Files Reviewed:** 99 (every non-deleted file in `git diff 43fd7ae HEAD -- src scripts`)
-**Status:** issues_found
+**Files Reviewed:** 2 (re-review iteration 2; Info findings IN-01 to IN-04 are carried forward from the iteration 1 review of the full phase diff and reference other files)
+**Status:** clean (no critical or warning findings remain; 4 Info items still open)
 
 ## Summary
 
-I read the diff for all changed source files, re-ran `tsc --noEmit` (clean), `biome check src scripts` (clean) and `vitest run src/components src/app` (47 files, 685 tests, all pass). I also ran `cn` directly against the new class combinations.
+This pass re-reviewed the two files touched by the auto-fix loop (commits b8d306f and 08f95ab) and checked that WR-01 and WR-02 are fixed without regressions.
 
-- `createCn` with the `heading` and `display` font-size extension works. `cn('text-heading text-foreground')` keeps both classes, and `text-title`/`text-ink` are treated as colours and do not clobber `text-sm`/`text-xs`.
-- The Card `featured` and orphan overrides merge as intended (`border-primary` is replaced by `border-violet`).
-- The Button `link` compound variant merges correctly (`h-auto px-0` replaces `h-8 px-4`).
-- No leftover references to the removed fonts, `card-featured`, `card-mini`, `gradient-text`, `glow`, `font-prose` or `from 'cn'` remain outside tests.
-- The `smoke.ts` harness is not injectable. The `route` query parameter is matched against `/^\d+$/` and used only as an index into a constant array, and unknown indexes return 404.
-- Removing the per-element `focus-visible:ring` classes is covered by the global `:focus-visible` rule in `@layer base`, with a forced-colors fallback, so I found no focus-visibility regression on buttons, links or inputs.
+- **WR-01 (resolved).** `dropzone.tsx:50-55` now adds `accept && 'bg-transparent'` to the icon well. I ran `cn()` on the real class strings. `bg-muted` and `bg-transparent` conflict in tailwind-merge, so the well resolves to `bg-transparent` when `accept` is true. In the accept state `.tile-accent` sets `--muted-foreground` to ink (`#0d0820`) on a `#ff5c8a` tile, so the icon is now ink on pink. In the idle and reject states the `bg-muted` well is unchanged. `accept` already excludes `disabled` and `reject`, so the override cannot leak into other states. No new issues.
+- **WR-02 (resolved).** `toggle-group.tsx:73-75` now uses `first:border-l-2`. Pressed items in a `spacing=0` group get `border-l-2`, `not-first:-ml-[2px]` and `z-10`. `cn()` keeps all of these classes with no merge conflicts, and the `data-[state=on]` rule is more specific than `border-l-0`, so it wins. The pressed item gains 2px of border and loses 2px of margin, so the sibling layout does not shift when toggling. Its pink left edge overlaps the neighbour's `border-input` right edge. The `spacing={1}` group in `review-status-filter.tsx` is unaffected, since every new rule is gated on `data-[spacing=0]`. `not-first:` is supported by the pinned Tailwind 4.3.3. The visual result still needs the human check noted in 10-REVIEW-FIX.md, but the CSS logic is sound.
+- `vitest run` on dropzone, card-layout-toggle, review-status-filter and duotone-guards passes (69 tests). No source files were modified by this review.
 
-I found no blockers. The two warnings are visual defects introduced by the restyle. The info items are robustness and clarity points.
+## Resolved
 
-## Warnings
+### WR-01: Dropzone icon becomes invisible in the drag-accept state (RESOLVED)
 
-### WR-01: Dropzone icon becomes invisible in the drag-accept state
+**File:** `src/components/dropzone.tsx:50-55`
+**Resolution:** Fixed in b8d306f. The well is `bg-transparent` when `accept`, so the ink icon shows against the pink tile. Verified.
 
-**File:** `src/components/dropzone.tsx:42,50-52` (with `src/app/globals.css` `.tile-accent`)
-**Issue:** When a valid file is dragged over, the root gets `tile-accent`. That class sets `--muted-foreground: #0d0820` (ink). The icon sits in a `bg-muted` well (`--muted` stays `#160a3c`, near-black) and is coloured `text-muted-foreground`. The result is ink on near-black, a contrast of about 1.1:1, so the `ImageUp` icon disappears exactly while the user is dropping. The icon is `aria-hidden`, so this is not an a11y-tree loss, but it is a visible regression of the one illustration in the accept state. The reject state (`tile-violet`) is fine because it maps muted-foreground to white.
-**Fix:** Make the well follow the tile instead of the page palette. For example:
-```tsx
-<div className="flex size-12 items-center justify-center rounded-md bg-muted group-[.tile-accent]:bg-transparent">
-```
-Alternatively, give `.tile-accent` an override such as `--muted: #ff86a8` so descendants using `bg-muted` stay readable against the ink text.
+### WR-02: Joined toggle groups render a thinner left edge on the first item (RESOLVED)
 
-### WR-02: Joined toggle groups render a thinner left edge on the first item
-
-**File:** `src/components/ui/toggle-group.tsx:70-71` (with `src/components/ui/toggle.tsx` base `border-2`)
-**Issue:** The restyle gave every toggle `border-2`. The joined-group rule still ends in `data-[spacing=0]:first:border-l`, and in Tailwind `border-l` means a 1px left border. In a `spacing=0` group (`CardLayoutToggle`, which relies on the default `spacing=0`) the first item therefore has a 1px left edge against 2px on its other sides. That was correct when the border was 1px, and the 2px change broke it. The non-first items also drop their left border, so a pressed `data-[state=on]:border-primary` item has no pink edge on its left, because the left neighbour's right border is still `border-input`.
-**Fix:**
-```tsx
-'data-[spacing=0]:rounded-none data-[spacing=0]:border-l-0 data-[spacing=0]:first:rounded-l-md data-[spacing=0]:first:border-l-2 data-[spacing=0]:last:rounded-r-md',
-```
-For the pressed item, add `data-[spacing=0]:data-[state=on]:border-l-2` and `data-[spacing=0]:data-[state=on]:-ml-0.5` (or use `z-10` plus a negative margin), so the pink border is drawn complete.
+**File:** `src/components/ui/toggle-group.tsx:73-75`
+**Resolution:** Fixed in 08f95ab. The first item uses `border-l-2`, and the pressed item draws a full 2px left edge with `-ml-[2px]` and `z-10`. Verified.
 
 ## Info
 
