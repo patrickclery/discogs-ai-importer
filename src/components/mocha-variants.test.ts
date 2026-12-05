@@ -83,13 +83,14 @@ function slotTokens(html: string, slot: string): string[] {
 }
 
 describe('description links (Mocha)', () => {
-  it('EmptyDescription links hover to lavender', () => {
+  it('EmptyDescription links underline in pink and thicken on hover (Phase 10)', () => {
     const html = renderToStaticMarkup(
       h(EmptyDescription, null, h('a', { href: '/settings' }, 'Settings')),
     );
     const t = slotTokens(html, 'empty-description');
-    expect(t).toContain('[&>a:hover]:text-primary-hover');
-    expect(t).not.toContain('[&>a:hover]:text-primary');
+    expect(t).toContain('[&>a]:decoration-primary');
+    expect(t).toContain('[&>a:hover]:decoration-[3px]');
+    expect(t).not.toContain('[&>a:hover]:text-primary-hover');
   });
 
   it('FieldDescription links hover to lavender', () => {
@@ -170,14 +171,16 @@ describe('prose font (Phase 7 v2)', () => {
     );
   });
 
-  it('EmptyDescription is prose and keeps its size, color and link hover', () => {
+  it('EmptyDescription is the system font with its size, colour and 62ch measure (Phase 10)', () => {
     const t = render(h(EmptyDescription, null, 'x'), 'empty-description');
-    expect(t).toContain('font-prose');
+    expect(t).not.toContain('font-prose');
     expect(t).toEqual(
       expect.arrayContaining([
-        'text-sm/relaxed',
+        'text-sm',
         'text-muted-foreground',
-        '[&>a:hover]:text-primary-hover',
+        'max-w-[62ch]',
+        '[&>a]:decoration-primary',
+        '[&>a:hover]:decoration-[3px]',
       ]),
     );
   });

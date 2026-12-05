@@ -1,14 +1,20 @@
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cn } from '@/lib/utils';
 
-// Phase 7: one Catppuccin Mocha :root, dark only (07-UI-SPEC token table).
-// The token map, the leftovers it replaced and the AA contrast pairings are
-// all read from globals.css, so a later edit cannot drift silently.
+// Phase 10: one Dark Duotone :root matching landing/landing.css (10-UI-SPEC
+// token map). The token map, the contrast pairings, the landing parity, the
+// base and tile rules and the removed terminal look are all read from
+// globals.css, so a later edit cannot drift silently.
 
 const css = fs.readFileSync(
   path.join(import.meta.dirname, 'globals.css'),
+  'utf8',
+);
+
+const landingCss = fs.readFileSync(
+  path.join(import.meta.dirname, '..', '..', 'landing', 'landing.css'),
   'utf8',
 );
 
@@ -32,46 +38,72 @@ function themeInline(): string {
   return m[1];
 }
 
-const MOCHA = {
-  '--radius': '0.625rem',
-  '--background': '#1e1e2e',
-  '--foreground': '#cdd6f4',
-  '--card': '#313244',
-  '--card-foreground': '#cdd6f4',
-  '--popover': '#313244',
-  '--popover-foreground': '#cdd6f4',
-  '--primary': '#cba6f7',
-  '--primary-foreground': '#1e1e2e',
-  '--primary-hover': '#b4befe',
-  '--secondary': '#45475a',
-  '--secondary-foreground': '#cdd6f4',
-  '--muted': '#181825',
-  '--muted-foreground': '#a6adc8',
-  '--accent': '#45475a',
-  '--accent-foreground': '#cdd6f4',
-  '--destructive': '#f38ba8',
-  '--destructive-foreground': '#1e1e2e',
-  '--border': '#45475a',
-  '--input': '#45475a',
-  '--ring': '#cba6f7',
-  '--chart-1': '#cba6f7',
-  '--chart-2': '#89dcfe',
-  '--chart-3': '#a6e3a1',
-  '--chart-4': '#f9e2af',
-  '--chart-5': '#f38ba8',
-  '--sidebar': '#181825',
-  '--sidebar-foreground': '#cdd6f4',
-  '--sidebar-primary': '#cba6f7',
-  '--sidebar-primary-foreground': '#1e1e2e',
-  '--sidebar-accent': '#45475a',
-  '--sidebar-accent-foreground': '#cdd6f4',
-  '--sidebar-border': '#45475a',
-  '--sidebar-ring': '#cba6f7',
-  '--success': '#a6e3a1',
-  '--warning': '#f9e2af',
-  '--selection': '#cba6f726',
-  '--glow': '#cba6f766',
-  '--cyan': '#89dcfe',
+function landingVars(): Record<string, string> {
+  const m = landingCss.match(/^:root\s*\{([^}]*)\}/m);
+  if (!m) throw new Error('landing :root block not found');
+  const vars: Record<string, string> = {};
+  for (const v of m[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    vars[v[1]] = v[2].trim();
+  }
+  return vars;
+}
+
+/** Declarations of the first flat rule whose selector is exactly `selector`. */
+function ruleBody(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\:]/g, '\\$&');
+  const m = css.match(new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`));
+  if (!m) throw new Error(`rule not found: ${selector}`);
+  return m[1];
+}
+
+/** Text of an @media block (closing brace at column 0). */
+function mediaBlock(query: string): string {
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = css.match(new RegExp(`@media ${escaped}\\s*\\{[\\s\\S]*?\\n\\}`));
+  if (!m) throw new Error(`@media block not found: ${query}`);
+  return m[0];
+}
+
+const DUOTONE = {
+  '--radius': '0.25rem',
+  '--background': '#0d0820',
+  '--foreground': '#e9dcf0',
+  '--card': '#1f1250',
+  '--card-foreground': '#e9dcf0',
+  '--popover': '#1f1250',
+  '--popover-foreground': '#e9dcf0',
+  '--primary': '#ff5c8a',
+  '--primary-foreground': '#0d0820',
+  '--primary-hover': '#ff86a8',
+  '--secondary': '#2e2160',
+  '--secondary-foreground': '#e9dcf0',
+  '--muted': '#160a3c',
+  '--muted-foreground': '#b3a3c7',
+  '--accent': '#6e4bff',
+  '--accent-foreground': '#ffffff',
+  '--destructive': '#ff5c8a',
+  '--destructive-foreground': '#0d0820',
+  '--border': '#2e2160',
+  '--input': '#8f7aa8',
+  '--ring': '#ff5c8a',
+  '--chart-1': '#ff5c8a',
+  '--chart-2': '#6e4bff',
+  '--chart-3': '#8f7aa8',
+  '--chart-4': '#e9dcf0',
+  '--chart-5': '#ff86a8',
+  '--sidebar': '#1f1250',
+  '--sidebar-foreground': '#e9dcf0',
+  '--sidebar-primary': '#ff5c8a',
+  '--sidebar-primary-foreground': '#0d0820',
+  '--sidebar-accent': '#6e4bff',
+  '--sidebar-accent-foreground': '#ffffff',
+  '--sidebar-border': '#2e2160',
+  '--sidebar-ring': '#ff5c8a',
+  '--success': '#ff5c8a',
+  '--warning': '#6e4bff',
+  '--selection': '#ff5c8a40',
+  '--violet': '#6e4bff',
+  '--ink': '#0d0820',
 };
 
 /** WCAG 2.x relative luminance of an opaque #rrggbb color. */
@@ -93,333 +125,250 @@ function contrastRatio(a: string, b: string): number {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-describe('globals.css: Catppuccin Mocha tokens (Phase 7)', () => {
+describe('globals.css: duotone tokens (Phase 10)', () => {
   it(':root holds exactly the 39 UI-SPEC tokens', () => {
-    expect(rootVars()).toEqual(MOCHA);
-    expect(Object.keys(MOCHA)).toHaveLength(39);
+    expect(rootVars()).toEqual(DUOTONE);
+    expect(Object.keys(DUOTONE)).toHaveLength(39);
   });
 
   it(':root declares color-scheme: dark', () => {
     expect(rootBlock()).toMatch(/(^|[;\s])color-scheme:\s*dark;/);
   });
 
-  it('has no dark-class block, OKLCH value or old light/neutral value', () => {
+  it('has no dark-class block, OKLCH value, light value or media colour scheme', () => {
     expect(css).not.toMatch(/^\.dark\s*\{/m);
     expect(css).not.toContain('oklch(');
-    for (const old of [
-      '#fafafa',
-      '#0a0a0a',
-      '#4f46e5',
-      '#818cf8',
-      '#ffffff1a',
-    ]) {
+    for (const old of ['#fafafa', '#0a0a0a', '#4f46e5', '#818cf8']) {
       expect(css.toLowerCase()).not.toContain(old);
     }
     expect(css).not.toContain('prefers-color-scheme');
   });
+});
 
-  it('@theme inline maps the new utilities and the Geist Mono and Plex fonts', () => {
-    const t = themeInline();
-    expect(t).toContain('--color-primary-hover: var(--primary-hover);');
-    expect(t).toContain(
-      '--color-destructive-foreground: var(--destructive-foreground);',
-    );
-    expect(t).toContain('--font-sans: var(--font-geist-mono);');
-    expect(t).toContain('--font-mono: var(--font-geist-mono);');
-    expect(t).toContain('--font-prose: var(--font-ibm-plex-sans);');
-    expect(t).not.toContain('--font-geist-sans');
-    expect(t).not.toContain('--selection');
-    expect(t).not.toContain('--glow');
-    expect(t).not.toContain('--cyan');
+describe('globals.css: @theme inline (Phase 10)', () => {
+  const theme = themeInline();
+
+  it('maps the system font stack and ui-monospace, with no prose font', () => {
+    expect(theme).toMatch(/--font-sans:\s*system-ui,/);
+    expect(theme).toMatch(/--font-mono:\s*ui-monospace,/);
+    expect(theme).not.toContain('--font-prose');
+    expect(theme).not.toMatch(/geist|plex|ibm/i);
+  });
+
+  it('defines the heading and display type tokens with their line heights', () => {
+    expect(theme).toMatch(/--text-heading:\s*1\.25rem;/);
+    expect(theme).toMatch(/--text-heading--line-height:\s*1\.2;/);
+    expect(theme).toMatch(/--text-display:\s*2rem;/);
+    expect(theme).toMatch(/--text-display--line-height:\s*1\.05;/);
+  });
+
+  it('adds the ink, violet and title colours', () => {
+    expect(theme).toMatch(/--color-ink:\s*#0d0820;/);
+    expect(theme).toMatch(/--color-violet:\s*#6e4bff;/);
+    expect(theme).toMatch(/--color-title:\s*#ffffff;/);
+  });
+
+  it('sets radius sm-xl to var(--radius) and 2xl-4xl to 8px', () => {
+    for (const r of ['sm', 'md', 'lg', 'xl']) {
+      expect(theme).toMatch(new RegExp(`--radius-${r}:\\s*var\\(--radius\\);`));
+    }
+    for (const r of ['2xl', '3xl', '4xl']) {
+      expect(theme).toMatch(new RegExp(`--radius-${r}:\\s*8px;`));
+    }
   });
 
   it('keeps the dark custom variant for the shadcn dark: utilities', () => {
-    expect(css).toContain('@custom-variant dark (&:is(.dark *));');
-  });
-
-  it('::selection tints the background only', () => {
-    const m = css.match(/::selection\s*\{([^}]*)\}/);
-    expect(m).not.toBeNull();
-    const body = m?.[1] ?? '';
-    expect(body).toMatch(/background-color:\s*var\(--selection\)/);
-    expect(body).not.toMatch(/(^|[\s;])color\s*:/);
+    expect(css).toMatch(/@custom-variant dark \(&:is\(\.dark \*\)\);/);
   });
 });
 
-describe('globals.css: WCAG contrast (Phase 7)', () => {
-  it('contrastRatio matches the UI-SPEC figures', () => {
-    expect(round2(contrastRatio('#cdd6f4', '#1e1e2e'))).toBe(11.34);
-    // Known failures fixed by later plans (UI-SPEC C-1, C-3).
-    expect(round2(contrastRatio('#ffffff', '#f38ba8'))).toBe(2.32);
-    expect(round2(contrastRatio('#a6adc8', '#45475a'))).toBe(4.1);
-  });
-
-  const PAIRS: Array<[string, string]> = [
-    ['--foreground', '--background'],
-    ['--card-foreground', '--card'],
-    ['--popover-foreground', '--popover'],
-    ['--secondary-foreground', '--secondary'],
-    ['--accent-foreground', '--accent'],
-    ['--muted-foreground', '--background'],
-    ['--muted-foreground', '--card'],
-    ['--muted-foreground', '--muted'],
-    ['--primary-foreground', '--primary'],
-    ['--primary-foreground', '--primary-hover'],
-    ['--destructive-foreground', '--destructive'],
-    ['--primary', '--card'],
-    ['--primary-hover', '--card'],
-    ['--destructive', '--card'],
-    ['--success', '--card'],
-    ['--warning', '--card'],
-    ['--chart-2', '--card'],
+describe('globals.css: WCAG contrast (Phase 10)', () => {
+  const TEXT: [string, string, number][] = [
+    ['#e9dcf0', '#0d0820', 14.88],
+    ['#e9dcf0', '#1f1250', 12.66],
+    ['#b3a3c7', '#0d0820', 8.37],
+    ['#b3a3c7', '#1f1250', 7.12],
+    ['#b3a3c7', '#160a3c', 7.86],
+    ['#ffffff', '#0d0820', 19.58],
+    ['#ffffff', '#1f1250', 16.66],
+    ['#ff5c8a', '#0d0820', 6.67],
+    ['#ff5c8a', '#1f1250', 5.67],
+    ['#ff5c8a', '#160a3c', 6.26],
+    ['#0d0820', '#ff5c8a', 6.67],
+    ['#0d0820', '#ff86a8', 8.6],
+    ['#ffffff', '#6e4bff', 5.11],
+  ];
+  const NON_TEXT: [string, string, number][] = [
+    ['#8f7aa8', '#0d0820', 5.14],
+    ['#8f7aa8', '#1f1250', 4.38],
+    ['#6e4bff', '#0d0820', 3.83],
+    ['#6e4bff', '#1f1250', 3.26],
   ];
 
-  it.each(PAIRS)('%s on %s reaches AA (4.5:1)', (fg, bg) => {
-    const vars = rootVars();
-    expect(vars[fg]).toBeDefined();
-    expect(vars[bg]).toBeDefined();
-    expect(contrastRatio(vars[fg], vars[bg])).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-const read = (rel: string) =>
-  fs.readFileSync(path.join(import.meta.dirname, rel), 'utf8');
-
-/** One rule body, whitespace collapsed so formatter line breaks don't matter. */
-function ruleBody(selector: string): string {
-  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = css.match(new RegExp(`(?:^|[\\s}])${esc}\\s*\\{([^}]*)\\}`));
-  if (!m) throw new Error(`${selector} rule not found`);
-  return m[1]
-    .replace(/\s+/g, ' ')
-    .replace(/\(\s+/g, '(')
-    .replace(/\s+\)/g, ')');
-}
-
-describe('fonts wiring (Phase 7 v2)', () => {
-  it('fonts.ts loads Geist Mono, Plex 400 and the local asciiMono', () => {
-    const src = read('fonts.ts');
-    for (const s of [
-      'Geist_Mono',
-      'IBM_Plex_Sans',
-      'localFont',
-      "'./fonts/ascii_mono.woff2'",
-      '--font-geist-mono',
-      '--font-ibm-plex-sans',
-      '--font-ascii-mono',
-      "weight: '400'",
-      "display: 'block'",
-    ]) {
-      expect(src).toContain(s);
-    }
-  });
-
-  // next/font defaults to a size-adjusted local(Arial) fallback, which is
-  // proportional, so the mono UI font and the box-drawing wordmark would
-  // first paint (or fail over) in Arial. Both mono fonts opt out of it and
-  // fall back to real monospace faces instead.
-  for (const name of ['geistMono', 'asciiMono']) {
-    it(`${name} falls back to monospace, not the Arial metric fallback`, () => {
-      const src = read('fonts.ts');
-      const m = src.match(
-        new RegExp(`export const ${name} = \\w+\\(\\{([\\s\\S]*?)\\}\\);`),
-      );
-      if (!m) throw new Error(`${name} font call not found`);
-      expect(m[1]).toContain('adjustFontFallback: false,');
-      expect(m[1]).toMatch(/fallback: \[[^\]]*'monospace',?\s*\]/);
+  for (const [fg, bg, want] of TEXT) {
+    it(`${fg} on ${bg} is ${want} and passes 4.5`, () => {
+      const ratio = contrastRatio(fg, bg);
+      expect(ratio).toBeCloseTo(want, 1);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
   }
 
-  // The wordmark font's variable sits on <html> in the root layout, so by
-  // default next/font preloads it on every route. Only /upload (>=640px)
-  // draws the wordmark, so the preload is disabled.
-  it('asciiMono is not preloaded on every route', () => {
-    const src = read('fonts.ts');
-    const m = src.match(/export const asciiMono = \w+\(\{([\s\S]*?)\}\);/);
-    if (!m) throw new Error('asciiMono font call not found');
-    expect(m[1]).toContain('preload: false,');
+  for (const [fg, bg, want] of NON_TEXT) {
+    it(`${fg} on ${bg} is ${want} and passes the 3.0 non-text rule`, () => {
+      const ratio = contrastRatio(fg, bg);
+      expect(ratio).toBeCloseTo(want, 1);
+      expect(ratio).toBeGreaterThanOrEqual(3.0);
+    });
+  }
+
+  it('the hairline border stays below 3.0, so it is never a control boundary', () => {
+    expect(round2(contrastRatio('#2e2160', '#0d0820'))).toBe(1.4);
+    expect(round2(contrastRatio('#2e2160', '#1f1250'))).toBe(1.19);
   });
 
-  for (const layout of ['layout.tsx', 'layout.demo.tsx']) {
-    it(`${layout} uses the shared fonts and no Geist Sans`, () => {
-      const src = read(layout);
-      expect(src).toContain(
-        "import { asciiMono, geistMono, plexSans } from './fonts';",
+  it('the three banned pairings stay below 4.5, so the bans stay justified', () => {
+    expect(contrastRatio('#e9dcf0', '#6e4bff')).toBeCloseTo(3.88, 1);
+    expect(contrastRatio('#0d0820', '#6e4bff')).toBeCloseTo(3.83, 1);
+    expect(contrastRatio('#ff5c8a', '#6e4bff')).toBeCloseTo(1.74, 1);
+    for (const [fg, bg] of [
+      ['#e9dcf0', '#6e4bff'],
+      ['#0d0820', '#6e4bff'],
+      ['#ff5c8a', '#6e4bff'],
+    ]) {
+      expect(contrastRatio(fg, bg)).toBeLessThan(4.5);
+    }
+  });
+});
+
+describe('landing parity (D-17)', () => {
+  // Explicit app -> landing map. Never match by name: shadcn --accent is
+  // violet while landing --accent is pink (RESEARCH Pitfall 3).
+  const PAIRS: [string, string][] = [
+    ['--background', '--bg'],
+    ['--card', '--surface'],
+    ['--muted', '--duo-dark'],
+    ['--border', '--border'],
+    ['--input', '--border-strong'],
+    ['--foreground', '--text'],
+    ['--muted-foreground', '--text-muted'],
+    ['--primary', '--accent'],
+    ['--primary-hover', '--accent-hover'],
+    ['--accent', '--violet'],
+    ['--primary-foreground', '--ink'],
+    ['--accent-foreground', '--heading'],
+    ['--violet', '--violet'],
+    ['--ink', '--ink'],
+  ];
+
+  it('reads a landing :root with every paired token', () => {
+    const landing = landingVars();
+    for (const [, l] of PAIRS) {
+      expect(landing[l], `landing ${l}`).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
+  for (const [app, landing] of PAIRS) {
+    it(`app ${app} equals landing ${landing}`, () => {
+      expect(rootVars()[app].toLowerCase()).toBe(
+        landingVars()[landing].toLowerCase(),
       );
-      expect(src).toContain(
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal className template
-        'className={`dark ${geistMono.variable} ${plexSans.variable} ${asciiMono.variable} h-full antialiased`}',
-      );
-      expect(src).not.toContain('geistSans');
-      expect(src).not.toContain('--font-geist-sans');
     });
   }
 });
 
-describe('asciiMono font file and license (Phase 7 v2)', () => {
-  it('is the byte-identical 7,032-byte capture', () => {
-    const buf = fs.readFileSync(
-      path.join(import.meta.dirname, 'fonts/ascii_mono.woff2'),
-    );
-    expect(buf.length).toBe(7032);
-    expect(createHash('sha256').update(buf).digest('hex')).toBe(
-      '756de50e06e4438e37dd4bfc887e58aa7f76cd7d5e7da0710a13d45d43a1b382',
+describe('cn keeps the type tokens (Pitfall 1)', () => {
+  it('keeps text-heading next to a colour class', () => {
+    const t = cn('text-heading text-foreground').split(/\s+/);
+    expect(t).toContain('text-heading');
+    expect(t).toContain('text-foreground');
+  });
+
+  it('keeps text-display, weight and colour together', () => {
+    const t = cn('text-display font-extrabold text-title').split(/\s+/);
+    expect(t).toEqual(
+      expect.arrayContaining(['text-display', 'font-extrabold', 'text-title']),
     );
   });
 
-  it('ships beside the SIL OFL 1.1 with the Noto copyright', () => {
-    const ofl = read('fonts/OFL.txt');
-    expect(ofl).toContain('SIL OPEN FONT LICENSE Version 1.1');
-    expect(ofl).toContain('The Noto Project Authors');
-    expect(ofl).not.toContain('Open Sans');
+  it('collapses two font sizes to the last one', () => {
+    expect(cn('text-sm text-heading')).toBe('text-heading');
   });
 });
 
-describe('awesomer card rules (Phase 7 v2)', () => {
-  const GRADIENT =
-    'linear-gradient(180deg, var(--card) 0%, color-mix(in srgb, var(--card) 45%, var(--background)) 100%)';
+describe('base and tile rules (Phase 10)', () => {
+  it('keyboard focus is a 3px solid ring outline offset 3px', () => {
+    const body = ruleBody(':focus-visible');
+    expect(body).toMatch(/outline:\s*3px solid var\(--ring\);/);
+    expect(body).toMatch(/outline-offset:\s*3px;/);
+  });
 
-  it('.card-mini is the gradient with a faint border, mauve on hover', () => {
-    const mini = ruleBody('.card-mini');
-    expect(mini).toContain(`background: ${GRADIENT};`);
-    expect(mini).toContain(
-      'border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);',
-    );
-    expect(ruleBody('.card-mini:hover')).toContain(
-      'border-color: color-mix(in srgb, var(--primary) 40%, transparent);',
+  it('::selection tints the background on --selection', () => {
+    expect(ruleBody('::selection')).toMatch(
+      /background-color:\s*var\(--selection\);/,
     );
   });
 
-  it('.card-featured has a half-mauve border, solid mauve on hover', () => {
-    const featured = ruleBody('.card-featured');
-    expect(featured).toContain(`background: ${GRADIENT};`);
-    expect(featured).toContain(
-      'border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);',
-    );
-    expect(ruleBody('.card-featured:hover')).toContain(
-      'border-color: var(--primary);',
-    );
+  it('body is 14px with a 1.5 line height', () => {
+    const body = ruleBody('body');
+    expect(body).toMatch(/font-size:\s*14px;/);
+    expect(body).toMatch(/line-height:\s*1\.5;/);
   });
 
-  it('no card rule moves or scales the card', () => {
-    for (const sel of [
-      '.card-mini',
-      '.card-mini:hover',
-      '.card-featured',
-      '.card-featured:hover',
-    ]) {
-      expect(ruleBody(sel)).not.toContain('transform');
-    }
+  it('.tile-accent fills with the literal pink and remaps the primary family to ink', () => {
+    const body = ruleBody('.tile-accent');
+    expect(body).toMatch(/background:\s*#ff5c8a;/);
+    expect(body).toMatch(/color:\s*#0d0820;/);
+    expect(body).toMatch(/--primary:\s*#0d0820;/);
+    expect(body).toMatch(/--ring:\s*#0d0820;/);
+    expect(body).toMatch(/--input:\s*#0d0820;/);
+    expect(body).toMatch(/--primary-foreground:\s*#ffffff;/);
+    expect(body).not.toMatch(/background:\s*var\(--primary\)/);
+  });
+
+  it('.tile-violet fills violet and remaps the ring to white', () => {
+    const body = ruleBody('.tile-violet');
+    expect(body).toMatch(/background:\s*#6e4bff;/);
+    expect(body).toMatch(/color:\s*#ffffff;/);
+    expect(body).toMatch(/--ring:\s*#ffffff;/);
+  });
+
+  it('.disc-glyph is the landing radial gradient on ink, violet and primary', () => {
+    const body = ruleBody('.disc-glyph');
+    expect(body).toMatch(/radial-gradient\(/);
+    expect(body).toContain('var(--ink)');
+    expect(body).toContain('var(--violet)');
+    expect(body).toContain('var(--primary)');
+  });
+
+  it('reduced motion stops transitions and every animate-* except the spinner', () => {
+    const block = mediaBlock('(prefers-reduced-motion: reduce)');
+    expect(block).toMatch(/transition:\s*none/);
+    expect(block).toMatch(/\[class\*="animate-"\]:not\(\.animate-spin\)/);
+    expect(block).toMatch(/animation:\s*none/);
+  });
+
+  it('forced colors fall back to Highlight for the focus outline', () => {
+    const block = mediaBlock('(forced-colors: active)');
+    expect(block).toMatch(/:focus-visible/);
+    expect(block).toMatch(/outline-color:\s*Highlight;/);
   });
 });
 
-/** The body of an at-rule block such as `@media (…)`, nested braces kept. */
-function atBlock(prelude: string): string {
-  const start = css.indexOf(`${prelude} {`);
-  if (start < 0) throw new Error(`${prelude} block not found`);
-  let depth = 0;
-  for (let i = css.indexOf('{', start); i < css.length; i++) {
-    if (css[i] === '{') depth++;
-    if (css[i] === '}' && --depth === 0) {
-      return css.slice(css.indexOf('{', start) + 1, i).replace(/\s+/g, ' ');
-    }
-  }
-  throw new Error(`${prelude} block not closed`);
-}
-
-/** sRGB color-mix(a p%, b) of two opaque #rrggbb colors, as #rrggbb. */
-function mix(a: string, b: string, p: number): string {
-  const ch = (hex: string, i: number) =>
-    Number.parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
-  return `#${[0, 1, 2]
-    .map((i) =>
-      Math.round(ch(a, i) * p + ch(b, i) * (1 - p))
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-}
-
-describe('awesomer terminal look (Phase 7 v2)', () => {
-  it('v2 pairings reach AA, including on the card gradient end', () => {
-    const v = rootVars();
-    const end = mix(v['--card'], v['--background'], 0.85);
-    expect(end).toBe('#2e2f41');
-    expect(
-      contrastRatio(v['--cyan'], v['--background']),
-    ).toBeGreaterThanOrEqual(4.5);
-    for (const fg of [
-      '--foreground',
-      '--muted-foreground',
-      '--destructive',
-      '--primary',
-    ]) {
-      expect(contrastRatio(v[fg], end)).toBeGreaterThanOrEqual(4.5);
-    }
+describe('terminal look removed (D-02)', () => {
+  it('has no scanline, card gradient, gradient text, glow, cursor or ascii rule', () => {
+    expect(css).not.toMatch(/body::before/);
+    expect(css).not.toMatch(/\.card-(featured|mini)\s*[{:,]/);
+    expect(css).not.toMatch(/\.gradient-text\s*[{:,]/);
+    expect(css).not.toMatch(/\.glow(-intense)?\s*[{:,]/);
+    expect(css).not.toMatch(/\.cursor-blink\s*[{:,]/);
+    expect(css).not.toMatch(/@keyframes\s+blink/);
+    expect(css).not.toMatch(/\.ascii-art\s*[{:,]/);
   });
 
-  it('body::before draws click-through CRT scanlines over every page', () => {
-    const b = ruleBody('body::before');
-    for (const decl of [
-      'content: "";',
-      'position: fixed;',
-      'inset: 0;',
-      'z-index: 9999;',
-      'pointer-events: none;',
-      'repeating-linear-gradient(0deg, #0000 0 1px, #0000000a 1px 2px)',
-    ]) {
-      expect(b).toContain(decl);
-    }
-  });
-
-  it('.gradient-text runs mauve to cyan through the text', () => {
-    const g = ruleBody('.gradient-text');
-    expect(g).toContain('linear-gradient(135deg, var(--primary), var(--cyan))');
-    expect(g).toContain('background-clip: text;');
-    expect(g).toContain('-webkit-text-fill-color: transparent;');
-  });
-
-  it('.glow and .glow-intense are text shadows on the glow tokens', () => {
-    expect(ruleBody('.glow')).toContain('text-shadow: 0 0 8px var(--glow);');
-    expect(ruleBody('.glow-intense')).toMatch(
-      /text-shadow: 0 0 4px var\(--primary\),/,
-    );
-  });
-
-  it('.cursor-blink blinks 5 times, never forever', () => {
-    expect(ruleBody('.cursor-blink')).toContain(
-      'animation: blink 1s step-end 5;',
-    );
-    expect(css).not.toMatch(/blink[^;]*infinite/);
-    expect(atBlock('@keyframes blink')).toMatch(/50% \{ opacity: 0; \}/);
-  });
-
-  it('.ascii-art sets the asciiMono font, unwrapped at 11px', () => {
-    const a = ruleBody('.ascii-art');
-    for (const decl of [
-      'font-family: var(--font-ascii-mono), monospace;',
-      'white-space: pre;',
-      'letter-spacing: 0;',
-      'font-size: 11px;',
-      'line-height: 1;',
-    ]) {
-      expect(a).toContain(decl);
-    }
-  });
-
-  it('reduced motion stops the cursor and the card transitions', () => {
-    const r = atBlock('@media (prefers-reduced-motion: reduce)');
-    expect(r).toMatch(/\.cursor-blink \{ animation: none; \}/);
-    expect(r).toMatch(/\.card-featured,\s*\.card-mini \{ transition: none; \}/);
-  });
-
-  it('print and forced colors hide the scanlines; forced colors flattens gradient text', () => {
-    expect(atBlock('@media print, (forced-colors: active)')).toMatch(
-      /body::before \{ display: none; \}/,
-    );
-    const fc = atBlock('@media (forced-colors: active)');
-    expect(fc).toContain('.gradient-text');
-    expect(fc).toContain('background: none;');
-    expect(fc).toContain('-webkit-text-fill-color: currentColor;');
+  it('has no glow or cyan token and no Geist, Plex or ascii font variable', () => {
+    expect(css).not.toMatch(/--glow\s*:/);
+    expect(css).not.toMatch(/--cyan\s*:/);
+    expect(css).not.toMatch(/var\(--font-(geist|ibm|plex|ascii)/);
+    expect(css).not.toMatch(/--font-(geist|ibm|plex|ascii)[\w-]*\s*:/);
   });
 });
