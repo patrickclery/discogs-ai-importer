@@ -5,9 +5,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { badgeVariants } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { EmptyDescription } from '@/components/ui/empty';
-import { FieldDescription } from '@/components/ui/field';
+import { FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Textarea } from '@/components/ui/textarea';
+import { toggleVariants } from '@/components/ui/toggle';
 import { cn } from '@/lib/utils';
 
 // Phase 10 (D-05, D-08, D-09, D-25): the landing button (4px, 2px border,
@@ -235,7 +240,19 @@ describe('badgeVariants (Phase 10, D-05/D-09)', () => {
 // The eleven control primitives of plan 10-02. Class-string guard: the global
 // :focus-visible rule does the focus job, so a primitive must not hide it or
 // bring its own ring, and the cn comes from @/lib/utils (createCn).
-const CONTROL_FILES = ['button', 'badge'];
+const CONTROL_FILES = [
+  'button',
+  'badge',
+  'input',
+  'textarea',
+  'checkbox',
+  'radio-group',
+  'select',
+  'toggle',
+  'toggle-group',
+  'label',
+  'field',
+];
 
 describe('control primitives source guard (Phase 10, Pitfall 9)', () => {
   it.each(CONTROL_FILES)('ui/%s.tsx is on the duotone contract', (name) => {
@@ -266,7 +283,7 @@ function slotTokens(html: string, slot: string): string[] {
   );
 }
 
-describe('description links (Mocha)', () => {
+describe('description links (Phase 10)', () => {
   it('EmptyDescription links underline in pink and thicken on hover (Phase 10)', () => {
     const html = renderToStaticMarkup(
       h(EmptyDescription, null, h('a', { href: '/settings' }, 'Settings')),
@@ -277,20 +294,215 @@ describe('description links (Mocha)', () => {
     expect(t).not.toContain('[&>a:hover]:text-primary-hover');
   });
 
-  it('FieldDescription links hover to lavender', () => {
+  it('FieldDescription links underline in pink and thicken on hover (Phase 10)', () => {
     const html = renderToStaticMarkup(
       h(FieldDescription, null, h('a', { href: '/settings' }, 'Settings')),
     );
     const t = slotTokens(html, 'field-description');
-    expect(t).toContain('[&>a:hover]:text-primary-hover');
-    expect(t).not.toContain('[&>a:hover]:text-primary');
+    expect(t).toContain('[&>a]:decoration-primary');
+    expect(t).toContain('[&>a:hover]:decoration-[3px]');
+    expect(t).not.toContain('[&>a:hover]:text-primary-hover');
   });
 });
 
-describe('Input selection (Mocha)', () => {
-  it('uses the global 15% mauve ::selection, not a solid primary fill', () => {
+describe('Input and Textarea (Phase 10)', () => {
+  const well = [
+    'h-10',
+    'rounded-md',
+    'border-2',
+    'border-input',
+    'bg-muted',
+    'px-4',
+    'text-sm',
+    'text-foreground',
+    'placeholder:text-muted-foreground',
+    'focus-visible:border-primary',
+    'aria-invalid:border-destructive',
+  ];
+
+  it('input is a 40px well in the muted colour', () => {
     const t = slotTokens(renderToStaticMarkup(h(Input)), 'input');
+    expect(t).toEqual(expect.arrayContaining(well));
+  });
+
+  it('input drops the old shadow, 16px mobile text, dark tokens and selection fill', () => {
+    const t = slotTokens(renderToStaticMarkup(h(Input)), 'input');
+    for (const gone of ['shadow-xs', 'text-base', 'md:text-sm']) {
+      expect(t).not.toContain(gone);
+    }
+    expect(t.filter((c) => c.startsWith('dark:'))).toEqual([]);
+    // The global ::selection applies; no solid selection: fill.
     expect(t.filter((c) => c.startsWith('selection:'))).toEqual([]);
+  });
+
+  it('textarea is the same well with a minimum height instead of h-10', () => {
+    const t = slotTokens(renderToStaticMarkup(h(Textarea)), 'textarea');
+    expect(t).toEqual(
+      expect.arrayContaining(
+        well.filter((c) => c !== 'h-10').concat(['min-h-16', 'py-2']),
+      ),
+    );
+    expect(t).not.toContain('h-10');
+    expect(t).not.toContain('shadow-xs');
+    expect(t).not.toContain('md:text-sm');
+  });
+});
+
+describe('Select (Phase 10)', () => {
+  // A Radix select renders in a portal, so assert on the source tokens.
+  const src = fs.readFileSync(
+    path.join(import.meta.dirname, 'ui', 'select.tsx'),
+    'utf8',
+  );
+
+  it('trigger is a 40px well, 32px when small', () => {
+    for (const c of [
+      'rounded-md',
+      'border-2',
+      'border-input',
+      'bg-muted',
+      'px-4',
+      'text-sm',
+      'data-[size=default]:h-10',
+      'data-[size=sm]:h-8',
+      'focus-visible:border-primary',
+    ]) {
+      expect(src).toContain(c);
+    }
+    expect(src).not.toContain('shadow-xs');
+  });
+
+  it('content is a popover with the violet hard shadow and a pink check', () => {
+    expect(src).toContain('bg-popover');
+    expect(src).toContain('border-input');
+    expect(src).toContain('shadow-[4px_4px_0_var(--violet)]');
+    expect(src).toContain('focus:bg-accent');
+    expect(src).toContain('focus:text-accent-foreground');
+    expect(src).toContain('text-primary');
+  });
+});
+
+describe('Checkbox and RadioGroup (Phase 10, D-13)', () => {
+  it('checkbox is a 16px box that fills pink with an ink glyph', () => {
+    const html = renderToStaticMarkup(h(Checkbox));
+    const t = slotTokens(html, 'checkbox');
+    expect(t).toEqual(
+      expect.arrayContaining([
+        'size-4',
+        'rounded-sm',
+        'border-2',
+        'border-input',
+        'bg-muted',
+        'data-[state=checked]:bg-primary',
+        'data-[state=checked]:border-primary',
+        'data-[state=checked]:text-primary-foreground',
+        'data-[state=indeterminate]:bg-primary',
+        'data-[state=indeterminate]:border-primary',
+        'data-[state=indeterminate]:text-primary-foreground',
+      ]),
+    );
+    expect(t).not.toContain('shadow-xs');
+  });
+
+  it('checkbox glyph is size-3, not a half step', () => {
+    const src = fs.readFileSync(
+      path.join(import.meta.dirname, 'ui', 'checkbox.tsx'),
+      'utf8',
+    );
+    expect(src).toContain('size-3 ');
+    expect(src).not.toContain('size-3.5');
+  });
+
+  it('radio is a 16px circle with a pink dot', () => {
+    const html = renderToStaticMarkup(
+      h(RadioGroup, null, h(RadioGroupItem, { value: 'a' })),
+    );
+    expect(slotTokens(html, 'radio-group')).toContain('gap-2');
+    const t = slotTokens(html, 'radio-group-item');
+    expect(t).toEqual(
+      expect.arrayContaining([
+        'size-4',
+        'rounded-full',
+        'border-2',
+        'border-input',
+        'bg-muted',
+        'data-[state=checked]:border-primary',
+      ]),
+    );
+    // The indicator only renders when checked, so read the dot from source.
+    const src = fs.readFileSync(
+      path.join(import.meta.dirname, 'ui', 'radio-group.tsx'),
+      'utf8',
+    );
+    expect(src).toContain('size-2');
+    expect(src).toContain('fill-primary');
+  });
+});
+
+describe('toggleVariants (Phase 10, D-13)', () => {
+  it('keeps the group/toggle hook the status tab counts key off', () => {
+    expect(tokens(toggleVariants())).toContain('group/toggle');
+    expect(tokens(toggleVariants({ variant: 'outline' }))).toContain(
+      'group/toggle',
+    );
+  });
+
+  it('is an uppercase chip whose selected state fills pink with ink text', () => {
+    const t = tokens(toggleVariants());
+    expect(t).toEqual(
+      expect.arrayContaining([
+        'h-8',
+        'px-4',
+        'rounded-md',
+        'border-2',
+        'border-input',
+        'text-xs',
+        'font-extrabold',
+        'uppercase',
+        'tracking-[0.06em]',
+        'bg-transparent',
+        'data-[state=on]:bg-primary',
+        'data-[state=on]:border-primary',
+        'data-[state=on]:text-primary-foreground',
+        'data-[state=off]:hover:border-title',
+        'data-[state=off]:hover:text-title',
+      ]),
+    );
+    expect(t).not.toContain('hover:bg-muted');
+    expect(t).not.toContain('outline-none');
+    expect(
+      t.filter((c) => /focus-visible:ring|focus-visible:border/.test(c)),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['sm', ['h-8', 'px-4']],
+    ['default', ['h-8', 'px-4']],
+    ['lg', ['h-10', 'px-4']],
+  ] as const)('%s size carries %j with no min width', (size, expected) => {
+    const t = tokens(toggleVariants({ size }));
+    expect(t).toEqual(expect.arrayContaining([...expected]));
+    expect(t.filter((c) => /^min-w-|px-1\.5|px-2\.5/.test(c))).toEqual([]);
+  });
+});
+
+describe('Field and Label (Phase 10, D-20)', () => {
+  it('label is 14px extra-bold with an 8px gap to the control', () => {
+    const t = slotTokens(renderToStaticMarkup(h(Label, null, 'x')), 'label');
+    expect(t).toEqual(
+      expect.arrayContaining(['text-sm', 'font-extrabold', 'gap-2']),
+    );
+    expect(t).not.toContain('font-medium');
+  });
+
+  it('field label is extra-bold and sits gap-2 from its control', () => {
+    const t = slotTokens(
+      renderToStaticMarkup(h(FieldLabel, null, 'x')),
+      'field-label',
+    );
+    expect(t).toContain('font-extrabold');
+    expect(t).not.toContain('font-medium');
+    expect(t.filter((c) => c.startsWith('dark:'))).toEqual([]);
   });
 });
 
@@ -314,16 +526,11 @@ describe('description prose (Phase 10)', () => {
     );
   });
 
-  it('FieldDescription is prose and keeps its size, weight and color', () => {
+  it('FieldDescription is the system font at 12px, muted', () => {
     const t = render(h(FieldDescription, null, 'x'), 'field-description');
-    expect(t).toContain('font-prose');
+    expect(t).not.toContain('font-prose');
     expect(t).toEqual(
-      expect.arrayContaining([
-        'text-sm',
-        'leading-normal',
-        'font-normal',
-        'text-muted-foreground',
-      ]),
+      expect.arrayContaining(['text-xs', 'text-muted-foreground']),
     );
   });
 });
