@@ -1,37 +1,25 @@
-import { cn } from 'cn';
 import type * as React from 'react';
+import { cn } from '@/lib/utils';
 
 type CardVariant = 'default' | 'mini' | 'featured';
 
 /**
- * `mini` and `featured` are awesomer's gradient cards (07-UI-SPEC v2 Card
- * treatments): the `.card-mini` / `.card-featured` component classes draw the
- * fill, border and glow, so the default's border, bg-card and shadow-sm go.
+ * D-10 contract: every variant is flat (no border, glow or shadow); `featured`
+ * adds the landing note's 6px pink left bar. Default carries no data-variant.
  */
 function Card({
   className,
   variant = 'default',
   ...props
 }: React.ComponentProps<'div'> & { variant?: CardVariant }) {
-  if (variant === 'default') {
-    return (
-      <div
-        data-slot="card"
-        className={cn(
-          'flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm',
-          className,
-        )}
-        {...props}
-      />
-    );
-  }
   return (
     <div
       data-slot="card"
-      data-variant={variant}
+      data-variant={variant === 'default' ? undefined : variant}
       className={cn(
-        'relative isolate flex flex-col gap-6 overflow-hidden rounded-xl py-6 text-card-foreground',
-        variant === 'mini' ? 'card-mini' : 'card-featured',
+        'flex flex-col gap-4 rounded-md bg-card py-6 text-card-foreground',
+        variant === 'featured' &&
+          'rounded-l-none border-l-[6px] border-primary',
         className,
       )}
       {...props}
@@ -56,7 +44,10 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-title"
-      className={cn('leading-none font-medium', className)}
+      className={cn(
+        'text-heading font-extrabold tracking-[-0.02em]',
+        className,
+      )}
       {...props}
     />
   );
@@ -66,7 +57,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-description"
-      className={cn('font-prose text-sm text-muted-foreground', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
     />
   );

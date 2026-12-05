@@ -19,7 +19,6 @@ import { ImportStateBadge } from './import-state-badge';
 import { SpineView } from './photo-section';
 import { SpineCard } from './spine-card';
 import { SelectionProvider } from './spine-selection';
-import { Card } from './ui/card';
 import { TooltipProvider } from './ui/tooltip';
 
 // The compact card (D-10, UI-SPEC Compact card, amended by G-06-side-2): six
@@ -717,40 +716,7 @@ function classTokens(tag: string): string[] {
   return (m?.[1] ?? '').split(/\s+/).filter(Boolean);
 }
 
-describe('awesomer mini card (Phase 7 v2)', () => {
-  const cardTag = (variant?: 'default' | 'mini' | 'featured') =>
-    openingTag(
-      renderToStaticMarkup(h(Card, variant ? { variant } : {}, 'x')),
-      'data-slot="card"',
-    );
-
-  it('Card default keeps border, bg-card and shadow-sm and no data-variant', () => {
-    const tag = cardTag();
-    expect(classTokens(tag)).toEqual(
-      expect.arrayContaining(['border', 'bg-card', 'shadow-sm']),
-    );
-    expect(tag).not.toContain('data-variant');
-  });
-
-  for (const variant of ['mini', 'featured'] as const) {
-    it(`Card ${variant} is an awesomer gradient card`, () => {
-      const tag = cardTag(variant);
-      const t = classTokens(tag);
-      expect(tag).toContain(`data-variant="${variant}"`);
-      expect(t).toEqual(
-        expect.arrayContaining([
-          `card-${variant}`,
-          'relative',
-          'isolate',
-          'overflow-hidden',
-        ]),
-      );
-      for (const gone of ['bg-card', 'shadow-sm', 'border']) {
-        expect(t).not.toContain(gone);
-      }
-    });
-  }
-
+describe('compact mini card (Phase 7 v2, Phase 10 flat card)', () => {
   it('the compact card is a five-row subgrid mini card with no numeral', () => {
     const html = render(spine());
     const tag = openingTag(html, 'data-slot="card"');
@@ -779,11 +745,11 @@ describe('awesomer mini card (Phase 7 v2)', () => {
     ]);
   });
 
-  it('an orphaned compact card keeps its warning border with card-mini', () => {
+  it('an orphaned compact card keeps its warning border as a mini card', () => {
     const html = render(spine({ state: 'orphaned', orphanedRunNo: 2 }));
-    expect(classTokens(openingTag(html, 'data-slot="card"'))).toEqual(
-      expect.arrayContaining(['card-mini', 'border-warning/60']),
-    );
+    const tag = openingTag(html, 'data-slot="card"');
+    expect(tag).toContain('data-variant="mini"');
+    expect(classTokens(tag)).toContain('border-warning/60');
   });
 });
 
@@ -826,8 +792,9 @@ describe('featured and Detailed spine cards (Phase 7 v2)', () => {
     const tag = openingTag(html, 'id="spine-card-sp-1"');
     expect(tag).toContain('data-slot="card"');
     expect(tag).toContain('data-variant="featured"');
-    expect(classTokens(tag)).toContain('card-featured');
-    expect(classTokens(tag)).not.toContain('card-mini');
+    expect(classTokens(tag)).toEqual(
+      expect.arrayContaining(['border-l-[6px]', 'border-primary']),
+    );
     expectNoNumbering(html);
   });
 
@@ -835,7 +802,7 @@ describe('featured and Detailed spine cards (Phase 7 v2)', () => {
     const html = detailed(spine());
     const tag = openingTag(html, 'id="spine-card-sp-1"');
     expect(tag).toContain('data-variant="mini"');
-    expect(classTokens(tag)).toContain('card-mini');
+    expect(classTokens(tag)).not.toContain('border-l-[6px]');
     expectNoNumbering(html);
   });
 
@@ -859,9 +826,9 @@ describe('featured and Detailed spine cards (Phase 7 v2)', () => {
 
   it('an orphaned card keeps its warning border and the Plex explanation', () => {
     const html = bare(spine({ state: 'orphaned', orphanedRunNo: 2 }));
-    expect(classTokens(openingTag(html, 'id="spine-card-sp-1"'))).toEqual(
-      expect.arrayContaining(['card-mini', 'border-warning/60']),
-    );
+    const cardTag = openingTag(html, 'id="spine-card-sp-1"');
+    expect(cardTag).toContain('data-variant="mini"');
+    expect(classTokens(cardTag)).toContain('border-warning/60');
     const p = openingTag(html, 'The latest re-scan didn&#x27;t find');
     expect(classTokens(p)).toEqual(
       expect.arrayContaining([
