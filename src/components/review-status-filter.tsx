@@ -27,14 +27,16 @@ export function useStatusFilter() {
 
 /**
  * A filter count in mono and tabular digits: muted (destructive when
- * `alert`) at rest, and text color while its toggle is hovered or pressed,
- * so it stays readable on the pressed fill (Phase 7 C-3, C-4).
+ * `alert`) at rest. On the off state the hover no longer fills the chip
+ * (only its border and label turn white), so the count needs no hover
+ * colour. On the selected pink tile it turns ink, so it stays readable
+ * (Phase 10 D-13).
  */
 export function Count({ n, alert = false }: { n: number; alert?: boolean }) {
   return (
     <span
       className={cn(
-        'font-mono tabular-nums group-hover/toggle:text-accent-foreground group-data-[state=on]/toggle:text-accent-foreground',
+        'font-mono tabular-nums group-data-[state=on]/toggle:text-primary-foreground',
         alert ? 'text-destructive' : 'text-muted-foreground',
       )}
     >

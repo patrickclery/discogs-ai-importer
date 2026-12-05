@@ -28,7 +28,7 @@ export function useFallbackFilter() {
 
 /**
  * The standalone Fallback toggle in filter row 2 (UI-SPEC Fallback filter):
- * outline, never accent, with the muted mono count. It ANDs with the
+ * the standard Toggle pressed treatment (pink tile), with the muted mono count. It ANDs with the
  * status, Needs review and photo filters.
  */
 export function FallbackFilterToggle({ count }: { count: number }) {

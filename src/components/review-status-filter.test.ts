@@ -82,32 +82,33 @@ function itemClasses(html: string): string[][] {
   );
 }
 
-describe('Count in toggles (Phase 7 C-3, C-4)', () => {
-  const groupTokens = [
+describe('Count in toggles (Phase 10)', () => {
+  const onToken = 'group-data-[state=on]/toggle:text-primary-foreground';
+  const oldTokens = [
     'group-hover/toggle:text-accent-foreground',
     'group-data-[state=on]/toggle:text-accent-foreground',
   ];
 
-  it('muted count switches to text color in a hovered or pressed toggle', () => {
+  it('muted count turns ink on the selected (pink) tab', () => {
     const cls = firstClasses(renderToStaticMarkup(h(Count, { n: 3 })));
     expect(cls).toEqual(
       expect.arrayContaining([
         'font-mono',
         'tabular-nums',
         'text-muted-foreground',
-        ...groupTokens,
+        onToken,
       ]),
     );
+    for (const t of oldTokens) expect(cls).not.toContain(t);
   });
 
-  it('alert count stays red at rest and also switches in the toggle', () => {
+  it('alert count stays pink at rest and turns ink on the selected tab', () => {
     const cls = firstClasses(
       renderToStaticMarkup(h(Count, { n: 2, alert: true })),
     );
-    expect(cls).toEqual(
-      expect.arrayContaining(['text-destructive', ...groupTokens]),
-    );
+    expect(cls).toEqual(expect.arrayContaining(['text-destructive', onToken]));
     expect(cls).not.toContain('text-muted-foreground');
+    for (const t of oldTokens) expect(cls).not.toContain(t);
   });
 
   it('toggleVariants carries the named group group/toggle', () => {

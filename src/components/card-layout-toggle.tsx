@@ -37,6 +37,7 @@ export function CardLayoutToggle() {
       variant="outline"
       size="sm"
       aria-label="Card layout"
+      className="flex-wrap"
       value={layout}
       onValueChange={(v) => {
         if (v === 'compact' || v === 'detailed') void setLayout(v);

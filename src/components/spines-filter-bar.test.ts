@@ -188,9 +188,28 @@ describe('SpinesFilterBar Fallback toggle (D-15)', () => {
     expect(toggle?.attr('aria-pressed')).toBe('true');
   });
 
-  it('never uses the accent color', () => {
+  it('uses the standard Toggle pressed treatment (Phase 10, CONTEXT resolution 2)', () => {
     const [toggle] = fallbackToggles(renderBar(3, '?fallback=1'));
-    expect(toggle?.classes.some((c) => /^bg-primary/.test(c))).toBe(false);
+    expect(toggle?.attr('aria-pressed')).toBe('true');
+    expect(toggle?.classes).toEqual(
+      expect.arrayContaining([
+        'data-[state=on]:bg-primary',
+        'data-[state=on]:text-primary-foreground',
+      ]),
+    );
+    // No custom override: the only bg- class is the primitive's own
+    // transparent base (the pressed fill is the data-[state=on] variant).
+    expect(
+      toggle?.classes.filter((c) => /^bg-/.test(c) && c !== 'bg-transparent'),
+    ).toEqual([]);
+  });
+
+  it('wraps the right-aligned group and the layout toggle (320px)', () => {
+    const html = renderBar(3);
+    expect(html).toMatch(/class="[^"]*\bml-auto\b[^"]*\bflex-wrap\b[^"]*"/);
+    const layout = html.match(/<div[^>]*aria-label="Card layout"[^>]*>/)?.[0];
+    expect(layout).toBeDefined();
+    expect(layout?.split(/[\s"]+/)).toContain('flex-wrap');
   });
 });
 
