@@ -1,10 +1,10 @@
 'use client';
 
-import { cn } from 'cn';
 import { ImageUp } from 'lucide-react';
 import { type FileRejection, useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { ACCEPTED_UPLOAD_TYPES, MAX_UPLOAD_BYTES } from '@/lib/scan-types';
+import { cn } from '@/lib/utils';
 
 /** react-dropzone wrapper for shelf photos (UI-SPEC /upload item 3, D-12). */
 export function Dropzone({
@@ -38,37 +38,26 @@ export function Dropzone({
         // CLI not ready (UI E12): dimmed, announced as disabled, drops ignored.
         'aria-disabled': disabled ? 'true' : undefined,
         className: cn(
-          'flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center outline-none transition-colors motion-reduce:transition-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
-          accept
-            ? 'border-primary bg-primary/5'
-            : reject
-              ? 'border-destructive bg-destructive/5'
-              : 'border-border bg-muted/40',
+          'flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-input p-6 text-center transition-colors duration-200',
+          accept && 'tile-accent',
+          reject && 'tile-violet',
+          !accept && !reject && 'bg-card',
           disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
         ),
       })}
     >
       <input {...getInputProps()} />
-      <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-        <ImageUp
-          aria-hidden="true"
-          className={cn(
-            'size-5',
-            accept ? 'text-primary' : 'text-muted-foreground',
-          )}
-        />
+      <div className="flex size-12 items-center justify-center rounded-md bg-muted">
+        <ImageUp aria-hidden="true" className="size-6 text-muted-foreground" />
       </div>
-      <p className="text-base font-medium">{heading}</p>
-      <p
-        className={cn(
-          'text-xs',
-          reject ? 'text-destructive' : 'text-muted-foreground',
-        )}
-      >
+      <p className="text-heading font-extrabold">{heading}</p>
+      <p className="text-xs text-muted-foreground">
         JPEG, PNG, WebP or HEIC, up to 64 MB each
       </p>
       <Button
         type="button"
+        size="lg"
+        variant={reject ? 'secondary' : 'default'}
         className="mt-2"
         disabled={disabled}
         onClick={(event) => {
