@@ -8,9 +8,10 @@ import type { DiscogsConnection } from '@/server/discogs/auth';
 import { ClaudeCliCard } from './claude-cli-card';
 import { DiscogsCard } from './discogs-card';
 
-// Phase 7 v2 markdown touches on /settings and /spines (07-08, THEME-08,
-// THEME-09, THEME-10): numbered `##` mini cards, gradient page titles, `>`
-// intros, Plex explanations in the Discogs card and `##` photo headings.
+// Phase 10 duotone contract on /settings and /spines (D-02, D-03): mini
+// cards with plain extra-bold titles, the page title block (6px bar, display
+// h1, 62ch intro), plain muted explanations and a plain photo heading. The
+// terminal ## / > prefixes and the gradient titles are gone.
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }));
 vi.mock('@/app/settings/actions', () => ({
@@ -53,9 +54,10 @@ function region(text: string, start: string, end?: string): string {
 const tokensOf = (tag: string): string[] =>
   (tag.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean);
 
-const H1 = 'gradient-text w-fit text-2xl font-medium tracking-tight';
-const PREFIX_HH =
-  '<span aria-hidden="true" class="select-none text-primary">## </span>';
+const TITLE_BAR =
+  '<span aria-hidden="true" className="block h-[6px] w-12 bg-primary" />';
+const H1 = 'text-display font-extrabold tracking-[-0.035em] text-title';
+const INTRO_P = '<p className="max-w-[62ch] text-sm text-foreground">';
 
 /** The card's opening tag and its first child's opening tag. */
 function cardHead(html: string): { card: string; first: string } {
@@ -70,11 +72,11 @@ function expectMiniCard(html: string, title: string) {
   expect(card).toContain('data-variant="mini"');
   // G-07-side-2: Settings cards carry no corner number.
   expect(html).not.toContain('data-corner-numeral');
-  expect(html).toMatch(
-    new RegExp(
-      `<div data-slot="card-title"[^>]*>${PREFIX_HH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${title}</div>`,
-    ),
-  );
+  const m = html.match(/<div data-slot="card-title"([^>]*)>([^<]*)<\/div>/);
+  expect(m?.[2], 'plain card title').toBe(title);
+  const t = tokensOf(m?.[0] ?? '');
+  expect(t).toContain('text-heading');
+  expect(t).toContain('font-extrabold');
 }
 
 const STATUS: ClaudeCliStatus = {
@@ -119,7 +121,7 @@ function pTagFor(html: string, text: string): string {
 }
 
 describe('ClaudeCliCard', () => {
-  it('is a mini card titled ## Claude CLI with no corner number', () => {
+  it('is a mini card titled Claude CLI with no corner number', () => {
     expectMiniCard(
       renderToStaticMarkup(h(ClaudeCliCard, { status: STATUS, model: 'x' })),
       'Claude CLI',
@@ -129,29 +131,29 @@ describe('ClaudeCliCard', () => {
 
 describe('DiscogsCard', () => {
   it.each([true, false])(
-    'is a mini card titled ## Discogs with no corner number (connected=%s)',
+    'is a mini card titled Discogs with no corner number (connected=%s)',
     (connected) => {
       expectMiniCard(discogsHtml(connected), 'Discogs');
     },
   );
 
-  it('sets the connected explanation in Plex, size and muted kept', () => {
+  it('sets the connected explanation plain, xs and muted', () => {
     const tag = pTagFor(
       discogsHtml(true),
       'Matches appear on the Spines page as each CD is looked up.',
     );
     expect(tokensOf(tag).sort()).toEqual(
-      ['font-prose', 'text-muted-foreground', 'text-xs'].sort(),
+      ['text-muted-foreground', 'text-xs'].sort(),
     );
   });
 
-  it('sets the disconnected explanation in Plex, size and muted kept', () => {
+  it('sets the disconnected explanation plain, sm and muted', () => {
     const tag = pTagFor(
       discogsHtml(false),
       'Connecting opens discogs.com so you can approve this app.',
     );
     expect(tokensOf(tag).sort()).toEqual(
-      ['font-prose', 'text-muted-foreground', 'text-sm'].sort(),
+      ['text-muted-foreground', 'text-sm'].sort(),
     );
   });
 });
@@ -162,19 +164,21 @@ describe.each([
 ])('%s source', (file, hasDeveloper) => {
   const text = src('..', 'app', ...file.split('/'));
 
-  it('has the gradient h1 and a > intro capped at 80ch', () => {
+  it('has the title block: bar, display h1, 62ch intro', () => {
     expect(text).toContain(`<h1 className="${H1}">`);
-    const intro = region(text, '<p className="', '</p>');
-    expect(intro).toContain('max-w-[80ch]');
-    expect(intro).toMatch(/^<p className="[^"]*">\s*<MdPrefix marker=">" \/>/);
+    expect(text.indexOf(TITLE_BAR)).toBeGreaterThan(-1);
+    expect(text.indexOf(TITLE_BAR)).toBeLessThan(text.indexOf('<h1'));
+    const intro = region(text, '<p className="max-w-', '</p>');
+    expect(intro).toContain(INTRO_P);
+    expect(intro).not.toMatch(/MdPrefix|&gt;|marker=/);
     expect(intro.replace(/\s+/g, ' ')).toContain(
       'Keys are saved to secrets.json on this computer, outside the data folder, and are never shown in full again after saving.',
     );
   });
 
-  it('titles the Data folder card ## Data folder', () => {
+  it('titles the Data folder card plainly', () => {
     expect(text).toMatch(
-      /<Card variant="mini">\s*<CardHeader>\s*<CardTitle className="text-base">\s*<MdPrefix marker="##" \/>\s*Data folder\s*<\/CardTitle>/,
+      /<Card variant="mini">\s*<CardHeader>\s*<CardTitle>Data folder<\/CardTitle>/,
     );
   });
 
@@ -186,12 +190,12 @@ describe.each([
 
   it(
     hasDeveloper
-      ? 'titles the Developer card ## Developer'
+      ? 'titles the Developer card plainly'
       : 'has no Developer card',
     () => {
       if (hasDeveloper) {
         expect(text).toMatch(
-          /<Card variant="mini">\s*<CardHeader>\s*<CardTitle className="text-base">\s*<MdPrefix marker="##" \/>\s*Developer\s*<\/CardTitle>/,
+          /<Card variant="mini">\s*<CardHeader>\s*<CardTitle>Developer<\/CardTitle>/,
         );
       } else {
         expect(text).not.toContain('Developer');
@@ -210,19 +214,24 @@ describe.each(['claude-cli-card.tsx', 'discogs-card.tsx'])(
 );
 
 describe('spines-view.tsx source', () => {
-  const text = region(src('spines-view.tsx'), '<h1 className=', '{data ? (');
+  const text = region(
+    src('spines-view.tsx'),
+    '<span aria-hidden="true" className="block h-[6px]',
+    '{data ? (',
+  );
 
-  it('has the gradient Spines h1', () => {
+  it('has the display Spines h1 after the title bar', () => {
     expect(text).toContain(`<h1 className="${H1}">`);
     expect(text).toMatch(/<h1[^>]*>\s*Spines\s*<\/h1>/);
+    expect(text.indexOf(TITLE_BAR)).toBeGreaterThan(-1);
+    expect(text.indexOf(TITLE_BAR)).toBeLessThan(text.indexOf('<h1'));
   });
 
-  it('starts the counts intro with > and caps it at 80ch', () => {
+  it('opens the counts intro with the spine count, capped at 62ch', () => {
     const intro = region(text, '<p className="', '</p>');
-    expect(intro).toContain('max-w-[80ch]');
-    expect(intro).toMatch(
-      /^<p className="[^"]*">\s*<MdPrefix marker=">" \/>\s*<Count n=\{spineCount\}/,
-    );
+    expect(intro).toContain(INTRO_P);
+    expect(intro).not.toMatch(/MdPrefix|&gt;|marker=/);
+    expect(intro).toMatch(/^<p className="[^"]*">\s*<Count n=\{spineCount\}/);
     expect(intro).toContain("{'. Changes save when you leave a field.'}");
   });
 });
@@ -234,14 +243,13 @@ describe('PhotoSection source', () => {
     '\nexport ',
   );
 
-  it('prefixes the h2 with ## and keeps its id, classes and title', () => {
+  it('keeps the h2 id, classes and title, with no ## prefix', () => {
     const h2 = region(text, '<h2', '</h2>');
     expect(h2).toContain('id={headingId}');
-    expect(h2).toContain('className="truncate text-sm font-medium"');
+    expect(h2).toContain('className="truncate text-sm font-extrabold"');
     expect(h2).toContain('title={photo.filename}');
-    expect(h2).toMatch(
-      />\s*<MdPrefix marker="##" \/>\s*\{photo\.filename\}\s*$/,
-    );
+    expect(h2).toMatch(/>\s*\{photo\.filename\}\s*$/);
+    expect(h2).not.toContain('MdPrefix');
   });
 
   it('has no corner numeral and no isolate (Owner Decision 4)', () => {
@@ -250,19 +258,27 @@ describe('PhotoSection source', () => {
   });
 });
 
-describe('gradient page titles', () => {
+describe('page titles (Phase 10)', () => {
   const root = path.join(import.meta.dirname, '..');
-  // Every non-test source file that uses the gradient-text class token.
-  const hits = (fs.readdirSync(root, { recursive: true }) as string[])
+  const files = (fs.readdirSync(root, { recursive: true }) as string[])
     .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
     .map((f) => ({
       file: f.split(path.sep).join('/'),
       text: fs.readFileSync(path.join(root, f), 'utf8'),
-    }))
-    .filter(({ text }) => /\bgradient-text\b/.test(text));
+    }));
 
-  it('appear only on the three page h1s and their demo twins', () => {
-    expect(hits.map((h) => h.file).sort()).toEqual(
+  it('no non-test source uses gradient-text', () => {
+    expect(files.filter(({ text }) => /\bgradient-text\b/.test(text))).toEqual(
+      [],
+    );
+  });
+
+  it('exactly the five page files carry the display h1 contract', () => {
+    const hits = files
+      .filter(({ text }) => text.includes(`<h1 className="${H1}">`))
+      .map((f) => f.file)
+      .sort();
+    expect(hits).toEqual(
       [
         'app/settings/page.demo.tsx',
         'app/settings/page.tsx',
@@ -273,21 +289,12 @@ describe('gradient page titles', () => {
     );
   });
 
-  // WR-04: the spec allows gradient-text only on a page h1 and never with
-  // .glow (its text-shadow smears the transparent-fill text).
-  it.each(hits.map((h) => [h.file, h.text] as const))(
-    '%s uses gradient-text once, on its h1, without glow',
-    (_file, text) => {
-      const uses = text.match(/\bgradient-text\b/g) ?? [];
-      const onH1 = [
-        ...text.matchAll(/<h1 className="([^"]*\bgradient-text\b[^"]*)"/g),
-      ];
-      expect(uses).toHaveLength(1);
-      expect(onH1).toHaveLength(1);
-      expect(onH1[0][1]).not.toMatch(/\bglow\b/);
-      expect(text).not.toMatch(
-        /gradient-text[^"'`]*\bglow\b|\bglow\b[^"'`]*gradient-text/,
-      );
-    },
-  );
+  it.each(
+    files
+      .filter(({ text }) => text.includes(`<h1 className="${H1}">`))
+      .map((f) => [f.file, f.text] as const),
+  )('%s has one h1, with no glow', (_file, text) => {
+    expect(text.match(/<h1\b/g) ?? []).toHaveLength(1);
+    expect(text).not.toMatch(/\bglow\b/);
+  });
 });
