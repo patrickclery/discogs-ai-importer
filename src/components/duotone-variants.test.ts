@@ -223,12 +223,21 @@ describe('badgeVariants (Phase 10, D-05/D-09)', () => {
     expect(t).not.toContain('[a&]:hover:bg-primary/90');
   });
 
-  it('outline (the status badge) is a quiet --input outline', () => {
+  it('outline (the status badge) is a quiet --input outline on the sunken bg-muted well (G-10-3)', () => {
     const t = tokens(badgeVariants({ variant: 'outline' }));
     expect(t).toEqual(
-      expect.arrayContaining(['border-input', 'text-foreground']),
+      expect.arrayContaining(['border-input', 'bg-muted', 'text-foreground']),
     );
     expect(t).not.toContain('bg-primary');
+    // The only at-rest fill is bg-muted: a lighter tint would drop the violet
+    // TriangleAlert under 3:1. Variant-prefixed hover tokens do not start with bg-.
+    expect(t.filter((c) => c.startsWith('bg-'))).toEqual(['bg-muted']);
+    expect(t).toEqual(
+      expect.arrayContaining([
+        '[a&]:hover:bg-accent',
+        '[a&]:hover:text-accent-foreground',
+      ]),
+    );
   });
 
   it('link hovers to lavender', () => {

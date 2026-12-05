@@ -912,3 +912,30 @@ describe('featured and Detailed spine cards (Phase 7 v2)', () => {
     );
   });
 });
+
+describe('status pills sit on the sunken well (G-10-3)', () => {
+  const atRestFills = (tag: string) =>
+    classTokens(tag).filter((c) => c.startsWith('bg-'));
+
+  /** Opening tags of outline Badges (Buttons also render data-variant). */
+  const outlineBadges = (html: string) =>
+    (html.match(/<[a-z]+ [^>]*>/g) ?? []).filter(
+      (t) =>
+        t.includes('data-slot="badge"') && t.includes('data-variant="outline"'),
+    );
+
+  it('the Imported badge carries the bg-muted fill inside its --input border', () => {
+    const html = renderInGrid({ ...spine(), import: bulkImport() }, []);
+    const tag = openingTag(html, 'data-imported-check');
+    expect(classTokens(tag)).toEqual(
+      expect.arrayContaining(['border-input', 'bg-muted']),
+    );
+  });
+
+  it('every outline badge in the warnings row has bg-muted as its only at-rest fill', () => {
+    const row = rowSlice(renderBulk(US_FALLBACK()), 'warnings');
+    const badges = outlineBadges(row);
+    expect(badges.length).toBeGreaterThanOrEqual(2);
+    for (const tag of badges) expect(atRestFills(tag)).toEqual(['bg-muted']);
+  });
+});
