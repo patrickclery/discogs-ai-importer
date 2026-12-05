@@ -71,7 +71,7 @@ blocked: 0
       issue: "PILL constant (lines 17-18) duplicates border-only badge styling"
     - path: ".planning/phases/10-duotone-app-redesign/10-UI-SPEC.md"
       issue: "Badge contract (line 327) and status-semantics table (248-251) specify no fill; line 240 Edited badge border mismatch with badge.tsx"
-    - path: "src/components/ui/__tests__/duotone-variants.test.ts"
+    - path: "src/components/duotone-variants.test.ts"
       issue: "does not pin an outline-variant fill"
   missing:
     - "Add one sunken fill (bg-muted or bg-background) to the Badge outline variant"
