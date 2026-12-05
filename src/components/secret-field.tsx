@@ -131,7 +131,7 @@ function SecretInput({
 
 function FieldHeader({ status }: { status: SecretStatus }) {
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <FieldLabel htmlFor={`${status.key}-input`}>{status.label}</FieldLabel>
       <SourceBadge status={status} />
     </div>
@@ -216,8 +216,8 @@ function ClearControl({
     <AlertDialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
       <Button
         type="button"
-        variant="ghost"
-        className="text-destructive hover:text-destructive"
+        variant="destructive"
+        size="sm"
         disabled={disabled || pending}
         onClick={() => setOpen(true)}
       >
@@ -338,7 +338,7 @@ export function SecretField({
     <Field data-invalid={showInput && fieldError ? true : undefined}>
       <FieldHeader status={status} />
       {showInput ? (
-        <form ref={formRef} action={formAction} className="flex flex-col gap-3">
+        <form ref={formRef} action={formAction} className="flex flex-col gap-4">
           <SecretInput
             status={status}
             pending={pending}
@@ -355,7 +355,7 @@ export function SecretField({
               again afterwards.
             </FieldDescription>
           ) : null}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <SaveButton pending={pending} />
             {editing ? (
               <Button
@@ -364,20 +364,20 @@ export function SecretField({
                 disabled={pending}
                 onClick={cancelReplace}
               >
-                Cancel
+                Keep saved value
               </Button>
             ) : null}
           </div>
         </form>
       ) : (
         <>
-          <div className="rounded-md bg-muted px-3 py-2 font-mono text-sm break-all">
+          <div className="rounded-md border-2 border-input bg-muted px-4 py-2 font-mono text-sm break-all">
             {status.masked}
           </div>
           {status.source === 'env' ? (
             <FieldDescription>{envDescription(status)}</FieldDescription>
           ) : null}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               ref={replaceRef}
               type="button"

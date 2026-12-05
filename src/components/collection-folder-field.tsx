@@ -1,7 +1,6 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { cn } from 'cn';
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -32,6 +31,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { failureReason, UNREACHABLE_REASON } from '@/lib/failure-reason';
+import { cn } from '@/lib/utils';
 
 // Settings "Collection folder" (D-03, IMP-02; UI-SPEC E12). The folder list
 // comes from the settings-table cache (GET /api/discogs/folders); it is read
@@ -193,7 +193,7 @@ export function CollectionFolderField() {
   return (
     <Field data-disabled={pending ? true : undefined}>
       <FieldLabel htmlFor={SELECT_ID}>Collection folder</FieldLabel>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Select
           value={String(current)}
           onValueChange={onChange}
@@ -231,9 +231,8 @@ export function CollectionFolderField() {
           <TooltipTrigger asChild>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="icon"
-              className="size-9"
               aria-label="Reload folders from Discogs"
               disabled={pending}
               onClick={refresh}
@@ -257,11 +256,11 @@ export function CollectionFolderField() {
           {`Couldn't load your folders: ${loadError}. `}
           <button
             type="button"
-            className="underline underline-offset-4 disabled:opacity-50"
+            className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px] disabled:opacity-50"
             disabled={pending}
             onClick={refresh}
           >
-            Try again
+            Reload folders
           </button>
         </p>
       ) : null}
@@ -269,7 +268,7 @@ export function CollectionFolderField() {
         <p className="flex items-start gap-2 text-xs text-foreground">
           <TriangleAlert
             aria-hidden="true"
-            className="mt-0.5 size-3.5 shrink-0 text-warning"
+            className="mt-px size-3 shrink-0 text-warning"
           />
           <span className="min-w-0">
             {

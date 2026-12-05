@@ -34,7 +34,7 @@ export function CallbackUrlField({ url }: { url: string }) {
       <div className="flex min-w-0 items-start gap-2">
         <output
           id={VALUE_ID}
-          className="min-w-0 flex-1 rounded-md bg-muted px-3 py-2 font-mono text-xs break-all"
+          className="min-w-0 flex-1 rounded-md border-2 border-input bg-muted px-4 py-2 font-mono text-sm break-all"
         >
           {url}
         </output>
@@ -43,7 +43,7 @@ export function CallbackUrlField({ url }: { url: string }) {
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label="Copy callback URL"
               onClick={copy}
             >

@@ -22,7 +22,7 @@ export function StoragePaths({
       {rows.map((row) => (
         <div key={row.id} className="flex flex-col gap-2">
           <Label>{row.label}</Label>
-          <div className="rounded-md bg-muted px-3 py-2 font-mono text-xs break-all">
+          <div className="rounded-md border-2 border-input bg-muted px-4 py-2 font-mono text-sm break-all">
             {row.value}
           </div>
         </div>

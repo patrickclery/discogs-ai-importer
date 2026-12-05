@@ -148,7 +148,7 @@ function CountrySettingField({
   return (
     <Field>
       <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           id={inputId}
           className="w-64 max-w-full"
