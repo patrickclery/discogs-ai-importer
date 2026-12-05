@@ -63,14 +63,14 @@ export function RescanButton({
             // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
             tabIndex={0}
             data-rescan-trigger
-            className="inline-flex rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex rounded-md"
           >
             <Button
               type="button"
               variant="outline"
               disabled
               tabIndex={-1}
-              className={cn(compactOnMobile && 'max-sm:size-9 max-sm:px-0')}
+              className={cn(compactOnMobile && 'max-sm:size-10 max-sm:px-0')}
             >
               <Spinner />
               <span className={cn(compactOnMobile && 'max-sm:sr-only')}>

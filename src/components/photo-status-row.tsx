@@ -52,7 +52,7 @@ export function RowThumb({ url }: { url: string | null }) {
 /** Filename line: one line, truncated, full name in title, text only. */
 export function RowFilename({ name }: { name: string }) {
   return (
-    <p className="truncate text-sm font-medium" title={name}>
+    <p className="truncate text-sm font-extrabold" title={name}>
       {name}
     </p>
   );
@@ -79,7 +79,7 @@ export function ClientUploadRow({
   onRemove?: () => void;
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-4 px-4 py-3 sm:flex-nowrap">
+    <li className="flex flex-wrap items-center gap-4 px-4 py-4 sm:flex-nowrap">
       <RowThumb url={null} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <RowFilename name={filename} />
@@ -154,7 +154,7 @@ export function PhotoStatusRow({
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-4 px-4 py-3 sm:flex-nowrap">
+    <li className="flex flex-wrap items-center gap-4 px-4 py-4 sm:flex-nowrap">
       <RowThumb url={photo.thumbUrl} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <RowFilename name={photo.filename} />

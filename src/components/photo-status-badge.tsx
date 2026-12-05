@@ -1,8 +1,8 @@
-import { cn } from 'cn';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { type BadgeStatus, badgeFor } from '@/lib/photo-status';
+import { cn } from '@/lib/utils';
 
 /**
  * The single status-to-badge mapping (UI-SPEC), via badgeFor(). /upload rows,
@@ -20,7 +20,10 @@ export function PhotoStatusBadge({
 }) {
   const view = badgeFor(status);
   return (
-    <Badge variant="outline" className={cn('shrink-0', className)}>
+    <Badge
+      variant={view.tone === 'destructive' ? 'destructive' : 'outline'}
+      className={cn('shrink-0', className)}
+    >
       {view.tone === 'muted' ? (
         <Clock aria-hidden="true" className="text-muted-foreground" />
       ) : view.tone === 'spinner' ? (
@@ -28,13 +31,9 @@ export function PhotoStatusBadge({
       ) : view.tone === 'success' ? (
         <CircleCheck aria-hidden="true" className="text-success" />
       ) : (
-        <CircleX aria-hidden="true" className="text-destructive" />
+        <CircleX aria-hidden="true" />
       )}
-      <span
-        className={view.tone === 'destructive' ? 'text-destructive' : undefined}
-      >
-        {label ?? view.label}
-      </span>
+      <span>{label ?? view.label}</span>
     </Badge>
   );
 }
