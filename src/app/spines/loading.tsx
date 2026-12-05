@@ -11,13 +11,16 @@ const CARD_KEYS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'] as const;
 export default function SpinesLoading() {
   return (
     <div className="flex flex-col gap-8">
-      <Skeleton className="h-8 w-32" />
+      <div className="flex flex-col gap-4">
+        <span aria-hidden="true" className="block h-[6px] w-12 bg-primary" />
+        <Skeleton className="h-8 w-32" />
+      </div>
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-9 w-full max-w-3xl" />
-        <Skeleton className="h-9 w-80" />
+        <Skeleton className="h-8 w-full max-w-3xl" />
+        <Skeleton className="h-8 w-80" />
       </div>
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-16 w-full" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {CARD_KEYS.map((k) => (
             <Skeleton key={k} className="h-64 rounded-xl" />

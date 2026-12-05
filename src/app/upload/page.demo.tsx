@@ -1,7 +1,5 @@
 'use client';
 
-import { AsciiWordmark } from '@/components/ascii-wordmark';
-import { MdPrefix } from '@/components/md-prefix';
 import { UploadView } from '@/components/upload-view';
 import { useDemoSnapshot } from '@/demo/hooks';
 import { buildPhotosResponse } from '@/demo/read-model';
@@ -24,13 +22,12 @@ export default function DemoUploadPage() {
   if (!photos) return <UploadLoading />;
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <AsciiWordmark />
-        <h1 className="gradient-text w-fit text-2xl font-medium tracking-tight">
+      <div className="flex flex-col gap-4">
+        <span aria-hidden="true" className="block h-[6px] w-12 bg-primary" />
+        <h1 className="text-display font-extrabold tracking-[-0.035em] text-title">
           Upload
         </h1>
-        <p className="max-w-[80ch] text-sm text-muted-foreground">
-          <MdPrefix marker=">" />
+        <p className="max-w-[62ch] text-sm text-foreground">
           Drop photos of your CD shelves. Each photo is read by Claude once, and
           every spine is cropped so you can check what it read.
         </p>

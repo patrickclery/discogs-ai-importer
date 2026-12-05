@@ -3,7 +3,6 @@ import { connection } from 'next/server';
 import { ClaudeCliCard } from '@/components/claude-cli-card';
 import { DevJobTrigger } from '@/components/dev-job-trigger';
 import { DiscogsCard } from '@/components/discogs-card';
-import { MdPrefix } from '@/components/md-prefix';
 import { StoragePaths } from '@/components/storage-paths';
 import {
   Card,
@@ -78,12 +77,12 @@ export default async function SettingsPage() {
 
   return (
     <div className="max-w-2xl">
-      <div className="flex flex-col gap-2">
-        <h1 className="gradient-text w-fit text-2xl font-medium tracking-tight">
+      <div className="flex flex-col gap-4">
+        <span aria-hidden="true" className="block h-[6px] w-12 bg-primary" />
+        <h1 className="text-display font-extrabold tracking-[-0.035em] text-title">
           Settings
         </h1>
-        <p className="max-w-[80ch] text-sm text-muted-foreground">
-          <MdPrefix marker=">" />
+        <p className="max-w-[62ch] text-sm text-foreground">
           Keys are saved to secrets.json on this computer, outside the data
           folder, and are never shown in full again after saving.
         </p>
@@ -100,10 +99,7 @@ export default async function SettingsPage() {
         />
         <Card variant="mini">
           <CardHeader>
-            <CardTitle className="text-base">
-              <MdPrefix marker="##" />
-              Data folder
-            </CardTitle>
+            <CardTitle>Data folder</CardTitle>
             <CardDescription>
               {
                 'Everything the app stores lives in this folder. Stop the app before copying it to another computer.'
@@ -120,10 +116,7 @@ export default async function SettingsPage() {
         {showDeveloper ? (
           <Card variant="mini">
             <CardHeader>
-              <CardTitle className="text-base">
-                <MdPrefix marker="##" />
-                Developer
-              </CardTitle>
+              <CardTitle>Developer</CardTitle>
             </CardHeader>
             <CardContent>
               <DevJobTrigger />
