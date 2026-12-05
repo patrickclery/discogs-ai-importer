@@ -70,7 +70,9 @@ function ToggleGroupItem({
           size: context.size || size,
         }),
         'w-auto min-w-0 shrink-0 focus:z-10 focus-visible:z-10',
-        'data-[spacing=0]:rounded-none data-[spacing=0]:border-l-0 data-[spacing=0]:first:rounded-l-md data-[spacing=0]:first:border-l data-[spacing=0]:last:rounded-r-md',
+        'data-[spacing=0]:rounded-none data-[spacing=0]:border-l-0 data-[spacing=0]:first:rounded-l-md data-[spacing=0]:first:border-l-2 data-[spacing=0]:last:rounded-r-md',
+        // A pressed item draws its full pink edge over its left neighbour's border.
+        'data-[spacing=0]:data-[state=on]:border-l-2 data-[spacing=0]:data-[state=on]:not-first:-ml-[2px] data-[spacing=0]:data-[state=on]:z-10',
         className,
       )}
       {...props}
