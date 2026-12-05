@@ -78,3 +78,13 @@ Plans:
 ## Backlog
 
 _None._
+
+### Phase 10: Duotone app redesign
+
+**Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
+**Requirements**: TBD
+**Depends on:** Phase 9
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 10 to break down)

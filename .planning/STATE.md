@@ -153,6 +153,7 @@ Last activity: 2026-12-03 — Phase 9 execution started
 - Phase 5 added: Stubbed Demo Site — public demo with Claude and Discogs fully stubbed (2026-10-23)
 - Phase 6 added: Bulk Canada auto-import with compact review cards (2026-10-23)
 - Milestone v1.3 (Landing Page) opened and Phase 9 added: Plyrix-style landing page with the demo moved to its own URL (2026-12-03)
+- Phase 10 added: Duotone app redesign — restyle the whole app to match the landing page's duotone motif (2026-12-04)
 
 ### Decisions
 
