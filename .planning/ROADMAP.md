@@ -84,7 +84,7 @@ _None._
 **Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
 **Requirements**: TBD
 **Depends on:** Phase 9
-**Plans:** 2/11 plans executed
+**Plans:** 3/11 plans executed
 
 Plans:
 **Wave 1**
@@ -92,7 +92,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 10-02-PLAN.md — Input and control primitives (button px-4 sm:px-6 per D-25, badge, input, select, checkbox, radio, toggle, field); duotone-variants test
-- [ ] 10-03-PLAN.md — Overlay and surface primitives (card, alert, dialog, menu, tooltip, toast, skeleton) + pink bulk bar; duotone-surfaces test
+- [x] 10-03-PLAN.md — Overlay and surface primitives (card, alert, dialog, menu, tooltip, toast, skeleton) + pink bulk bar; duotone-surfaces test
 - [ ] 10-04-PLAN.md — Shell: header (disc glyph, D-24 wrap below 640px), page title blocks, skeletons; 320px smoke harness
 
 **Wave 3** *(blocked on Wave 2 completion)*
