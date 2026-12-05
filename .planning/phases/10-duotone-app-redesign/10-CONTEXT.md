@@ -32,6 +32,8 @@ The approved design contract is `10-UI-SPEC.md` in this directory. It is the sou
 
 ### Claude's Discretion
 - The owner was asleep and said "just make it happen": any question the UI-SPEC leaves open goes to Claude's judgement, staying faithful to `landing/landing.css` and the UI-SPEC's rationale.
+- Research open questions, resolved by Claude: (1) do not upgrade Next in this phase; run `demo:build` / `demo:smoke` with `env -u AI_AGENT -u CLAUDECODE -u CLAUDE_CODE` to avoid the agent-only upgrade nudge; (2) follow the spec (selected toggles pink) and reword the Fallback-toggle test; (3) the filtered empty state keeps its current copy; (4) the checker's extra reserved pink uses stay reserved, 6px bars written as `h-[6px]`.
+- Apply the research corrections to UI-SPEC snippets: literal pink in `.tile-accent`, an explicit app-to-landing token pair map for the parity test, drop `outline-none` where it beats the global focus ring, keep `Disc3` as the cover placeholder outside the header.
 
 </decisions>
 
