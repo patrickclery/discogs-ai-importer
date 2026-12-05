@@ -84,7 +84,7 @@ _None._
 **Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
 **Requirements**: TBD
 **Depends on:** Phase 9
-**Plans:** 11/11 plans executed
+**Plans:** 11/12 plans executed (1 gap closure)
 
 Plans:
 **Wave 1**
@@ -105,3 +105,6 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 10-11-PLAN.md — Delete terminal components, rewrite touches tests, repo-wide guards, 320px smoke on all pages, phase gates
+
+**Gap closure (UAT)** *(wave 1)*
+- [ ] 10-12-PLAN.md — G-10-3: sunken bg-muted fill on outline badges and the compact note pill; tests pin it; UI-SPEC Badge contract names it
