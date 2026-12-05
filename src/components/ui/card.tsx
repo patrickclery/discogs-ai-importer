@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 type CardVariant = 'default' | 'mini' | 'featured';
 
 /**
- * D-10 contract: every variant is flat (no border, glow or shadow); `featured`
+ * D-10 contract: every variant is flat (no border or shadow); `featured`
  * adds the landing note's 6px pink left bar. Default carries no data-variant.
  */
 function Card({

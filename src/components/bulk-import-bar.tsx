@@ -50,7 +50,7 @@ function WithReason({
         <span
           // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
           tabIndex={0}
-          className="inline-flex max-w-full rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex max-w-full rounded-md"
         >
           {children}
         </span>
@@ -123,7 +123,7 @@ export function BulkImportBar({
   }
 
   return (
-    <div className="sticky bottom-4 z-30 rounded-xl card-featured px-4 py-2">
+    <div className="tile-accent sticky bottom-4 z-30 rounded-md px-6 py-4">
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2">
           <WithReason reason={e === 0 ? NOTHING_SHOWN : null}>
@@ -149,7 +149,7 @@ export function BulkImportBar({
             <span className="font-mono tabular-nums">{e}</span>)
           </label>
         </div>
-        <span aria-live="polite" className="text-sm">
+        <span aria-live="polite" className="text-sm font-extrabold">
           <span className="font-mono tabular-nums">{s}</span> selected
         </span>
         {s > 0 ? (
