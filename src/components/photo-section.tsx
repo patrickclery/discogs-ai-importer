@@ -8,7 +8,6 @@ import { CountryBadge } from '@/components/country-badge';
 import { DensityBadge, IncompleteBadge } from '@/components/density-badge';
 import { DiscogsMatches } from '@/components/discogs-matches';
 import { ImportStateBadge } from '@/components/import-state-badge';
-import { MdPrefix } from '@/components/md-prefix';
 import { PhotoStatusBadge } from '@/components/photo-status-badge';
 import { RescanButton } from '@/components/rescan-button';
 import { OrphanFooter, SpineCard } from '@/components/spine-card';
@@ -93,7 +92,7 @@ function SectionThumb({ photo }: { photo: PhotoDto }) {
       target="_blank"
       rel="noreferrer"
       aria-label={`Open full photo ${photo.filename}`}
-      className="shrink-0 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="shrink-0 rounded-md"
     >
       {thumb}
     </a>
@@ -220,14 +219,12 @@ function SectionBody({
 
   const noCds =
     photo.status === 'done' && active.length === 0 ? (
-      <Empty className={cn('py-8 md:py-8', compact && 'col-span-full')}>
+      <Empty className={cn('py-8', compact && 'col-span-full')}>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <ScanSearch className="size-5" />
+            <ScanSearch />
           </EmptyMedia>
-          <EmptyTitle className="text-base font-medium">
-            No CDs found
-          </EmptyTitle>
+          <EmptyTitle>No CDs found</EmptyTitle>
           <EmptyDescription>
             Claude didn't find any CD spines in this photo. Re-scan it, or
             photograph the shelf closer.
@@ -326,16 +323,15 @@ export function PhotoSection({
   const subline = sectionSubline(photo, now, progress);
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
-      <div className="sticky top-14 z-30 flex items-center gap-2 border-b bg-background/95 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background py-4 sm:top-16">
         <SectionThumb photo={photo} />
         <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 flex-col">
             <h2
               id={headingId}
-              className="truncate text-sm font-medium"
+              className="truncate text-sm font-extrabold"
               title={photo.filename}
             >
-              <MdPrefix marker="##" />
               {photo.filename}
             </h2>
             <p

@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from 'cn';
 import { useQueryState } from 'nuqs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
@@ -9,6 +8,7 @@ import {
   type ReviewStatus,
 } from '@/lib/import-types';
 import { parseStatusParam } from '@/lib/review-status';
+import { cn } from '@/lib/utils';
 
 /** ToggleGroup value meaning every status (items cannot be empty). */
 const ALL_STATUSES = 'all';

@@ -33,12 +33,12 @@ describe('NoFallbacks (Empty: Fallback)', () => {
     expect(buttons[0]).toContain('data-variant="outline"');
   });
 
-  it('uses a heading at 500, never semibold or bold', () => {
+  it('uses the Empty heading at 800, never medium, semibold or bold (Phase 10)', () => {
     const html = noFallbacks('Canada');
     expect(html).toMatch(
-      /class="[^"]*text-base font-medium[^"]*"[^>]*>No fallbacks/,
+      /class="[^"]*text-heading[^"]*font-extrabold[^"]*"[^>]*>No fallbacks/,
     );
-    expect(html).not.toMatch(/font-(semibold|bold)/);
+    expect(html).not.toMatch(/font-(medium|semibold|bold)\b/);
   });
 });
 

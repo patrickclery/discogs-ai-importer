@@ -40,7 +40,6 @@ import {
   SPINE_ACTION_EVENT,
   type SpineActionDetail,
 } from '@/components/import-ui-context';
-import { MdPrefix } from '@/components/md-prefix';
 import { PhotoSection } from '@/components/photo-section';
 import { useStatusFilter } from '@/components/review-status-filter';
 import { SelectionProvider } from '@/components/spine-selection';
@@ -169,7 +168,7 @@ export function groupByPhoto(spines: readonly SpineDto[]) {
 function Count({ n, one, many }: { n: number; one: string; many: string }) {
   return (
     <>
-      <span className="font-mono">{n}</span> {n === 1 ? one : many}
+      <span className="font-mono tabular-nums">{n}</span> {n === 1 ? one : many}
     </>
   );
 }
@@ -177,7 +176,7 @@ function Count({ n, one, many }: { n: number; one: string; many: string }) {
 function ListSkeleton() {
   return (
     <div className="flex flex-col gap-4">
-      <Skeleton className="h-14 w-full" />
+      <Skeleton className="h-16 w-full" />
       <Skeleton className="h-48 w-full rounded-xl" />
       <Skeleton className="h-48 w-full rounded-xl" />
       <Skeleton className="h-48 w-full rounded-xl" />
@@ -190,9 +189,9 @@ function NoSpinesYet() {
     <Empty className="pt-16 pb-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <Rows3 className="size-5" />
+          <Rows3 />
         </EmptyMedia>
-        <EmptyTitle className="text-base font-medium">No spines yet</EmptyTitle>
+        <EmptyTitle>No spines yet</EmptyTitle>
         <EmptyDescription>
           Upload shelf photos and each CD spine appears here next to what Claude
           read.
@@ -212,11 +211,9 @@ function PhotoNotFound({ onShowAll }: { onShowAll: () => void }) {
     <Empty className="pt-16 pb-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <ImageOff className="size-5" />
+          <ImageOff />
         </EmptyMedia>
-        <EmptyTitle className="text-base font-medium">
-          Photo not found
-        </EmptyTitle>
+        <EmptyTitle>Photo not found</EmptyTitle>
         <EmptyDescription>
           It may have been removed from the data folder.
         </EmptyDescription>
@@ -235,11 +232,9 @@ function NothingNeedsReview({ onShowAll }: { onShowAll: () => void }) {
     <Empty className="pt-16 pb-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <CircleCheck className="size-5" />
+          <CircleCheck />
         </EmptyMedia>
-        <EmptyTitle className="text-base font-medium">
-          Nothing needs review
-        </EmptyTitle>
+        <EmptyTitle>Nothing needs review</EmptyTitle>
         <EmptyDescription>
           Every field Claude read is above the confidence threshold, or you've
           already checked it.
@@ -315,9 +310,9 @@ export function NoFallbacks({
     <Empty className="pt-16 pb-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <MapPin className="size-5" />
+          <MapPin />
         </EmptyMedia>
-        <EmptyTitle className="text-base font-medium">No fallbacks</EmptyTitle>
+        <EmptyTitle>No fallbacks</EmptyTitle>
         <EmptyDescription>
           {`Every bulk-imported spine got its ${pressingPhrase(country, false)}.`}
         </EmptyDescription>
@@ -349,9 +344,9 @@ function FilterEmptyState({
     <Empty className="pt-16 pb-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <Icon className="size-5" />
+          <Icon />
         </EmptyMedia>
-        <EmptyTitle className="text-base font-medium">{title}</EmptyTitle>
+        <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{body}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
@@ -644,12 +639,12 @@ export function SpinesView({
       : data.photoOptions.length;
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="gradient-text w-fit text-2xl font-medium tracking-tight">
+      <div className="flex flex-col gap-4">
+        <span aria-hidden="true" className="block h-[6px] w-12 bg-primary" />
+        <h1 className="text-display font-extrabold tracking-[-0.035em] text-title">
           Spines
         </h1>
-        <p className="max-w-[80ch] text-sm text-muted-foreground">
-          <MdPrefix marker=">" />
+        <p className="max-w-[62ch] text-sm text-foreground">
           <Count n={spineCount} one="spine" many="spines" />
           {' from '}
           <Count n={photoCount} one="photo" many="photos" />
@@ -658,16 +653,16 @@ export function SpinesView({
           ) : (
             <>
               {' · '}
-              <span className="font-mono">{importedCount}</span>
+              <span className="font-mono tabular-nums">{importedCount}</span>
               {' imported · '}
-              <span className="font-mono">{left}</span>
+              <span className="font-mono tabular-nums">{left}</span>
               {' left'}
             </>
           )}
           {'. Changes save when you leave a field.'}
         </p>
         {data ? (
-          <div className="pt-6">
+          <div className="pt-4">
             <SpinesFilterBar
               counts={data.counts}
               photoOptions={data.photoOptions}
