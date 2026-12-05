@@ -84,7 +84,7 @@ _None._
 **Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
 **Requirements**: TBD
 **Depends on:** Phase 9
-**Plans:** 12/12 plans executed (1 gap closure)
+**Plans:** 12/12 plans complete (1 gap closure)
 
 Plans:
 **Wave 1**
