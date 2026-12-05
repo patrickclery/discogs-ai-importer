@@ -37,10 +37,15 @@ const RESERVED_PORTS = new Set([3000, 3001]);
 const PHONE_WIDTH = 320;
 /**
  * Pages that must fit PHONE_WIDTH without a horizontal scroll, relative to the
- * site root. Index 0 is the landing page; plan 11 appends demo/spines/ and
- * demo/settings/. The harness takes an index into this list, never a path.
+ * site root. Index 0 is the landing page, then the three demo app pages
+ * (upload, spines, settings). The harness takes an index into this list, never a path.
  */
-const PHONE_ROUTES = ['', 'demo/upload/'] as const;
+const PHONE_ROUTES = [
+  '',
+  'demo/upload/',
+  'demo/spines/',
+  'demo/settings/',
+] as const;
 /**
  * Smoke-only page, answered from memory at this exact path: it iframes one
  * PHONE_ROUTES page at PHONE_WIDTH and writes the iframe document's
