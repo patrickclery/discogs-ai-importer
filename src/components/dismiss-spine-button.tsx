@@ -115,12 +115,12 @@ export function DismissSpineButton({ spine }: { spine: SpineDto }) {
           <span
             // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
             tabIndex={0}
-            className="inline-flex max-w-full rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex max-w-full rounded-md"
           >
             <Button
               type="button"
               variant="ghost"
-              className="text-destructive hover:text-destructive"
+              className="text-destructive hover:bg-primary hover:text-primary-foreground"
               disabled
             >
               Dismiss spine
@@ -145,7 +145,7 @@ export function DismissSpineButton({ spine }: { spine: SpineDto }) {
         <Button
           type="button"
           variant="ghost"
-          className="text-destructive hover:text-destructive"
+          className="text-destructive hover:bg-primary hover:text-primary-foreground"
         >
           Dismiss spine
         </Button>

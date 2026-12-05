@@ -100,7 +100,7 @@ function CandidateList({
       onValueChange={onSelect}
       disabled={disabled}
       aria-label="Spines from the latest scan"
-      className="max-h-[60vh] gap-2 overflow-y-auto p-0.5"
+      className="max-h-[60vh] gap-2 overflow-y-auto p-2"
     >
       {candidates.map((c) => {
         const id = `reattach-${c.id}`;

@@ -254,7 +254,7 @@ function Results({
         onValueChange={(v) => onSelect(Number(v))}
         disabled={disabled}
         aria-label="Discogs results"
-        className="gap-2 p-0.5"
+        className="gap-2 p-2"
       >
         {data.results.map((r) => {
           const id = `discogs-result-${searchId}-${r.releaseId}`;
@@ -339,7 +339,7 @@ export function DiscogsSearchDialog({
           <span
             // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
             tabIndex={0}
-            className="inline-flex rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex rounded-md"
           >
             <Button type="button" variant="outline" size="sm" disabled>
               <Search aria-hidden="true" />
@@ -508,7 +508,7 @@ export function DiscogsSearchDialog({
             ) : (
               <Search aria-hidden="true" />
             )}
-            Search
+            Search releases
           </Button>
         </form>
         {startError ? (
