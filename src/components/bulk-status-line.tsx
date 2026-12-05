@@ -13,9 +13,12 @@ import type { SpineDto } from '@/lib/scan-types';
 
 const ICON = 'mt-px size-4 shrink-0';
 const LINE = 'flex items-start gap-1 text-xs';
-/** Compact cards show the fallback, skipped and finding lines as an outline badge (G-06-side-2). */
+/**
+ * Compact cards show the fallback, skipped and finding lines as an outline
+ * badge on the sunken bg-muted well, same as Badge outline (G-06-side-2, G-10-3).
+ */
 const PILL =
-  'flex w-fit max-w-full items-center gap-1 rounded-sm border border-input px-2 py-1 text-xs font-extrabold [&>svg]:size-3 [&>svg]:mt-0';
+  'flex w-fit max-w-full items-center gap-1 rounded-sm border border-input bg-muted px-2 py-1 text-xs font-extrabold [&>svg]:size-3 [&>svg]:mt-0';
 const NO_ANSWER = "the app didn't answer";
 
 /**

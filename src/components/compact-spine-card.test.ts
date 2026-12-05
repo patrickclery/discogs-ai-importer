@@ -924,6 +924,14 @@ describe('status pills sit on the sunken well (G-10-3)', () => {
         t.includes('data-slot="badge"') && t.includes('data-variant="outline"'),
     );
 
+  /** The `<p ` that holds `text` (lucide icons render `<path`, so keep the space). */
+  const pOfText = (html: string, text: string) => {
+    const at = html.indexOf(text);
+    if (at < 0) throw new Error(`${text} not found`);
+    const start = html.lastIndexOf('<p ', at);
+    return html.slice(start, html.indexOf('>', start) + 1);
+  };
+
   it('the Imported badge carries the bg-muted fill inside its --input border', () => {
     const html = renderInGrid({ ...spine(), import: bulkImport() }, []);
     const tag = openingTag(html, 'data-imported-check');
@@ -937,5 +945,53 @@ describe('status pills sit on the sunken well (G-10-3)', () => {
     const badges = outlineBadges(row);
     expect(badges.length).toBeGreaterThanOrEqual(2);
     for (const tag of badges) expect(atRestFills(tag)).toEqual(['bg-muted']);
+  });
+
+  it('the No Canadian pressing note pill has the same fill', () => {
+    const p = pOfText(renderBulk(US_FALLBACK()), 'No Canadian pressing');
+    expect(classTokens(p)).toEqual(
+      expect.arrayContaining(['border-input', 'bg-muted']),
+    );
+    expect(atRestFills(p)).toEqual(['bg-muted']);
+  });
+
+  it('the skipped and finding note pills carry the fill', () => {
+    const skipped = pOfText(
+      renderBulk(withBulk(SKIP_ITEM, null)),
+      'Already imported from another spine in IMG_1.jpg',
+    );
+    expect(atRestFills(skipped)).toEqual(['bg-muted']);
+    const finding = renderBulk(
+      withBulk(
+        bulkItem({ phase: 'finding', importId: null, outcome: null }),
+        null,
+      ),
+    );
+    const at = finding.indexOf('Looking for the');
+    expect(at).toBeGreaterThan(-1);
+    expect(atRestFills(pOfText(finding, 'Looking for the'))).toEqual([
+      'bg-muted',
+    ]);
+  });
+
+  it('a failed lookup stays a plain unfilled line, not a pill', () => {
+    const html = renderBulk(
+      withBulk(
+        bulkItem({
+          phase: 'failed',
+          importId: null,
+          outcome: null,
+          country: null,
+          failure: { kind: 'auth', reason: null },
+        }),
+        null,
+      ),
+    );
+    const p = pOfText(
+      html,
+      'Couldn&#x27;t look up pressings: Discogs rejected the connection.',
+    );
+    expect(atRestFills(p)).toEqual([]);
+    expect(classTokens(p)).not.toContain('border-input');
   });
 });
