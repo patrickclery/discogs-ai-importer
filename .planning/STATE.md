@@ -5,11 +5,11 @@ milestone_name: Landing Page
 current_phase: 10
 current_phase_name: Duotone app redesign
 status: executing
-stopped_at: Completed 10-05-PLAN.md
-last_updated: "2026-12-05T06:12:34.672Z"
+stopped_at: Completed 10-06-PLAN.md
+last_updated: "2026-12-05T06:14:39.529Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 10 execution started
-state_head: 46b0c93de0601aa22c4f1d8101a581ba86b67bd6
+state_head: b32325b2e426bff7ef6fefac7a5defb7ae7b3ae3
 progress:
   total_phases: 2
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 ## Current Position
 
 Phase: 10 (Duotone app redesign) — EXECUTING
-Plan: 6 of 11
+Plan: 7 of 11
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 10 execution started
 
@@ -150,6 +150,7 @@ Last activity: 2026-12-04 — Phase 10 execution started
 | Phase 10 P03 | 6 min | 2 tasks | 14 files |
 | Phase 10 P04 | 12 min | 2 tasks | 12 files |
 | Phase 10 P05 | 8 min | 2 tasks | 7 files |
+| Phase 10 P06 | 2 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -346,6 +347,7 @@ Recent decisions affecting current work:
 - [Phase 10]: 10-03: menu items drop outline-hidden and muted icon colour so keyboard focus and highlight stay legible
 - [Phase 10]: Smoke harness selects its page by a decimal index into PHONE_ROUTES only; other values answer 404
 - [Phase 10]: 10-05: drag tiles composed from tile-accent/tile-violet via cn(); failure badge uses Badge destructive with currentColor icon and label
+- [Phase 10]: 10-06: compact card keeps rounded-xl (D-19 radius remap); SpineCard drops caller radius
 
 ### Pending Todos
 
@@ -391,8 +393,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-05T06:12:34.594Z
-Stopped at: Completed 10-05-PLAN.md
+Last session: 2026-12-05T06:14:39.449Z
+Stopped at: Completed 10-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
