@@ -3,7 +3,7 @@ status: diagnosed
 phase: 10-duotone-app-redesign
 source: [10-VERIFICATION.md]
 started: 2026-12-05T06:38:55Z
-updated: 2026-12-05T16:49:22.590Z
+updated: 2026-12-05T17:24:41Z
 ---
 
 ## Current Test
@@ -46,12 +46,16 @@ result: pass
 expected: Tab and arrow through a dropdown menu (for example the spine action menu) and check that the 3px focus outline is not visibly clipped at the menu edge. This is advisory: the violet highlight also marks focus.
 result: pass
 
+### 9. G-10-3 owner re-check. Open https://tower.tiger-alligator.ts.net:4017/spines (Docker instance, hot-reloaded; no local dev server). On a compact card with the Imported badge, and one with Fallback: US and No Canadian pressing, look at each pill.
+expected: Each pill shows a darker sunken fill (#160a3c) inside its border and reads as a chip against the #1f1250 card; the violet warning triangle is still clearly visible; failed badges are still solid pink; a photo section's sticky header badge is still outlined by its border; the pink selected-items bar shows no badge.
+result: [pending]
+
 ## Summary
 
-total: 8
+total: 9
 passed: 7
 issues: 1
-pending: 0
+pending: 1
 skipped: 0
 blocked: 0
 
