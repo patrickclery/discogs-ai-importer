@@ -1,4 +1,3 @@
-import { Disc3 } from 'lucide-react';
 import Link from 'next/link';
 import { NavLink } from '@/components/nav-link';
 import { StatusIndicator } from '@/components/status-indicator';
@@ -27,23 +26,24 @@ function GitHubMark({ className }: { className?: string }) {
 
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-40 h-14 border-b bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-full max-w-6xl items-center px-4 sm:px-6">
+    // UI-SPEC D-24: below 640px the header wraps and scrolls with the page,
+    // because the measured nav alone is wider than a 320px page leaves; from
+    // 640px it is the sticky 64px row.
+    <header className="top-0 z-40 min-h-16 border-b border-border bg-background sm:sticky sm:h-16">
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-4 px-6 py-2 sm:h-full sm:flex-nowrap sm:py-0">
         <Link
           href="/upload"
           aria-label="Discogs AI Importer"
-          className="flex h-9 shrink-0 items-center gap-2 rounded-md text-base font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-md text-sm font-extrabold tracking-[-0.01em] text-title"
         >
-          <Disc3 aria-hidden="true" className="size-5" />
-          <span className="glow-intense hidden lg:inline">
-            Discogs AI Importer
-            <span aria-hidden="true" className="cursor-blink">
-              _
-            </span>
-          </span>
+          <span
+            aria-hidden="true"
+            className="disc-glyph size-6 shrink-0 rounded-full"
+          />
+          <span className="hidden lg:inline">Discogs AI Importer</span>
         </Link>
-        <nav aria-label="Main" className="ml-4 h-full sm:ml-6">
-          <ul className="flex h-full items-center gap-2">
+        <nav aria-label="Main" className="h-full">
+          <ul className="flex h-full items-center gap-1 sm:gap-2">
             {NAV.map((item) => (
               <li key={item.href} className="relative flex h-full items-center">
                 <NavLink href={item.href} label={item.label} />
@@ -59,9 +59,9 @@ export function AppHeader() {
             rel="noopener noreferrer"
             aria-label="View source on GitHub"
             title="View source on GitHub"
-            className="flex size-9 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex size-10 items-center justify-center rounded-md text-foreground transition-colors duration-200 hover:text-primary"
           >
-            <GitHubMark className="size-5" />
+            <GitHubMark className="size-6" />
           </a>
         </div>
       </div>

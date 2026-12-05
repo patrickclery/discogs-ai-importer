@@ -1,11 +1,11 @@
 'use client';
 
-import { cn } from 'cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 /**
- * Header nav link. Active by path prefix; the 2px accent bar is positioned
+ * Header nav link. Active by path prefix; the 4px pink bar is positioned
  * against the parent <li>, which spans the full header height.
  */
 export function NavLink({ href, label }: { href: string; label: string }) {
@@ -17,10 +17,8 @@ export function NavLink({ href, label }: { href: string; label: string }) {
         href={href}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'inline-flex h-9 items-center rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
-          active
-            ? 'text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
+          'inline-flex min-h-11 items-center px-1 text-xs font-extrabold uppercase tracking-[0.06em] transition-colors duration-200 sm:px-2 sm:text-sm',
+          active ? 'text-title' : 'text-foreground hover:text-primary',
         )}
       >
         {label}
@@ -28,7 +26,7 @@ export function NavLink({ href, label }: { href: string; label: string }) {
       {active ? (
         <span
           aria-hidden="true"
-          className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary"
+          className="absolute inset-x-1 bottom-0 h-1 bg-primary sm:inset-x-2"
         />
       ) : null}
     </>

@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { CircleX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   Tooltip,
@@ -18,6 +18,7 @@ import type {
   StatusLane,
   StatusResponse,
 } from '@/lib/status-types';
+import { cn } from '@/lib/utils';
 
 const POLL_MS = 5000;
 const COUNTDOWN_MS = 1000;
@@ -193,7 +194,8 @@ export function StatusIndicator() {
         <>
           <Parts parts={parts.main} />
           {parts.failed ? (
-            <span className="text-destructive">
+            <span className="inline-flex items-center gap-1 text-destructive">
+              <CircleX aria-hidden="true" className="size-3" />
               <Parts parts={parts.failed} />
             </span>
           ) : null}
@@ -207,10 +209,10 @@ export function StatusIndicator() {
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-9 items-center gap-1 rounded-md px-3 text-xs outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-xs text-foreground transition-colors duration-200 hover:bg-muted"
         >
           <span aria-hidden="true" className={cn('size-2 rounded-full', dot)} />
-          <span className="sr-only sm:not-sr-only">{text}</span>
+          <span className="sr-only sm:not-sr-only sm:truncate">{text}</span>
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" align="end">

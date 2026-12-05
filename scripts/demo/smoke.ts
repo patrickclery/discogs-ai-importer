@@ -5,8 +5,9 @@
 // fails when a page lacks its marker or the demo banner, when a landing or
 // demo file is missing, or when any request reached /api/ or left
 // /discogs-ai-importer/. Local mode also loads the landing page in a 320px
-// iframe harness (served from memory, never written to <out>) and fails when
-// the page scrolls sideways (scrollWidth above clientWidth).
+// iframe harness (served from memory, never written to <out>), and the demo
+// upload page likewise, and fails when a page scrolls sideways (scrollWidth
+// above clientWidth).
 //   node scripts/demo/smoke.ts [--out <dir>] [--expect "spines/=No spines yet"]...
 //   node scripts/demo/smoke.ts --url https://patrickclery.com/discogs-ai-importer/
 // --out defaults to the artifact recorded by build-demo (<scratch>/LATEST_OUT).
@@ -35,27 +36,48 @@ const RESERVED_PORTS = new Set([3000, 3001]);
 /** Phone width the landing page must fit without a horizontal scroll. */
 const PHONE_WIDTH = 320;
 /**
- * Smoke-only page, answered from memory at this exact path: it iframes the
- * site root at PHONE_WIDTH and writes the iframe document's scrollWidth and
- * clientWidth into the DOM, which --dump-dom can read. It is never written
+ * Pages that must fit PHONE_WIDTH without a horizontal scroll, relative to the
+ * site root. Index 0 is the landing page; plan 11 appends demo/spines/ and
+ * demo/settings/. The harness takes an index into this list, never a path.
+ */
+const PHONE_ROUTES = ['', 'demo/upload/'] as const;
+/**
+ * Smoke-only page, answered from memory at this exact path: it iframes one
+ * PHONE_ROUTES page at PHONE_WIDTH and writes the iframe document's
+ * scrollWidth and clientWidth (and the widest overflowing element, as a
+ * debug aid) into the DOM, which --dump-dom can read. It is never written
  * to <out> (the artifact stays script-free) and never enters the request
  * log (it sits outside the site base).
  */
 const HARNESS_PATH = '/__smoke__/overflow.html';
-const HARNESS_HTML = `<!doctype html>
+function harnessHtml(route: string): string {
+  return `<!doctype html>
 <html><head><meta charset="utf-8"><title>overflow harness</title></head>
 <body style="margin:0">
-<iframe id="f" src="${BASE}/" style="width:${PHONE_WIDTH}px;height:800px;border:0"></iframe>
+<iframe id="f" src="${BASE}/${route}" style="width:${PHONE_WIDTH}px;height:800px;border:0"></iframe>
 <pre id="r">pending</pre>
 <script>
 document.getElementById('f').addEventListener('load', function () {
-  var d = document.getElementById('f').contentDocument.documentElement;
-  document.getElementById('r').textContent =
-    'SCROLLW=' + d.scrollWidth + ' CLIENTW=' + d.clientWidth;
+  // The demo pages render after hydration: wait (virtual time) before measuring.
+  setTimeout(function () {
+    var doc = document.getElementById('f').contentDocument;
+    var d = doc.documentElement;
+    var widest = '';
+    var all = doc.body.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].getBoundingClientRect().right > d.clientWidth) {
+        widest = all[i].tagName.toLowerCase() + '.' + String(all[i].className).split(' ')[0];
+        break;
+      }
+    }
+    document.getElementById('r').textContent =
+      'SCROLLW=' + d.scrollWidth + ' CLIENTW=' + d.clientWidth + ' WIDEST=' + widest;
+  }, 2000);
 });
 </script>
 </body></html>
 `;
+}
 
 const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -126,11 +148,21 @@ function startStatic(
   const server = http.createServer((req, res) => {
     const reqPath = new URL(req.url ?? '/', 'http://x').pathname;
     if (reqPath === HARNESS_PATH) {
+      // Only a decimal index into PHONE_ROUTES selects the page; the iframe
+      // src is built from the constant, never from request text.
+      const raw = new URL(req.url ?? '/', 'http://x').searchParams.get('route');
+      const index = raw !== null && /^\d+$/.test(raw) ? Number(raw) : -1;
+      const route = PHONE_ROUTES[index];
+      if (route === undefined) {
+        res.writeHead(404, { 'content-type': 'text/plain' });
+        res.end('not found');
+        return;
+      }
       res.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
       });
-      res.end(HARNESS_HTML);
+      res.end(harnessHtml(route));
       return;
     }
     const send = (status: number, file: string | null) => {
@@ -301,22 +333,27 @@ async function main(): Promise<void> {
     // Check 1b: no horizontal scroll at 320px. A cross-origin iframe cannot
     // be read, so this runs against the local server only.
     if (localPort !== null) {
-      const dom = await dumpDom(
-        chrome,
-        `http://127.0.0.1:${localPort}${HARNESS_PATH}`,
-      );
-      // Digits only: the harness script source also appears in the dump.
-      const m = /SCROLLW=(\d+) CLIENTW=(\d+)/.exec(dom);
-      if (!m) {
-        failures.push('landing: the 320px overflow check did not report');
-      } else if (Number(m[1]) > Number(m[2])) {
-        failures.push(
-          `landing overflows at ${PHONE_WIDTH}px (scrollWidth ${m[1]} > clientWidth ${m[2]})`,
+      for (let i = 0; i < PHONE_ROUTES.length; i++) {
+        const label = i === 0 ? 'landing' : PHONE_ROUTES[i];
+        const dom = await dumpDom(
+          chrome,
+          `http://127.0.0.1:${localPort}${HARNESS_PATH}?route=${i}`,
         );
-      } else {
-        console.log(
-          `[smoke] landing at ${PHONE_WIDTH}px OK (scrollWidth ${m[1]}, clientWidth ${m[2]})`,
-        );
+        // Digits only: the harness script source also appears in the dump.
+        const m = /SCROLLW=(\d+) CLIENTW=(\d+) WIDEST=([^<\s]*)/.exec(dom);
+        if (!m) {
+          failures.push(
+            `${label}: the ${PHONE_WIDTH}px overflow check did not report`,
+          );
+        } else if (Number(m[1]) > Number(m[2])) {
+          failures.push(
+            `${label} overflows at ${PHONE_WIDTH}px (scrollWidth ${m[1]} > clientWidth ${m[2]}; widest ${m[3] || 'unknown'})`,
+          );
+        } else {
+          console.log(
+            `[smoke] ${label} at ${PHONE_WIDTH}px OK (scrollWidth ${m[1]}, clientWidth ${m[2]})`,
+          );
+        }
       }
     } else {
       console.log(`[smoke] skipping the ${PHONE_WIDTH}px check (--url mode)`);
