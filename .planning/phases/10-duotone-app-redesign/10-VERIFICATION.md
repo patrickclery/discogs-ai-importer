@@ -1,8 +1,8 @@
 ---
 phase: 10-duotone-app-redesign
-verified: 2026-12-05T06:00:00Z
+verified: 2026-12-05T17:30:00Z
 status: human_needed
-score: 11/11 must-haves verified
+score: 12/12 must-haves verified
 covered_files:
   - ".planning/phases/10-duotone-app-redesign/10-01-PLAN.md"
   - ".planning/phases/10-duotone-app-redesign/10-01-SUMMARY.md"
@@ -26,6 +26,8 @@ covered_files:
   - ".planning/phases/10-duotone-app-redesign/10-10-SUMMARY.md"
   - ".planning/phases/10-duotone-app-redesign/10-11-PLAN.md"
   - ".planning/phases/10-duotone-app-redesign/10-11-SUMMARY.md"
+  - ".planning/phases/10-duotone-app-redesign/10-12-PLAN.md"
+  - ".planning/phases/10-duotone-app-redesign/10-12-SUMMARY.md"
   - "scripts/demo/smoke.ts"
   - "src/app/demo-parity.test.ts"
   - "src/app/duotone-guards.test.ts"
@@ -125,35 +127,21 @@ covered_files:
   - "src/components/upload-tip.tsx"
   - "src/demo/demo-root.tsx"
   - "src/lib/utils.ts"
-covered_digest: "v4:sha256:b2c381641bf79cc029837cc147445972623ba09cd157348dcb000b61de1399be"
+covered_digest: "v4:sha256:e4bd2895f9c4b25ff21f210b59d20893aaee18be4c28e33e2d69eb6d3f3dcc2a"
 behavior_unverified: 0
 overrides_applied: 0
 coincidental_reliance_items: []
+re_verification:
+  previous_status: human_needed
+  previous_score: 11/11
+  gaps_closed:
+    - "G-10-3: status pills/chips are visually distinct from the card surface (code and tests; owner visual re-check pending)"
+  gaps_remaining: []
+  regressions: []
 human_verification:
-  - test: "Open /upload, /spines (full and compact, with an orphan, a failed import and a bulk selection) and /settings at 1280, 768 and 320px, and check the visual hierarchy and focal points (D-23)"
-    expected: "/upload: the dropzone is the anchor and its Choose photos button is the only pink-filled control. /spines: the crop wells (true-colour photos) draw the eye first, and the pink bulk bar takes over once spines are selected. /settings: the first incomplete card (violet bar, TriangleAlert, one pink button) is the anchor."
-    why_human: "Hierarchy and focal point are visual judgement. Class strings and tokens are verified, but how the screen reads cannot be machine-checked."
-  - test: "On /spines compare spine crops, release covers and photo thumbnails against the source photos"
-    expected: "All three show true colour: not tinted, dimmed, duotoned or filtered. A crop is readable beside what the AI read."
-    why_human: "The guard test and grep confirm no filter, opacity or blend class on any img. Whether the rendered pixels look unaltered next to the pink and violet chrome is a visual call (D-14, core value)."
-  - test: "UI-SPEC backstop B1: at 320px check that 'Import {n} selected' in the bulk bar, 'Retry all failed' in the filter bar and 'Disconnect Discogs' in the Discogs card are fully visible"
-    expected: "Each longest uppercase label renders without clipping and the page does not scroll sideways."
-    why_human: "demo:smoke proves no page-level overflow at 320px. It cannot prove a label is not clipped inside its own container."
-  - test: "UI-SPEC backstop B2: on /spines in compact layout with 1, 2 and many cards at 1280, 768 and 320px, check row alignment"
-    expected: "The 16px grid gap holds and the compact-card subgrid rows (select, crop, label, ...) line up across neighbouring cards."
-    why_human: "Subgrid alignment is a rendered-layout property; tests pin only the class tokens."
-  - test: "WR-02 joined-toggle edge: on /spines toggle each item of the Compact/Detailed layout toggle and the Fallback toggle (spacing=0 groups) on and off"
-    expected: "The pressed item shows a full 2px pink left edge, the first item's left edge is a full 2px, and no neighbour shifts when the state changes."
-    why_human: "The fix (first:border-l-2, pressed border-l-2 with -ml-[2px] and z-10) is verified in source and by the reviewer's cn() run, but the rendered edge needs eyes. 10-REVIEW-FIX.md marks it 'requires human verification'."
-  - test: "WR-01 dropzone drag-accept: drag a valid photo over the dropzone"
-    expected: "The whole dropzone turns solid pink, the icon is visible as ink on pink, the heading reads 'Release to upload', and a drag of a non-photo turns it violet with white text and a white-outline Choose photos button."
-    why_human: "Drag states need a real drag event and a visual check of icon contrast."
-  - test: "Header at 320px and at 640px and above (D-24)"
-    expected: "Below 640px the header wraps like the landing header and scrolls away, with the glyph, all three nav labels, the status dot and the GitHub mark visible. From 640px it is one sticky 64px row with the 4px pink bar under the active link. The photo-section sticky header then sticks to the top edge below 640px and under the header from 640px (D-25)."
-    why_human: "Wrapping and sticky behaviour are rendered-layout properties."
-  - test: "Keyboard focus in the dropdown and select menus (review IN-04)"
-    expected: "Tab and arrow through a dropdown menu (for example the spine action menu) and check that the 3px focus outline is not visibly clipped at the menu edge. This is advisory: the violet highlight also marks focus."
-    why_human: "IN-04 is an unrendered, CSS-derived finding that the reviewer did not render."
+  - test: "G-10-3 owner re-check. Open https://tower.tiger-alligator.ts.net:4017/spines (Docker instance, hot-reloaded; no local dev server). On a compact card with the Imported badge, and one with Fallback: US and No Canadian pressing, look at each pill."
+    expected: "Each pill shows a darker sunken fill (#160a3c) inside its border and reads as a chip against the #1f1250 card; the violet warning triangle is still clearly visible; failed badges are still solid pink; a photo section's sticky header badge is still outlined by its border; the pink selected-items bar shows no badge."
+    why_human: "The fill is a 1.10:1 step against the card by design (lighter tints break the 3:1 violet icon contrast). Whether that is 'slightly contrasting' enough for the owner who reported G-10-3 is a visual judgement. Tests pin the class tokens, not the look."
 ---
 
 # Phase 10: Duotone App Redesign Verification Report
@@ -161,88 +149,70 @@ human_verification:
 **Phase Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
 **Verified:** 2026-12-05
 **Status:** human_needed
-**Re-verification:** No, initial verification
+**Re-verification:** Yes, after gap closure (plan 10-12, UAT gap G-10-3)
 
 ## Goal Achievement
 
-The code evidence for the phase goal is complete. The app's `:root` token map equals the landing's hex values, so the two surfaces share one palette. The terminal identity is gone. Every shared primitive and surface is restyled to the UI-SPEC. The static demo builds and exports clean. The only things left open are visual judgements that cannot be machine-verified, so the status is `human_needed` (none of them is a gap).
+Initial verification found the goal met in code (11/11 truths, status `human_needed` for visual items). The owner then ran UAT (`10-UAT.md`): 7 of 8 items passed (hierarchy, true-colour crops, B2 subgrid, WR-02 toggle edge, WR-01 dropzone drag, D-24 header, IN-04 focus). One issue was raised, G-10-3 (cosmetic): outline-only status pills blend into the card. Plan 10-12 was executed to close it. This re-verification confirms the 10-12 change in the codebase and spot-checks the other 11 truths for regression. Nothing regressed. The only item left is the owner's visual re-check of the pill fill.
 
 ### Observable Truths
 
-The truths are the phase goal, which is the only ROADMAP contract (the roadmap lists no Success Criteria and "Requirements: TBD"), merged with the 11 plans' `must_haves.truths`. They are grouped by plan.
+Truths 1 to 11 are the previous report's contract (phase goal plus the 11 plans' `must_haves`); they were re-checked for regression (see below). Truth 12 is plan 10-12's.
 
-| # | Truth (plan) | Status | Evidence |
-|---|--------------|--------|----------|
-| 1 | Tokens, landing parity, fonts, shell (01): one `:root` token map on `#0d0820`, pink primary, violet accent; every counterpart equals the landing hex; system fonts, no webfont; `cn` keeps `text-heading`; live and demo layouts identical; violet demo banner; error page "Reload page" | VERIFIED | `src/app/globals.css` `:root` matches the UI-SPEC map line for line. `globals-css.test.ts` has a 14-pair PAIRS parity block against `landing/landing.css`, and passes. `src/lib/utils.ts` uses `createCn` with `text-heading`/`text-display` registered as font-size. `layout.tsx` and `layout.demo.tsx` have the same `<html className="dark h-full antialiased">`, `themeColor: '#0d0820'` and main `mx-auto max-w-[1120px] px-6 pt-8 pb-16`. `fonts.ts` and `fonts/` are deleted, no `next/font` anywhere, and the fresh demo export has 0 `.woff*` files. `demo-root.tsx` banner is `bg-violet px-6 py-2 text-center text-xs font-extrabold text-title` with `role="note"`. `error.tsx` reads "Reload page" and "Reload the page". |
-| 2 | Control primitives (02): landing buttons, 4px badges with solid pink failure, 40px input wells, 16px checkbox and radio, pink-selected chip toggles | VERIFIED | `button.tsx`: `rounded-md border-2 font-extrabold uppercase tracking-[0.06em]`, sizes xs/sm/default/lg = h-6/8/10/12, `px-4 sm:px-6` on default and lg (D-25), variants as UI-SPEC. `badge.tsx`: `rounded-sm px-2 py-1 text-xs font-extrabold`, destructive is pink fill with ink text. `toggle.tsx`: uppercase chip, `data-[state=on]:border-primary`. `input.tsx`, `checkbox.tsx`, `radio-group.tsx` carry `border-2 border-input bg-muted`. `duotone-variants.test.ts` exists (the old `mocha-variants.test.ts` is gone) and passes. |
-| 3 | Surface primitives (03): flat cards with featured 6px pink bar; alert note with 6px violet bar; dialogs with 8px violet hard shadow; menus 4px; tooltips white with ink; sonner on card surface; pink bulk-bar tile | VERIFIED | `card.tsx` flat, featured adds `border-l-[6px] border-primary rounded-l-none`. `alert.tsx` default `border-violet`, pink title, `text-warning` icon (violet); destructive `border-primary`. `dialog.tsx` and `alert-dialog.tsx` `shadow-[8px_8px_0_var(--violet)]`, overlay `bg-ink/80`. `dropdown-menu.tsx` and `select.tsx` carry the 4px violet shadow. `tooltip.tsx` `bg-title text-ink`. `sonner.tsx` uses `--normal-bg: var(--card)`, `--normal-border: var(--input)`, `--border-radius: 4px`. `bulk-import-bar.tsx` is `tile-accent sticky bottom-4 z-30 rounded-md px-6 py-4`, with tabular counts. `duotone-surfaces.test.ts` and `featured-surfaces.test.ts` pass. |
-| 4 | Header, nav, status indicator, page title blocks, skeletons, 320px smoke (04): D-24 responsive header; every page opens with the 48x6 pink bar and 32px white h1 | VERIFIED | `app-header.tsx`: `min-h-16 ... sm:sticky sm:h-16`, `flex-wrap ... sm:flex-nowrap`, `disc-glyph size-6 rounded-full`, wordmark `hidden lg:inline`, no `Disc3` and no cursor. `nav-link.tsx`: uppercase `font-extrabold tracking-[0.06em]`, active `text-title` plus a `h-1 bg-primary` bar, `aria-current` kept. The title block (`h-[6px] w-12 bg-primary` plus `text-display font-extrabold tracking-[-0.035em] text-title`) is present in upload, settings, their demo twins, the three `loading.tsx` files and `spines-view.tsx`. `scripts/demo/smoke.ts` PHONE_ROUTES harness ran fresh (see spot-checks). |
-| 5 | Upload surfaces (05): dropzone with `tile-accent`/`tile-violet` drag states, true-colour thumbnails, solid pink failure badge, muted tip | VERIFIED | `dropzone.tsx`: idle `bg-card border-dashed border-input rounded-2xl min-h-48`, accept `tile-accent` (with the WR-01 fix `accept && 'bg-transparent'` on the icon well), reject `tile-violet` with a `secondary` Choose photos button, disabled `opacity-60 cursor-not-allowed`. `photo-status-row.tsx` and `photo-status-list.tsx` have no filter, opacity or blend class on images. `upload-tip.tsx` has a violet `Info` icon. |
-| 6 | Spine cards, crops, fields (06): flat cards, violet orphan bar, true-colour crops in the well, subgrid rows kept | VERIFIED | `spine-card.tsx` and `compact-spine-card.tsx` apply `orphaned && 'rounded-l-none border-l-[6px] border-violet'`, with `featured` and `mini` variants. `spine-crop.tsx`: well plus `object-contain`, `ImageOff` and "Crop unavailable" fallback in the same well, no filter class. `spine-field.tsx` uses a violet `TriangleAlert` icon. |
-| 7 | Filter bar, status tabs, spines page, photo section (07): pink selected tabs with ink count; `/spines` title block; sticky header `top-0 sm:top-16` | VERIFIED | `review-status-filter.tsx` Count is `font-mono tabular-nums group-data-[state=on]/toggle:text-primary-foreground`. `photo-section.tsx:326` is `sticky top-0 z-30 ... border-b border-border bg-background py-4 sm:top-16`. `spines-view.tsx:643` has the title block. Tests pass. |
-| 8 | Matches, import, notices (08): true-colour covers in the muted well, solid pink "Import failed" / "Search failed", `Reload matches`, `Show all {n} matches` / `Show fewer matches` | VERIFIED | `candidate-row.tsx` has a `size-12 bg-muted` well with a `Disc3` placeholder. `candidate-list.tsx` carries `Reload matches`, `Show all ${total} matches` and `Show fewer matches`. `import-state-badge.tsx` and `search-state-badge.tsx` use the destructive badge with `CircleX`. |
-| 9 | Dialogs (09): "Keep one copy", "Search releases", 8px violet shadow on every dialog, search results padded `p-2`, wrapping bulk title | VERIFIED | `duplicate-import-dialog.tsx:187` "Keep one copy". `discogs-search-dialog.tsx:511` "Search releases". `reattach-dialog.tsx` radio list is `max-h-[60vh] overflow-y-auto p-2`. Dialog surfaces inherit the shadow from `ui/dialog.tsx` and `ui/alert-dialog.tsx`. No bare "Cancel" label remains. |
-| 10 | Settings (10): flat cards with violet bar when incomplete, no violet text, mono wells, "Reload folders", "Keep saved value", destructive Disconnect and Clear value | VERIFIED | `claude-cli-card.tsx:130` and `discogs-card.tsx:191` apply the violet 6px bar when incomplete. `text-warning` appears only on icons across `src` (the guard test enforces it). `collection-folder-field.tsx` has "Reload folders". `secret-field.tsx:367` has "Keep saved value" and "Save credentials". |
-| 11 | Terminal identity removed and the whole phase gates (11): no ASCII wordmark, prefixes, glow, gradient, cursor or ascii font; repo-wide guards; copy renames; 320px smoke on all four pages; suite, typecheck, lint and demo gates pass | VERIFIED | `ascii-wordmark.tsx`, `md-prefix.tsx` and `fonts.ts` do not exist. A grep of `src` for `gradient-text`, `glow`, `cursor-blink`, `MdPrefix`, `AsciiWordmark`, `asciiMono`, `card-featured`, `card-mini`, `font-prose` and Geist/Plex returns nothing in non-test code. A grep for Catppuccin hex values and for green/yellow/red/cyan/blue colour classes returns nothing in non-test code (the Catppuccin hits are the ban list in `demo-parity.test.ts`). `duotone-guards.test.ts` scans every non-test `.tsx`. No `shelf.webp` in `src`. All gates re-run fresh (below). |
+| # | Truth | Status | Evidence |
+|---|-------|--------|----------|
+| 1-11 | Tokens and landing parity; control primitives; surface primitives; header and title blocks; upload surfaces; spine cards and crops; filter bar and photo section; matches and import; dialogs; settings; terminal identity removed and phase gates | VERIFIED (regression check) | Last functional diff since the first verification (`d094962..HEAD` under `src/`) touches only `ui/badge.tsx`, `bulk-status-line.tsx` and two test files, so no other truth's code moved. `globals-css.test.ts` (landing parity, exactly 39 `:root` tokens), `duotone-guards.test.ts` (repo-wide bans), `duotone-surfaces.test.ts`, `duotone-variants.test.ts` and `compact-spine-card.test.ts` re-ran: 5 files, 272 tests, all pass. Orchestrator's full run: 2814 passed, 2 skipped. `corepack pnpm typecheck` clean; `biome check` on the four changed source and test files clean. UAT items 1, 2, 4 to 8 passed by the owner on the real instance. |
+| 12 | Outline status pills read as chips against the card: every outline `Badge` and the compact note pill carry the sunken `bg-muted` (`#160a3c`) fill inside the `--input` border; the unclamped failed and Detailed lines stay plain text; no new `:root` token (G-10-3, D-05, D-09) | VERIFIED (code and tests); owner visual re-check pending | `src/components/ui/badge.tsx:17-18`: `outline: 'border-input bg-muted text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground'`; the other variants are unchanged (destructive stays solid pink). `src/components/bulk-status-line.tsx:21`: `PILL = '... rounded-sm border border-input bg-muted px-2 py-1 text-xs font-extrabold ...'` with the JSDoc updated; `LINE = 'flex items-start gap-1 text-xs'` is unchanged and the `failed` case still renders `${LINE} text-destructive`; `shape = clamp ? PILL : LINE` is applied to the fallback, skipped and finding cases only (lines 119, 150, 160, 165). `--muted: #160a3c` already existed (`globals.css:78`), and `globals-css.test.ts` still pins 39 tokens and passes. Tests with a G-10-3 marker pin it: `duotone-variants.test.ts` (outline tokens include `border-input`, `bg-muted`, `text-foreground`; the only at-rest `bg-` token is `bg-muted`) and `compact-spine-card.test.ts` (the Imported badge, every outline badge in the US-fallback warnings row, the fallback, skipped and finding pills carry `bg-muted`; the failed line has no fill). The SUMMARY records the discrimination proof (removing `bg-muted` turned three cases red). |
 
-**Score:** 11/11 truths verified (0 behavior-unverified; none of the truths asserts a state transition or cancellation or ordering invariant, they are style and copy contracts).
+**Score:** 12/12 truths verified (0 behavior-unverified). Truth 12 has a visual component that is routed to Human Verification below; its code and test contract are verified.
 
-### Decision Coverage (D-01 to D-25 from plans' `requirements`)
+### G-10-3 gap closure check
 
-| ID | Status | Evidence |
-|----|--------|----------|
-| D-01 | SATISFIED | Semantic tokens re-pointed in `globals.css`; components keep semantic classes. |
-| D-02 | SATISFIED | Terminal identity grep returns nothing; fonts, wordmark and prefix modules deleted. |
-| D-03 | SATISFIED | System stack in `@theme inline`; no `font-medium`, `font-semibold` or `font-bold` in `src`. |
-| D-04 | SATISFIED | `--text-heading` 20px and `--text-display` 32px tokens; `text-display` used on every h1; `text-sm`/`text-xs` elsewhere. |
-| D-05 | SATISFIED | No other colour classes; failure is a solid pink badge or pink text with `CircleX`; warning is a violet icon and bar. |
-| D-06 | SATISFIED | `text-warning` only on icons; `text-accent*` only as white text on violet; guard test covers pink-on-violet hover. |
-| D-07 | SATISFIED | `--accent: #6e4bff`, `--primary: #ff5c8a` in `:root`. |
-| D-08 | SATISFIED | `button.tsx` as above. |
-| D-09 | SATISFIED | `badge.tsx` `rounded-sm`, `font-extrabold`, sentence case. |
-| D-10 | SATISFIED | Flat `card.tsx`; featured pink bar; orphan and incomplete-card violet bars. |
-| D-11 | SATISFIED | 8px and 4px violet hard shadows on dialogs, alert dialogs, dropdowns and selects. |
-| D-12 | SATISFIED | No hover lift or translate on any card. |
-| D-13 | SATISFIED | Dropzone accept (pink) and reject (violet), bulk bar `tile-accent`, active toggle `data-[state=on]:border-primary`, demo banner violet. |
-| D-14 | SATISFIED in code, visual pending | No filter, opacity or blend class on any `img`; guard test enforces it. True-colour look is in Human Verification. |
-| D-15 | SATISFIED | Disc glyph, 64px header from `sm`, 4px pink active bar. |
-| D-16 | SATISFIED | No `shelf.webp` or hero backdrop in `src`. |
-| D-17 | SATISFIED | `landing/landing.css` unchanged by the redesign; parity test pins 14 token pairs. |
-| D-18 | SATISFIED | `color-scheme: dark`; static `dark` class. |
-| D-19 | SATISFIED | `--radius: 0.25rem`; `--radius-sm` to `--radius-xl` = `var(--radius)`, `2xl` to `4xl` = 8px. |
-| D-20 | SATISFIED | Body 14px, labels 12px. |
-| D-21 | SATISFIED | All eight renamed labels present in source; no bare "Cancel", "Search" or "Show all" label left. "Try again" remains only in the error sentences the spec said to keep. |
-| D-22 | SATISFIED | A documentation decision in UI-SPEC Typography, not a code item. |
-| D-23 | SATISFIED in code, visual pending | Violet bar on incomplete settings cards; single pink default button in the dropzone; focal hierarchy is in Human Verification. |
-| D-24 | SATISFIED in code, visual pending | `min-h-16`, `sm:sticky sm:h-16`, `flex-wrap sm:flex-nowrap`; nav labels `text-xs px-1` below `sm`. |
-| D-25 | SATISFIED | `px-4 sm:px-6` on default and lg buttons; photo header `top-0 ... sm:top-16`. |
+| `missing` item in 10-UAT.md | Status | Evidence |
+|---|---|---|
+| Add one sunken fill (`bg-muted`) to the Badge outline variant | CLOSED | `badge.tsx` outline string contains `bg-muted` |
+| Apply the same fill to `bulk-status-line.tsx` PILL | CLOSED | `bulk-status-line.tsx:21` |
+| Update UI-SPEC Badge contract to name the fill | CLOSED | Acceptance greps on `10-UI-SPEC.md`: Badge paragraph contains `border-input bg-muted text-foreground` (1), `Outline badge (\`bg-muted\` well fill)` (2 status rows), BulkStatusLine row contains `border-input bg-muted` (1); the stale "Edited secondary badge border" claim is gone (0). The Badge paragraph also records the `tile-accent` ban and the `bg-accent` row numbers. |
+| Extend `duotone-variants.test.ts` to pin the fill; no new `:root` token | CLOSED | Test present and passing; `globals-css.test.ts` still 39 |
+| Avoid lighter or violet tints | CLOSED | Fill is the existing `--muted`; no tint added |
 
-The ROADMAP lists "Requirements: TBD", and REQUIREMENTS.md has no ID for this phase, so there are no orphaned requirements. The plans claim D-01 to D-25 and every ID is accounted for above.
+Surface-audit claims (plan 10-12 objective) re-checked: `bulk-import-bar.tsx` and `dropzone.tsx` contain no `Badge` reference (grep count 0), so no outline badge sits inside `tile-accent` or `tile-violet`. A grep for other hand-rolled `border-input` chips outside `components/ui/` finds only wells and input-like boxes (`callback-url-field`, `secret-field`, `storage-paths`, `spine-crop`, all already `bg-muted`), the dashed dropzone, and `PILL`. No other border-only pill remains.
 
-### Required Artifacts (`verify.artifacts`)
+### Required Artifacts
 
-All 11 plans: every declared artifact exists, is substantive and passes (5/5, 4/4, 4/4, 4/4, 3/3, 3/3, 3/3, 3/3, 3/3, 4/4, 4/4). Wiring is by import: `AppHeader` renders in both layouts, `DemoRoot` wraps `Providers` in the demo layout, `BulkImportBar` and the surface primitives are imported by their callers, and `cn` is imported from `@/lib/utils` throughout (the repo guard bans the package import).
+| Artifact | Expected | Status | Details |
+|----------|----------|--------|---------|
+| `src/components/ui/badge.tsx` | outline variant with `border-input bg-muted text-foreground` | VERIFIED | Exists, substantive, used by about 30 `Badge variant="outline"` sites (import-state, search-state, country, density, photo-status, compact card Imported) |
+| `src/components/bulk-status-line.tsx` | PILL with `bg-muted` | VERIFIED | Rendered by `CompactSpineCard` with `clamp` |
+| `src/components/duotone-variants.test.ts` | pins `bg-muted` | VERIFIED | Contains G-10-3, passes |
+| `src/components/compact-spine-card.test.ts` | rendered-card pins | VERIFIED | Contains G-10-3, passes |
+| `10-UI-SPEC.md` | Badge contract names the fill | VERIFIED | Greps above |
 
-### Key Link Verification (`verify.key-links`)
+Artifacts from plans 01 to 11 were verified in the initial report (all declared artifacts exist, substantive and wired) and are unchanged except `badge.tsx` and `bulk-status-line.tsx`.
 
-All 11 plans: every declared key link verified (4/4, 3/3, 3/3, 3/3, 3/3, 2/2, 3/3, 3/3, 2/2, 3/3, 2/2).
+### Key Link Verification
+
+| From | To | Via | Status | Details |
+|------|----|-----|--------|---------|
+| outline `Badge` consumers (`country-badge`, `import-state-badge`, `search-state-badge`, `compact-spine-card` Imported) | `ui/badge.tsx` outline | `<Badge variant="outline">` resolves through `badgeVariants` | WIRED | `variant="outline"` present across the listed components |
+| `compact-spine-card.tsx` | `bulk-status-line.tsx` | `BulkStatusLine` with `clamp` selects `PILL` | WIRED | `const shape = clamp ? PILL : LINE` at line 119, used by the fallback, skipped and finding branches |
+
+Links for plans 01 to 11: verified in the initial report, unchanged.
 
 ### Data-Flow Trace (Level 4)
 
-Not applicable. The phase is a visual restyle: no data, route, API or job change, and no new dynamic data source (UI-SPEC scope).
+Not applicable. The gap closure is a class-token change; no data, route or API changed.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Full suite | `corepack pnpm test` | 136 files, 2809 passed, 2 skipped (both pre-existing `skipIf` for HEIC and a missing sample photo, not phase work) | PASS |
-| Types | `corepack pnpm typecheck` | clean | PASS |
-| Lint | `corepack pnpm lint` | 712 files, no fixes | PASS |
-| Demo export | `env -u AI_AGENT -u CLAUDECODE -u CLAUDE_CODE corepack pnpm demo:build` | `[verify-export] PASS: 386 files, rules a-i`, `[verify-site] PASS: 9 files, rules j-n` | PASS |
-| No webfont in export | `find <fresh export> -name "*.woff*"` | 0 of 395 files | PASS |
-| 320px no overflow | `... corepack pnpm demo:smoke` | landing, demo/upload, demo/spines, demo/settings each `at 320px OK (scrollWidth 305, clientWidth 305)`; `PASS ... zero /api requests` | PASS |
+| Outline fill pinned; rendered compact card carries it; token pin and guards hold | `corepack pnpm exec vitest run` on `duotone-variants`, `compact-spine-card`, `globals-css`, `duotone-guards`, `duotone-surfaces` | 5 files, 272 passed | PASS |
+| Typecheck | `corepack pnpm typecheck` | clean | PASS |
+| Lint on changed files | `biome check` (4 files) | no fixes | PASS |
+| Full suite (orchestrator regression gate) | `vitest run --maxWorkers=4` | 2814 passed, 2 skipped | PASS (reported, not re-run) |
 
-The smoke harness binds only its own port and refuses 3000 and 3001. Nothing was started on port 3000 or against :4017.
+The `src/server/scan/match.test.ts` timeout noted in the 10-12 SUMMARY occurs only with default parallelism (136 workers) and the file passes alone; it is unrelated to this change.
 
 ### Probe Execution
 
@@ -250,41 +220,34 @@ No `probe-*.sh` is declared by any plan or exists under `scripts/*/tests/`. Step
 
 ### Requirements Coverage
 
-See Decision Coverage above (the IDs are UI-SPEC decisions; no REQUIREMENTS.md IDs map to this phase).
+The plans claim UI-SPEC decisions D-01 to D-25 (no REQUIREMENTS.md IDs map to this phase; the roadmap says "Requirements: TBD"). Plan 10-12 claims D-05 and D-09: D-05 (two inks; the fill is an existing token, failures stay solid pink, violet icon 3.60:1 on the fill) and D-09 (badge shape unchanged, only a fill added) are SATISFIED. D-01 to D-25 coverage from the initial report is unchanged. No orphaned requirements.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| (none) | | No `TBD`, `FIXME` or `XXX` marker in `src` or `scripts/demo` | | |
-| `src/components/ui/badge.tsx` | variants `default`, `destructive` | Identical class strings (review IN-01) | Info | Status stays distinguishable by icon and word (WCAG 1.4.1). No Badge guard test pins the identity. |
-| `src/components/ui/input.tsx`, `textarea.tsx`, `select.tsx` | invalid vs focus border | Both `#ff5c8a` (review IN-02) | Info | Error state relies on the error text and label colour. |
-| `scripts/demo/smoke.ts` | WIDEST loop | Names the outermost overflowing ancestor (review IN-03) | Info | Diagnostic message only; pass/fail unaffected. |
-| `src/components/ui/dropdown-menu.tsx` | item class strings | Lost `outline-hidden`, so the global 3px/3px outline may clip in the menu (review IN-04) | Info | Included as a human check. The violet highlight also marks focus. |
-| `src/components/duotone-surfaces.test.ts` | line 104 | Test title says "yellow icon" while the code (correctly, per UI-SPEC D-05) uses the violet `text-warning` token | Info | Stale wording in a test name; plans 03 and 05 truths carry the same word. No behavioural impact. |
+| (none) | | No `TBD`, `FIXME` or `XXX` in the four files changed by 10-12 | | |
+| `src/components/ui/badge.tsx` | `default` vs `destructive` | Identical class strings (review IN-01) | Info | Distinguished by icon and word; unchanged |
+| `src/components/ui/input.tsx`, `textarea.tsx`, `select.tsx` | invalid vs focus border | Both `#ff5c8a` (review IN-02) | Info | Unchanged |
+| `scripts/demo/smoke.ts` | WIDEST loop | Diagnostic names the outermost overflowing ancestor (review IN-03) | Info | Unchanged |
+| `src/components/ui/dropdown-menu.tsx` | item classes | Possible 3px outline clipping (review IN-04) | Info | Owner checked it in UAT item 8: pass |
+| `src/components/duotone-surfaces.test.ts` | ~104 | Test title says "yellow icon" while code uses violet `text-warning` | Info | Stale wording only |
 
-No blocker or warning anti-patterns. No stubs: every grep match for empty values was a state default overwritten by real data, or a test fixture.
-
-### Notes on SUMMARY versus code
-
-The UI-SPEC's "selected candidate row is `bg-accent` (violet) with white text, `aria-pressed`/`aria-checked` kept" has nothing to apply to: no candidate row in the codebase has a selected state (no `aria-pressed` or `aria-checked` exists in `src/components`; matches are chosen with the "Use this match" button). This is a spec/code mismatch that predates the phase, not a phase gap.
+The current `10-REVIEW.md` reports 0 critical and 0 warning findings, 2 info. No blocker or warning.
 
 ### Human Verification Required
 
-The 8 items in the frontmatter, grouped:
+Only one item remains. The other 7 initial human items were run by the owner in UAT and passed.
 
-1. **Visual hierarchy and focal points (D-23).** Walk `/upload`, `/spines` and `/settings` at 1280, 768 and 320px. Expected: dropzone, crop wells and the first incomplete card's pink button are the anchors.
-2. **True-colour spine photos (D-14).** Crops, covers and thumbnails look unaltered. Why human: pixel appearance next to the chrome.
-3. **Backstop B1 (320px longest labels).** "Import {n} selected", "Retry all failed" and "Disconnect Discogs" fully visible.
-4. **Backstop B2 (grid and subgrid alignment).** 1, 2 and many compact cards at 1280, 768 and 320px.
-5. **WR-02 joined-toggle edge.** Full 2px pink left edge on the pressed item, full 2px first-item edge, no layout shift.
-6. **WR-01 dropzone drag-accept.** Ink icon visible on the pink tile; violet reject state.
-7. **Header responsive behaviour (D-24, D-25).** Wrap below 640px, sticky 64px row from 640px, photo-header sticky offsets.
-8. **Dropdown focus outline (IN-04, advisory).** Check the outline is not visibly clipped.
+#### 1. G-10-3 pill fill re-check
+
+**Test:** On https://tower.tiger-alligator.ts.net:4017/spines, look at a compact card with the Imported badge and one with Fallback: US and No Canadian pressing.
+**Expected:** Each pill shows a darker sunken fill inside its border, distinct from the card; the violet warning triangle stays clearly visible; failed badges are still solid pink; a photo section's sticky header badge is still outlined by its border; the pink selected-items bar shows no badge.
+**Why human:** The fill is a deliberate 1.10:1 step against the card, chosen because lighter tints drop the violet icon below 3:1. Whether the owner finds that "slightly contrasting" enough cannot be measured by tests.
 
 ### Gaps Summary
 
-No gaps. Every must-have truth, artifact, key link and decision is verified against the codebase, and all automated gates pass on a fresh run. The phase goal (app and landing share one visual identity) is met in code: shared hex values are test-pinned against `landing/landing.css`, and the terminal identity is removed. The status is `human_needed` solely because visual judgement, the two UI-SPEC backstops and the WR-01/WR-02 renders cannot be machine-verified. The four open Info review items are non-blocking.
+No gaps. G-10-3 is closed in code: both the `Badge` outline variant and the compact note pill carry the `bg-muted` fill, the failed and Detailed lines stay plain, the UI-SPEC records the contract, tests pin it and fail without it, and no `:root` token was added. Items 1 to 11 show no regression. The status is `human_needed` solely because the owner has not yet looked at the filled pills on the real instance. If the owner finds the 1.10:1 step too faint, the next move is a spec-level decision (a new pill token or a stronger border), not a regression fix.
 
 ---
 
