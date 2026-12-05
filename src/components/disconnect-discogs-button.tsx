@@ -85,11 +85,7 @@ export function DisconnectDiscogsButton() {
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          className="text-destructive hover:text-destructive"
-        >
+        <Button type="button" variant="destructive">
           <Unplug aria-hidden="true" />
           Disconnect Discogs
         </Button>
@@ -110,7 +106,7 @@ export function DisconnectDiscogsButton() {
               href="https://www.discogs.com/settings/applications"
               target="_blank"
               rel="noreferrer"
-              className="text-primary hover:text-primary-hover underline underline-offset-4"
+              className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
             >
               discogs.com/settings/applications
             </a>

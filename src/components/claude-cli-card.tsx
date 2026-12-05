@@ -1,5 +1,4 @@
 import { TriangleAlert } from 'lucide-react';
-import { MdPrefix } from '@/components/md-prefix';
 import { ModelSelect } from '@/components/model-select';
 import { TestClaudeButton } from '@/components/test-claude-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -19,11 +18,10 @@ import {
   isClaudeReady,
   VISION_MODELS,
 } from '@/lib/claude-types';
+import { cn } from '@/lib/utils';
 
 // Claude CLI card (D-10, D-18). Server component; receives only the
 // sanitized status (no email, org or env values).
-
-const WARNING_BADGE = 'border-warning text-warning';
 
 function StatusRow({
   label,
@@ -40,7 +38,7 @@ function StatusRow({
     <Field>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <FieldTitle>{label}</FieldTitle>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {badge}
           {detail ? (
             <span className="truncate font-mono text-xs text-muted-foreground">
@@ -90,7 +88,8 @@ function LoginRow({ auth }: { auth: ClaudeCliStatus['auth'] }) {
         <StatusRow
           label="Login"
           badge={
-            <Badge variant="outline" className={WARNING_BADGE}>
+            <Badge variant="outline">
+              <TriangleAlert aria-hidden="true" className="text-warning" />
               API billing
             </Badge>
           }
@@ -124,21 +123,24 @@ export function ClaudeCliCard({
   model: string;
 }) {
   return (
-    <Card variant="mini">
+    <Card
+      variant="mini"
+      className={cn(
+        'gap-6',
+        !isClaudeReady(status) && 'rounded-l-none border-l-[6px] border-violet',
+      )}
+    >
       <CardHeader>
-        <CardTitle className="text-base">
-          <MdPrefix marker="##" />
-          Claude CLI
-        </CardTitle>
+        <CardTitle>Claude CLI</CardTitle>
         <CardDescription>
           {
             'Vision runs through your Claude subscription by starting the Claude Code CLI on this computer. No API key is needed.'
           }
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-6">
         {status.apiKeyInEnv ? (
-          <Alert className="border-warning/50 text-warning">
+          <Alert>
             <TriangleAlert aria-hidden="true" />
             <AlertTitle>
               {`${status.apiBillingEnv.join(', ')} ${status.apiBillingEnv.length > 1 ? 'are' : 'is'} set`}

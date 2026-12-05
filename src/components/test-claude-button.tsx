@@ -54,8 +54,8 @@ export function TestClaudeButton({ ready }: { ready: boolean }) {
   );
 
   return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {ready ? (
           button
         ) : (
@@ -82,12 +82,12 @@ export function TestClaudeButton({ ready }: { ready: boolean }) {
               {result.ok ? (
                 <CircleCheck
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-success"
+                  className="mt-px size-4 shrink-0 text-success"
                 />
               ) : (
                 <CircleX
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-destructive"
+                  className="mt-px size-4 shrink-0 text-destructive"
                 />
               )}
               <span className="min-w-0 break-words">{result.message}</span>

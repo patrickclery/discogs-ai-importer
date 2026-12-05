@@ -8,7 +8,6 @@ import {
 } from '@/components/connect-discogs-button';
 import { DiscogsConnectNotice } from '@/components/discogs-connect-notice';
 import { DisconnectDiscogsButton } from '@/components/disconnect-discogs-button';
-import { MdPrefix } from '@/components/md-prefix';
 import { PasteCodeForm } from '@/components/paste-code-form';
 import {
   FallbackCountryField,
@@ -27,6 +26,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 import type { DiscogsConnection } from '@/server/discogs/auth';
 import type { SecretStatus } from '@/server/secrets';
 
@@ -76,12 +76,12 @@ function ConnectedSection({
             href={`https://www.discogs.com/user/${encodeURIComponent(username)}`}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-primary hover:text-primary-hover underline underline-offset-4"
+            className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
           >
             {username}
           </a>
         </p>
-        <p className="font-prose text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {
             'Matches appear on the Spines page as each CD is looked up. Large batches take a few minutes, because Discogs allows about one lookup per second.'
           }
@@ -107,7 +107,7 @@ function ReconnectAlert({ credentialsSaved }: { credentialsSaved: boolean }) {
     <Alert>
       <TriangleAlert aria-hidden="true" className="text-warning" />
       <AlertTitle>Discogs stopped accepting this app</AlertTitle>
-      <AlertDescription className="flex flex-col gap-3">
+      <AlertDescription className="flex flex-col gap-2">
         <p>
           {
             "Lookups are paused until you reconnect. This happens if the app's access was removed on discogs.com or the consumer key changed."
@@ -148,7 +148,7 @@ function AccountSection({
   }
   return (
     <div className="flex flex-col gap-4">
-      <p className="font-prose text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {
           'Connecting opens discogs.com so you can approve this app. The app adds a release to your Discogs collection only when you click Add on a match.'
         }
@@ -180,13 +180,19 @@ export function DiscogsCard({
   /** The second-tier country in Discogs' spelling (G-06-side-1). */
   fallbackCountry: string;
 }) {
+  // The next setup step is the focal point (D-23): no connection, not
+  // connected, or Discogs stopped accepting the stored sign-in.
+  const incomplete = !connection?.connected || connection.needsReconnect;
   return (
-    <Card variant="mini">
+    <Card
+      variant="mini"
+      className={cn(
+        'gap-6',
+        incomplete && 'rounded-l-none border-l-[6px] border-violet',
+      )}
+    >
       <CardHeader>
-        <CardTitle className="text-base">
-          <MdPrefix marker="##" />
-          Discogs
-        </CardTitle>
+        <CardTitle>Discogs</CardTitle>
         <CardAction>
           <ConnectionBadge connection={connection} />
         </CardAction>
@@ -198,14 +204,14 @@ export function DiscogsCard({
             href="https://www.discogs.com/settings/developers"
             target="_blank"
             rel="noreferrer"
-            className="text-primary hover:text-primary-hover underline underline-offset-4"
+            className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px] [overflow-wrap:anywhere]"
           >
             discogs.com/settings/developers
           </a>
           .
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex min-w-0 flex-col gap-4">
+      <CardContent className="flex min-w-0 flex-col gap-6">
         <Suspense fallback={null}>
           <DiscogsConnectNotice username={connection?.username ?? null} />
         </Suspense>
