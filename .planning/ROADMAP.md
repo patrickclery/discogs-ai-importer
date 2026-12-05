@@ -84,7 +84,7 @@ _None._
 **Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
 **Requirements**: TBD
 **Depends on:** Phase 9
-**Plans:** 4/11 plans executed
+**Plans:** 5/11 plans executed
 
 Plans:
 **Wave 1**
@@ -96,7 +96,7 @@ Plans:
 - [x] 10-04-PLAN.md — Shell: header (disc glyph, D-24 wrap below 640px), page title blocks, skeletons; 320px smoke harness
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 10-05-PLAN.md — /upload surfaces: dropzone tiles, queue rows, failure badge
+- [x] 10-05-PLAN.md — /upload surfaces: dropzone tiles, queue rows, failure badge
 - [ ] 10-06-PLAN.md — /spines cards, crops, fields and card internals
 - [ ] 10-07-PLAN.md — /spines filter bar and tabs, page title, photo-section offset (D-25)
 - [ ] 10-08-PLAN.md — Matches, import state and notices; candidate-list D-21 labels

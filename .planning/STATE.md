@@ -5,11 +5,11 @@ milestone_name: Landing Page
 current_phase: 10
 current_phase_name: Duotone app redesign
 status: executing
-stopped_at: Completed 10-04-PLAN.md
-last_updated: "2026-12-05T06:09:37.149Z"
+stopped_at: Completed 10-05-PLAN.md
+last_updated: "2026-12-05T06:12:34.672Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 10 execution started
-state_head: b81816e90fc95f8675688edfb1c825041be23c56
+state_head: 46b0c93de0601aa22c4f1d8101a581ba86b67bd6
 progress:
   total_phases: 2
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-28)
 ## Current Position
 
 Phase: 10 (Duotone app redesign) — EXECUTING
-Plan: 5 of 11
+Plan: 6 of 11
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 10 execution started
 
@@ -149,6 +149,7 @@ Last activity: 2026-12-04 — Phase 10 execution started
 | Phase 10 P02 | 20min | 2 tasks | 12 files |
 | Phase 10 P03 | 6 min | 2 tasks | 14 files |
 | Phase 10 P04 | 12 min | 2 tasks | 12 files |
+| Phase 10 P05 | 8 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -344,6 +345,7 @@ Recent decisions affecting current work:
 - [Phase 10]: Link button compound variant is h-auto px-0 sm:px-0 so it beats the size's sm:px-6
 - [Phase 10]: 10-03: menu items drop outline-hidden and muted icon colour so keyboard focus and highlight stay legible
 - [Phase 10]: Smoke harness selects its page by a decimal index into PHONE_ROUTES only; other values answer 404
+- [Phase 10]: 10-05: drag tiles composed from tile-accent/tile-violet via cn(); failure badge uses Badge destructive with currentColor icon and label
 
 ### Pending Todos
 
@@ -389,8 +391,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-05T06:09:37.066Z
-Stopped at: Completed 10-04-PLAN.md
+Last session: 2026-12-05T06:12:34.594Z
+Stopped at: Completed 10-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
