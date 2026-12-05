@@ -14,7 +14,7 @@ export function DemoRoot({ children }: { children: ReactNode }) {
     <>
       <div
         role="note"
-        className="border-b bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground"
+        className="bg-violet px-6 py-2 text-center text-xs font-extrabold text-title"
       >
         {DEMO_BANNER_TEXT}
       </div>

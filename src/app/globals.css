@@ -7,10 +7,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* awesomer: Geist Mono is the default UI font (07-UI-SPEC v2). */
-  --font-sans: var(--font-geist-mono);
-  --font-mono: var(--font-geist-mono);
-  --font-prose: var(--font-ibm-plex-sans);
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.2;
+  --text-display: 2rem;
+  --text-display--line-height: 1.05;
+  --color-ink: #0d0820;
+  --color-violet: #6e4bff;
+  --color-title: #ffffff;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,178 +51,123 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
 }
 
+/* Dark Duotone: verbatim landing/landing.css hex, 10-UI-SPEC token map. */
 :root {
   color-scheme: dark;
-  --radius: 0.625rem;
-  --background: #1e1e2e;
-  --foreground: #cdd6f4;
-  --card: #313244;
-  --card-foreground: #cdd6f4;
-  --popover: #313244;
-  --popover-foreground: #cdd6f4;
-  --primary: #cba6f7;
-  --primary-foreground: #1e1e2e;
-  --primary-hover: #b4befe;
-  --secondary: #45475a;
-  --secondary-foreground: #cdd6f4;
-  --muted: #181825;
-  --muted-foreground: #a6adc8;
-  --accent: #45475a;
-  --accent-foreground: #cdd6f4;
-  --destructive: #f38ba8;
-  --destructive-foreground: #1e1e2e;
-  --border: #45475a;
-  --input: #45475a;
-  --ring: #cba6f7;
-  --chart-1: #cba6f7;
-  --chart-2: #89dcfe;
-  --chart-3: #a6e3a1;
-  --chart-4: #f9e2af;
-  --chart-5: #f38ba8;
-  --sidebar: #181825;
-  --sidebar-foreground: #cdd6f4;
-  --sidebar-primary: #cba6f7;
-  --sidebar-primary-foreground: #1e1e2e;
-  --sidebar-accent: #45475a;
-  --sidebar-accent-foreground: #cdd6f4;
-  --sidebar-border: #45475a;
-  --sidebar-ring: #cba6f7;
-  --success: #a6e3a1;
-  --warning: #f9e2af;
-  --selection: #cba6f726;
-  --glow: #cba6f766;
-  --cyan: #89dcfe;
+  --radius: 0.25rem;
+  --background: #0d0820;
+  --foreground: #e9dcf0;
+  --card: #1f1250;
+  --card-foreground: #e9dcf0;
+  --popover: #1f1250;
+  --popover-foreground: #e9dcf0;
+  --primary: #ff5c8a;
+  --primary-foreground: #0d0820;
+  --primary-hover: #ff86a8;
+  --secondary: #2e2160;
+  --secondary-foreground: #e9dcf0;
+  --muted: #160a3c;
+  --muted-foreground: #b3a3c7;
+  --accent: #6e4bff;
+  --accent-foreground: #ffffff;
+  --destructive: #ff5c8a;
+  --destructive-foreground: #0d0820;
+  --border: #2e2160;
+  --input: #8f7aa8;
+  --ring: #ff5c8a;
+  --chart-1: #ff5c8a;
+  --chart-2: #6e4bff;
+  --chart-3: #8f7aa8;
+  --chart-4: #e9dcf0;
+  --chart-5: #ff86a8;
+  --sidebar: #1f1250;
+  --sidebar-foreground: #e9dcf0;
+  --sidebar-primary: #ff5c8a;
+  --sidebar-primary-foreground: #0d0820;
+  --sidebar-accent: #6e4bff;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2e2160;
+  --sidebar-ring: #ff5c8a;
+  --success: #ff5c8a;
+  --warning: #6e4bff;
+  --selection: #ff5c8a40;
+  --violet: #6e4bff;
+  --ink: #0d0820;
 }
 
-/* Catppuccin Mocha, dark only. Hex values: 07-UI-SPEC token table. */
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 14px;
+    line-height: 1.5;
+    font-synthesis: none;
   }
   ::selection {
     background-color: var(--selection);
   }
-}
-
-/* awesomer's look (07-UI-SPEC v2). Exact rules: reference/awesomer-style-rules.css. */
-@layer base {
-  /* CRT scanlines: decorative, never blocks input. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    background: repeating-linear-gradient(0deg, #0000 0 1px, #0000000a 1px 2px);
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .card-featured {
-    background: linear-gradient(
-      180deg,
-      var(--card) 0%,
-      color-mix(in srgb, var(--card) 45%, var(--background)) 100%
+  .tile-accent {
+    background: #ff5c8a;
+    color: #0d0820;
+    --foreground: #0d0820;
+    --muted-foreground: #0d0820;
+    --ring: #0d0820;
+    --input: #0d0820;
+    --primary: #0d0820;
+    --primary-foreground: #ffffff;
+    --primary-hover: #1f1250;
+  }
+  .tile-violet {
+    background: #6e4bff;
+    color: #ffffff;
+    --foreground: #ffffff;
+    --muted-foreground: #ffffff;
+    --ring: #ffffff;
+    --input: #ffffff;
+  }
+  .disc-glyph {
+    background: radial-gradient(
+      circle,
+      var(--ink) 0 2px,
+      var(--violet) 3px 5px,
+      var(--primary) 6px
     );
-    border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
-    box-shadow:
-      0 4px 24px #0000004d,
-      0 0 15px color-mix(in srgb, var(--primary) 10%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--primary) 8%, transparent);
-    transition:
-      border-color 0.2s ease-out,
-      box-shadow 0.2s ease-out;
-  }
-  .card-featured:hover {
-    border-color: var(--primary);
-    box-shadow:
-      0 8px 32px #00000059,
-      0 0 30px color-mix(in srgb, var(--primary) 20%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--primary) 12%, transparent);
-  }
-  .card-mini {
-    background: linear-gradient(
-      180deg,
-      var(--card) 0%,
-      color-mix(in srgb, var(--card) 45%, var(--background)) 100%
-    );
-    border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-    box-shadow: none;
-    transition:
-      border-color 0.2s ease-out,
-      box-shadow 0.2s ease-out;
-  }
-  .card-mini:hover {
-    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
-    box-shadow:
-      0 2px 12px #0003,
-      0 0 10px color-mix(in srgb, var(--primary) 6%, transparent);
-  }
-  .gradient-text {
-    background: linear-gradient(135deg, var(--primary), var(--cyan));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .glow {
-    text-shadow: 0 0 8px var(--glow);
-  }
-  .glow-intense {
-    text-shadow:
-      0 0 4px var(--primary),
-      0 0 10px var(--glow),
-      0 0 20px var(--glow),
-      0 0 40px var(--glow);
-  }
-  .cursor-blink {
-    animation: blink 1s step-end 5;
-  }
-  .ascii-art {
-    font-family: var(--font-ascii-mono), monospace;
-    white-space: pre;
-    letter-spacing: 0;
-    font-size: 11px;
-    line-height: 1;
-  }
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor-blink {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    /* biome-ignore lint/complexity/noImportantStyles: motion opt-out must beat any utility */
+    transition: none !important;
   }
-  .card-featured,
-  .card-mini {
-    transition: none;
-  }
-}
-
-@media print, (forced-colors: active) {
-  body::before {
-    display: none;
+  [class*="animate-"]:not(.animate-spin) {
+    /* biome-ignore lint/complexity/noImportantStyles: motion opt-out must beat any utility */
+    animation: none !important;
   }
 }
 
 @media (forced-colors: active) {
-  .gradient-text {
-    background: none;
-    -webkit-text-fill-color: currentColor;
+  :focus-visible {
+    outline-color: Highlight;
   }
 }

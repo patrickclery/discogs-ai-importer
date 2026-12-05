@@ -29,20 +29,18 @@ export default function ErrorPage({
     <Empty className="pt-16 pb-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <TriangleAlert className="size-5" />
+          <TriangleAlert className="size-6 text-warning" />
         </EmptyMedia>
-        <EmptyTitle className="text-base font-medium">
-          This page didn't load
-        </EmptyTitle>
+        <EmptyTitle>This page didn't load</EmptyTitle>
         <EmptyDescription>
-          Something went wrong on the server. Try again, and if it keeps
+          Something went wrong on the server. Reload the page, and if it keeps
           failing, check the terminal running the app for details.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         {/* retry() (Next >= 16.3) re-fetches the server segment; reset() only re-renders. */}
         <Button type="button" onClick={() => (retry ? retry() : reset())}>
-          Try again
+          Reload page
         </Button>
       </EmptyContent>
     </Empty>
