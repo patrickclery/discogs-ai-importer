@@ -232,7 +232,7 @@ export function AddToCollectionButton({
           <span
             // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
             tabIndex={0}
-            className="inline-flex max-w-full rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex max-w-full rounded-md"
           >
             {button}
           </span>

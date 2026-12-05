@@ -28,7 +28,7 @@ export function DiscogsNotConnectedAlert({
       <AlertTitle>
         {reconnect ? RECONNECT_TITLE : NOT_CONNECTED_TITLE}
       </AlertTitle>
-      <AlertDescription className="flex flex-col items-start gap-3">
+      <AlertDescription className="flex flex-col items-start gap-2">
         <p>{reconnect ? RECONNECT_BODY : NOT_CONNECTED_BODY}</p>
         <Button asChild variant="outline" size="sm">
           <Link href="/settings">Open Settings</Link>

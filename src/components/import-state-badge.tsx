@@ -12,9 +12,9 @@ import type { SpineDto } from '@/lib/scan-types';
 
 function FailedBadge() {
   return (
-    <Badge variant="outline">
-      <CircleX aria-hidden="true" className="text-destructive" />
-      <span className="text-destructive">Import failed</span>
+    <Badge variant="destructive">
+      <CircleX aria-hidden="true" />
+      <span>Import failed</span>
     </Badge>
   );
 }

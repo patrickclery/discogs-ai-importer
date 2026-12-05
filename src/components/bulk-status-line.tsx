@@ -13,9 +13,9 @@ import type { SpineDto } from '@/lib/scan-types';
 
 const ICON = 'mt-px size-4 shrink-0';
 const LINE = 'flex items-start gap-1 text-xs';
-/** Compact cards show the fallback, skipped and finding lines as an outline pill (G-06-side-2). */
+/** Compact cards show the fallback, skipped and finding lines as an outline badge (G-06-side-2). */
 const PILL =
-  'flex w-fit max-w-full items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-medium [&>svg]:size-3 [&>svg]:mt-0';
+  'flex w-fit max-w-full items-center gap-1 rounded-sm border border-input px-2 py-1 text-xs font-extrabold [&>svg]:size-3 [&>svg]:mt-0';
 const NO_ANSWER = "the app didn't answer";
 
 /**
@@ -97,7 +97,7 @@ function RetryImport({ spineId }: { spineId: string }) {
  * the lookup in progress (spinner, muted). `kinds` limits which lines this
  * place shows (Detailed cards split them between the confirmed panel and
  * the Discogs notice line). `clamp` (compact cards) shows the fallback,
- * skipped and finding text as an outline pill on one truncated line with
+ * skipped and finding text as an outline badge on one truncated line with
  * the full text on hover; the fallback pill drops ", used {country}" (the
  * Fallback badge names it). A failed lookup is never clamped, so its
  * explanation, Open Settings and Retry import stay visible and reachable.
@@ -137,7 +137,7 @@ export function BulkStatusLine({
                   {' '}
                   <Link
                     href={line.link.href}
-                    className="rounded-sm text-primary hover:text-primary-hover underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
                   >
                     {line.link.label}
                   </Link>

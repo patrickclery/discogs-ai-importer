@@ -122,7 +122,7 @@ function ImportStateLine({
             {' '}
             <Link
               href={failure.settingsLink.href}
-              className="rounded-sm text-primary hover:text-primary-hover underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
             >
               {failure.settingsLink.label}
             </Link>
@@ -186,7 +186,7 @@ function WithReason({
         <span
           // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
           tabIndex={0}
-          className="inline-flex rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex rounded-md"
         >
           {children}
         </span>
@@ -363,7 +363,7 @@ export function ConfirmedMatch({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-start gap-4 rounded-lg border p-2">
+      <div className="flex items-start gap-4 rounded-md bg-muted p-4">
         <CandidateRowContent candidate={candidate} />
       </div>
       {countryBadgeOf(spine)?.kind === 'fallback' ? (
