@@ -6,7 +6,11 @@ import {
   OTHER_WRAP_UTILITIES,
   tagsWithSlot,
 } from '../../test/helpers/radix-open';
-import { CropWell, DuplicateImportDialog } from './duplicate-import-dialog';
+import {
+  CropWell,
+  DUPLICATE_DIALOG_BODY,
+  DuplicateImportDialog,
+} from './duplicate-import-dialog';
 
 // G-04-7: a very long, unspaced photo file name must stay inside the
 // duplicate dialog (D-04, IMP-03). Radix renders the dialog through a
@@ -75,6 +79,20 @@ describe('DuplicateImportDialog with a long photo name', () => {
     for (const other of OTHER_WRAP_UTILITIES) {
       expect(title?.classes).not.toContain(other);
     }
+  });
+});
+
+describe('DuplicateImportDialog dismiss copy', () => {
+  it('names what the dismiss keeps (Phase 10, D-21)', () => {
+    expect(
+      DUPLICATE_DIALOG_BODY.endsWith(
+        'If both photos show the same CD, keep one copy. Add another copy only if you own two.',
+      ),
+    ).toBe(true);
+    const html = renderDialog();
+    expect(html).toMatch(/<button[^>]*>Keep one copy<\/button>/);
+    expect(html).toContain('Add another copy');
+    expect(html).not.toContain('>Cancel<');
   });
 });
 

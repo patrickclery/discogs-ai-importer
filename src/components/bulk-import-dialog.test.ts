@@ -105,7 +105,9 @@ describe('BulkImportDialog', () => {
     const [title] = tagsWithSlot(renderDialog(), 'alert-dialog-title');
     expect(title?.classes).toContain('[overflow-wrap:anywhere]');
     expect(title?.classes).toContain('min-w-0');
-    expect(title?.classes).toContain('font-medium');
+    expect(title?.classes).toContain('text-heading');
+    expect(title?.classes).toContain('font-extrabold');
+    expect(title?.classes).not.toContain('font-medium');
   });
 
   it('says how many have a field Claude was not sure of', () => {

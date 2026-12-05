@@ -27,7 +27,7 @@ import { duplicateDialogTitle } from '@/lib/import-view';
 
 /** UI-SPEC Copywriting: the duplicate dialog body. */
 export const DUPLICATE_DIALOG_BODY =
-  'This release is already going into your collection from another spine. If both photos show the same CD, cancel. Add another copy only if you own two.';
+  'This release is already going into your collection from another spine. If both photos show the same CD, keep one copy. Add another copy only if you own two.';
 
 /** Crop URLs only ever come from the app's file allowlist (T-04-33). */
 function safeCropUrl(url: string | null | undefined): string | null {
@@ -183,7 +183,9 @@ export function DuplicateImportDialog({
           </p>
         ) : null}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>
+            Keep one copy
+          </AlertDialogCancel>
           <AlertDialogAction disabled={pending} onClick={confirm}>
             {pending ? (
               <>

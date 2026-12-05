@@ -65,7 +65,8 @@ export async function startBulkImport(
 }
 
 /** A 60-character folder name or a long country wraps inside the title. */
-const TITLE_CLASS = 'min-w-0 text-base font-medium [overflow-wrap:anywhere]';
+const TITLE_CLASS =
+  'min-w-0 text-heading font-extrabold [overflow-wrap:anywhere]';
 
 export function BulkImportDialog({
   open,
