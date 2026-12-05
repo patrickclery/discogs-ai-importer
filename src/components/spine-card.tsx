@@ -34,7 +34,7 @@ export const ORPHAN_EXPLANATION =
 export function OrphanFooter({ spine }: { spine: SpineDto }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <p className="font-prose text-xs text-muted-foreground sm:flex-1">
+      <p className="text-xs text-muted-foreground sm:flex-1">
         {ORPHAN_EXPLANATION}
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -50,7 +50,7 @@ export function OrphanFooter({ spine }: { spine: SpineDto }) {
  * slot, the crop on top, Claude's read below, and an optional footer slot that
  * renders nothing, not even its separator, when empty. The status slot shows
  * `Edited · {n}` when the owner changed n fields. An orphaned spine (D-16)
- * adds the "No longer detected" badge, a warning border and the Re-attach /
+ * adds the "No longer detected" badge, a violet left bar and the Re-attach /
  * Dismiss footer. Field values are input values only (T-02-20).
  * Featured (the one card in focus) or mini surface. No card numbering on
  * screen (G-06-side-2): the spine number appears only in accessible names
@@ -104,7 +104,10 @@ export function SpineCard({
       id={`spine-card-${spine.id}`}
       data-spine-card={spine.id}
       variant={featured ? 'featured' : 'mini'}
-      className={cn('gap-4 rounded-xl p-4', orphaned && 'border-warning/60')}
+      className={cn(
+        'gap-4 p-4',
+        orphaned && 'rounded-l-none border-l-[6px] border-violet',
+      )}
     >
       <div className="flex items-center gap-2 text-xs">
         {leading}

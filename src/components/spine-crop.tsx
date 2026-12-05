@@ -4,7 +4,8 @@ import { ImageOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { SpineDto } from '@/lib/scan-types';
 
-const WELL = 'flex min-h-12 items-center justify-center rounded-md bg-muted';
+const WELL =
+  'flex min-h-12 items-center justify-center rounded-md border-2 border-input bg-muted';
 
 /** Missing file or no crop: the same well with the ImageOff fallback. */
 function CropUnavailable() {
@@ -50,7 +51,7 @@ export function SpineCrop({
       href={crop.url}
       target="_blank"
       rel="noreferrer"
-      className={`${WELL} overflow-hidden outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50`}
+      className={`${WELL} overflow-hidden`}
     >
       {/* biome-ignore lint/performance/noImgElement: crops stream from a route handler; next/image would re-encode them */}
       <img

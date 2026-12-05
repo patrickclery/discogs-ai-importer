@@ -745,11 +745,75 @@ describe('compact mini card (Phase 7 v2, Phase 10 flat card)', () => {
     ]);
   });
 
-  it('an orphaned compact card keeps its warning border as a mini card', () => {
+  it('an orphaned compact card carries the violet left bar (Phase 10, D-10)', () => {
     const html = render(spine({ state: 'orphaned', orphanedRunNo: 2 }));
     const tag = openingTag(html, 'data-slot="card"');
     expect(tag).toContain('data-variant="mini"');
-    expect(classTokens(tag)).toContain('border-warning/60');
+    const tokens = classTokens(tag);
+    expect(tokens).toEqual(
+      expect.arrayContaining([
+        'border-l-[6px]',
+        'border-violet',
+        'rounded-l-none',
+      ]),
+    );
+    expect(tokens).not.toContain('border-warning/60');
+  });
+
+  it('an expanded orphaned card shows the violet bar over the pink one', () => {
+    const html = renderInGrid(spine({ state: 'orphaned', orphanedRunNo: 2 }), [
+      'sp-1',
+    ]);
+    const tag = openingTag(html, 'id="spine-card-sp-1"');
+    expect(tag).toContain('data-variant="featured"');
+    const tokens = classTokens(tag);
+    expect(tokens).toEqual(
+      expect.arrayContaining(['border-l-[6px]', 'border-violet']),
+    );
+    expect(tokens).not.toContain('border-primary');
+  });
+
+  it('compact rows sit on the 4px scale (h-10 select, h-6 label)', () => {
+    const html = render(spine());
+    const select = classTokens(openingTag(html, 'data-compact-row="select"'));
+    const label = classTokens(openingTag(html, 'data-compact-row="label"'));
+    expect(select).toContain('h-10');
+    expect(select).not.toContain('h-9');
+    expect(label).toContain('h-6');
+    expect(label).not.toContain('h-5');
+    const p = openingTag(rowSlice(html, 'label'), '<p');
+    expect(classTokens(p)).toContain('font-extrabold');
+  });
+
+  it('a crop image is never filtered or dimmed (D-14)', () => {
+    const html = render(spine());
+    const img = openingTag(html, '<img');
+    const bad =
+      /^(grayscale|sepia|saturate-|brightness-|contrast-|mix-blend-|bg-blend-|opacity-|blur-|hue-rotate-|invert|duotone)/;
+    for (const token of classTokens(img)) {
+      expect(token.replace(/^[a-z-]+:/, '')).not.toMatch(bad);
+    }
+    const link = classTokens(openingTag(html, 'rel="noreferrer"'));
+    expect(link).toEqual(
+      expect.arrayContaining([
+        'border-2',
+        'border-input',
+        'bg-muted',
+        'rounded-md',
+      ]),
+    );
+    expect(link).not.toContain('outline-none');
+    expect(link.some((t) => t.startsWith('focus-visible:ring'))).toBe(false);
+    for (const token of link) expect(token).not.toMatch(bad);
+  });
+
+  it('the Crop unavailable well shares the crop well edge (D-23)', () => {
+    const html = render(spine({ crop: null }));
+    expect(html).toContain('Crop unavailable');
+    const well = classTokens(openingTag(html, 'class="flex min-h-12'));
+    expect(well).toEqual(
+      expect.arrayContaining(['border-2', 'border-input', 'bg-muted']),
+    );
   });
 });
 
@@ -824,20 +888,25 @@ describe('featured and Detailed spine cards (Phase 7 v2)', () => {
     expectNoNumbering(html);
   });
 
-  it('an orphaned card keeps its warning border and the Plex explanation', () => {
+  it('an orphaned card carries the violet left bar and a plain muted explanation (Phase 10)', () => {
     const html = bare(spine({ state: 'orphaned', orphanedRunNo: 2 }));
     const cardTag = openingTag(html, 'id="spine-card-sp-1"');
     expect(cardTag).toContain('data-variant="mini"');
-    expect(classTokens(cardTag)).toContain('border-warning/60');
-    const p = openingTag(html, 'The latest re-scan didn&#x27;t find');
-    expect(classTokens(p)).toEqual(
+    const cardTokens = classTokens(cardTag);
+    expect(cardTokens).toEqual(
       expect.arrayContaining([
-        'font-prose',
-        'text-xs',
-        'text-muted-foreground',
-        'sm:flex-1',
+        'border-l-[6px]',
+        'border-violet',
+        'rounded-l-none',
       ]),
     );
+    expect(cardTokens).not.toContain('border-warning/60');
+    const p = openingTag(html, 'The latest re-scan didn&#x27;t find');
+    const pTokens = classTokens(p);
+    expect(pTokens).toEqual(
+      expect.arrayContaining(['text-xs', 'text-muted-foreground', 'sm:flex-1']),
+    );
+    expect(pTokens).not.toContain('font-prose');
     expect(html).toContain(
       'The latest re-scan didn&#x27;t find this spine. Your edits are kept until you re-attach or dismiss it.',
     );
