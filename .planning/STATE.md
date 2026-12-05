@@ -5,15 +5,15 @@ milestone_name: Landing Page
 current_phase: 10
 current_phase_name: Duotone app redesign
 status: verifying
-stopped_at: Completed 10-11-PLAN.md
-last_updated: "2026-12-05T06:26:15.266Z"
+stopped_at: Completed 10-12-PLAN.md
+last_updated: "2026-12-05T17:14:39.105Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 10 execution started
-state_head: 99363c50255c5b15b059f52c85a2fe63d358c2c7
+state_head: bf7dccdac83598dd724ed9c42fb5acd02d7c766d
 progress:
   total_phases: 2
   completed_phases: 4
-  total_plans: 15
+  total_plans: 16
   completed_plans: 50
   percent: 100
 ---
@@ -156,6 +156,7 @@ Last activity: 2026-12-04 — Phase 10 execution started
 | Phase 10 P09 | 5 min | 2 tasks | 7 files |
 | Phase 10 P10 | 12 min | 2 tasks | 10 files |
 | Phase 10 P11 | 12 min | 3 tasks | 6 files |
+| Phase 10 P12 | 10 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -356,6 +357,7 @@ Recent decisions affecting current work:
 - [Phase 10]: 10-07: Fallback toggle keeps no overrides; standard Toggle pressed treatment is the contract
 - [Phase 10]: 10-10: Discogs card is incomplete when not connected or reconnect needed; violet 6px bar marks it (D-23)
 - [Phase 10]: 10-11: min-w-11 allowed only in status-indicator.tsx in the off-scale spacing guard (44px status trigger, same touch-target exception as min-h-11)
+- [Phase 10]: 10-12: outline Badge and compact note pill use the existing bg-muted well fill (G-10-3); no new token, failed line stays unfilled
 
 ### Pending Todos
 
@@ -401,8 +403,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-05T06:26:15.175Z
-Stopped at: Completed 10-11-PLAN.md
+Last session: 2026-12-05T17:14:38.948Z
+Stopped at: Completed 10-12-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
