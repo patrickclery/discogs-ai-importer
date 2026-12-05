@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: resolved
 phase: 10-duotone-app-redesign
 source: [10-VERIFICATION.md]
 started: 2026-12-05T06:38:55Z
-updated: 2026-12-05T17:24:41Z
+updated: 2026-12-05T19:39:32Z
 ---
 
 ## Current Test
@@ -48,14 +48,14 @@ result: pass
 
 ### 9. G-10-3 owner re-check. Open https://tower.tiger-alligator.ts.net:4017/spines (Docker instance, hot-reloaded; no local dev server). On a compact card with the Imported badge, and one with Fallback: US and No Canadian pressing, look at each pill.
 expected: Each pill shows a darker sunken fill (#160a3c) inside its border and reads as a chip against the #1f1250 card; the violet warning triangle is still clearly visible; failed badges are still solid pink; a photo section's sticky header badge is still outlined by its border; the pink selected-items bar shows no badge.
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 9
-passed: 7
+passed: 8
 issues: 1
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 
@@ -63,7 +63,8 @@ blocked: 0
 
 - gap_id: G-10-3
   truth: "Status pills/chips (e.g. Imported, Fallback: US, No Canadian pressing) are visually distinct from the card surface"
-  status: failed
+  status: resolved
+  resolved_by: "10-12 (bg-muted fill); owner re-check passed (test 9)"
   reason: "User reported: The one thing that I do notice is it seems like the pills are not that distinct. Like they have a border around them but it would be better if they had some kind of a slightly contrasting background."
   severity: cosmetic
   test: 3
