@@ -279,7 +279,7 @@ export function SpineField({
     autoComplete: 'off',
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
-    className: low ? 'border-warning focus-visible:ring-warning/40' : undefined,
+    className: low ? 'border-warning' : undefined,
     onFocus,
     onBlur,
     onKeyDown,
@@ -291,10 +291,10 @@ export function SpineField({
 
   return (
     <Field className={`min-w-0 gap-1 ${className ?? ''}`}>
-      <div className="flex h-4 items-center gap-1">
+      <div className="flex h-6 items-center gap-1">
         <FieldLabel
           htmlFor={id}
-          className="text-xs font-medium text-muted-foreground"
+          className="text-sm font-extrabold text-foreground"
         >
           {label}
         </FieldLabel>
@@ -305,7 +305,7 @@ export function SpineField({
                 <button
                   type="button"
                   aria-label={`Low confidence, ${pct} percent`}
-                  className="rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="rounded-sm"
                 >
                   <TriangleAlert
                     aria-hidden="true"
@@ -336,7 +336,7 @@ export function SpineField({
                     aria-label={`Revert ${label.toLowerCase()} to Claude's read`}
                     onClick={revert}
                   >
-                    <Undo2 aria-hidden="true" className="size-3.5" />
+                    <Undo2 aria-hidden="true" className="size-3" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-xs break-words">
@@ -351,7 +351,7 @@ export function SpineField({
         <Textarea
           {...controlProps}
           rows={2}
-          className={`min-h-[calc(2lh+1rem+2px)] max-h-[calc(6lh+1rem+2px)] overflow-y-auto break-words ${controlProps.className ?? ''}`}
+          className={`min-h-[calc(2lh+1rem+4px)] max-h-[calc(6lh+1rem+4px)] overflow-y-auto break-words ${controlProps.className ?? ''}`}
         />
       ) : (
         <Input {...controlProps} />
@@ -360,13 +360,13 @@ export function SpineField({
         <p className="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
           <Sparkles
             aria-hidden="true"
-            className="mt-px size-3.5 shrink-0 text-warning"
+            className="mt-px size-3 shrink-0 text-warning"
           />
           <span className="min-w-0 break-words">
             {`Latest scan reads \u201c${latestRead}\u201d`}{' '}
             <button
               type="button"
-              className="rounded-sm text-foreground underline underline-offset-2 outline-none hover:text-foreground/80 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
               onClick={() => takeNewRead(latestRead)}
             >
               Use new read

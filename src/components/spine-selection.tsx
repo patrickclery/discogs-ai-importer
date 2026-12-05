@@ -115,7 +115,7 @@ export function SpineSelectCheckbox({
         <span
           // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so keyboard users reach the disabled reason
           tabIndex={0}
-          className={`${HIT_AREA} inline-flex rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50`}
+          className={`${HIT_AREA} inline-flex rounded-sm`}
         >
           {box}
           <span id={reasonId} className="sr-only">

@@ -167,7 +167,7 @@ export function SpineActionMenu({
     return (
       <span
         role="status"
-        className="inline-flex size-9 items-center justify-center"
+        className="inline-flex size-10 items-center justify-center"
       >
         <Spinner aria-hidden="true" role="presentation" />
         <span className="sr-only">
