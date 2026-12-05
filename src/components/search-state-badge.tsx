@@ -5,8 +5,8 @@ import type { SpineDiscogsDto } from '@/lib/discogs-types';
 
 /**
  * Where the spine's Discogs lookup stands (D-11, UI-SPEC search-state
- * badge), appended last in the card's status slot. Outline badges only;
- * destructive colors only Search failed.
+ * badge), appended last in the card's status slot. Outline badges, except
+ * Search failed, which is the solid pink failure badge (D-05).
  */
 export function SearchStateBadge({
   discogs,
@@ -50,9 +50,9 @@ export function SearchStateBadge({
       );
     case 'failed':
       return (
-        <Badge variant="outline">
-          <CircleX aria-hidden="true" className="text-destructive" />
-          <span className="text-destructive">Search failed</span>
+        <Badge variant="destructive">
+          <CircleX aria-hidden="true" />
+          <span>Search failed</span>
         </Badge>
       );
     default:

@@ -173,7 +173,7 @@ function NoticeLine({
             : 'Connect Discogs to find matches.'}{' '}
           <Link
             href="/settings"
-            className="rounded-sm text-primary hover:text-primary-hover underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
           >
             Open Settings
           </Link>
@@ -425,7 +425,7 @@ export function DiscogsMatches({
     <div className="flex flex-col gap-4" data-discogs-section="">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
+          <h3 className="text-xs font-extrabold text-muted-foreground">
             {confirmed ? 'Confirmed match' : 'Discogs matches'}
           </h3>
           <div className="ml-auto flex flex-wrap justify-end gap-2">

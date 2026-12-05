@@ -71,9 +71,9 @@ function RestOfList({
         <button
           type="button"
           onClick={() => void query.refetch()}
-          className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="rounded-sm text-title underline decoration-primary decoration-2 underline-offset-4 hover:decoration-[3px]"
         >
-          Try again
+          Reload matches
         </button>
       </p>
     );
@@ -169,18 +169,18 @@ export function CandidateList({
         <Button
           ref={triggerRef}
           type="button"
-          variant="ghost"
+          variant="link"
           size="sm"
           className="self-start text-xs"
         >
           {open ? (
             <>
-              Show fewer
+              Show fewer matches
               <ChevronUp aria-hidden="true" />
             </>
           ) : (
             <>
-              {`Show all ${total}`}
+              {`Show all ${total} matches`}
               <ChevronDown aria-hidden="true" />
             </>
           )}

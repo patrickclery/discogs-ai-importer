@@ -45,7 +45,7 @@ export function TopMatchRow({
       )}
       <div className="flex min-w-0 flex-col gap-1">
         <p
-          className="line-clamp-2 text-sm font-medium break-words"
+          className="line-clamp-2 text-xs font-extrabold break-words"
           title={title}
         >
           {title}

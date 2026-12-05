@@ -34,8 +34,8 @@ export function CandidateThumb({
   const [failed, setFailed] = useState(false);
   if (!candidate.hasThumb || failed) {
     return (
-      <div className="flex size-16 shrink-0 items-center justify-center rounded-md bg-muted">
-        <Disc3 aria-hidden="true" className="size-5 text-muted-foreground" />
+      <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted">
+        <Disc3 aria-hidden="true" className="size-6 text-muted-foreground" />
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function CandidateThumb({
       loading="lazy"
       decoding="async"
       onError={() => setFailed(true)}
-      className="size-16 shrink-0 rounded-md bg-muted object-cover"
+      className="size-12 shrink-0 rounded-md bg-muted object-cover"
     />
   );
 }
@@ -83,7 +83,7 @@ export function CandidateRowContent({
       <CandidateThumb candidate={candidate} src={thumbSrc} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p
-          className="line-clamp-2 text-sm font-medium break-words"
+          className="line-clamp-2 text-sm font-extrabold break-words"
           title={candidate.title}
         >
           {candidate.title}
@@ -144,7 +144,7 @@ export function CandidateRow({
   actions?: ReactNode;
 }) {
   return (
-    <li className="flex items-start gap-4 py-2">
+    <li className="flex items-start gap-4 py-4">
       <CandidateRowContent candidate={candidate} actions={actions} />
     </li>
   );
