@@ -1,7 +1,7 @@
 # Phase 10: Duotone app redesign - Pattern Map
 
 **Mapped:** 2026-12-04
-**Files analyzed:** ~75 modified, 3 new tests, 5 deleted (grouped below by RESEARCH plan 10-01..10-07)
+**Files analyzed:** ~75 modified, 3 new tests, 5 deleted (grouped below by RESEARCH's coarse plan 10-01..10-07; the final split is 10-01..10-11, see ROADMAP: its 10-07 sweep is plan 10-11)
 **Analogs found:** all in-repo; every analog below is git-tracked (`git ls-files` verified for the style tests and `landing/landing.css`).
 
 No new dependencies. Pure restyle: class strings and CSS only. RESEARCH.md "Exact File Inventory" is the authoritative per-file list; this map gives the pattern to copy per file group.

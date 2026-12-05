@@ -84,20 +84,24 @@ _None._
 **Goal:** Fully redesign the app (upload, spines/review, settings and all shared UI) so it matches the duotone motif of the landing page (`landing/landing.css`), giving the app and project page one visual identity.
 **Requirements**: TBD
 **Depends on:** Phase 9
-**Plans:** 7 plans
+**Plans:** 11 plans
 
 Plans:
 **Wave 1**
 - [ ] 10-01-PLAN.md — Tracer: duotone tokens, cn, font-free layouts, demo banner, Empty + error page; parity tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 10-02-PLAN.md — All shadcn primitives + pink bulk bar; duotone-variants test
-- [ ] 10-03-PLAN.md — Header (disc glyph, 320px wrap), page title blocks, skeletons, /upload surfaces; 320px smoke harness
+- [ ] 10-02-PLAN.md — Input and control primitives (button px-4 sm:px-6 per D-25, badge, input, select, checkbox, radio, toggle, field); duotone-variants test
+- [ ] 10-03-PLAN.md — Overlay and surface primitives (card, alert, dialog, menu, tooltip, toast, skeleton) + pink bulk bar; duotone-surfaces test
+- [ ] 10-04-PLAN.md — Shell: header (disc glyph, D-24 wrap below 640px), page title blocks, skeletons; 320px smoke harness
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 10-04-PLAN.md — /spines cards, crops, filter bar and tabs, page and photo sections
-- [ ] 10-05-PLAN.md — Matches, import state, notices and dialogs; D-21 labels
-- [ ] 10-06-PLAN.md — /settings cards, fields and machine-value wells; D-21 labels
+- [ ] 10-05-PLAN.md — /upload surfaces: dropzone tiles, queue rows, failure badge
+- [ ] 10-06-PLAN.md — /spines cards, crops, fields and card internals
+- [ ] 10-07-PLAN.md — /spines filter bar and tabs, page title, photo-section offset (D-25)
+- [ ] 10-08-PLAN.md — Matches, import state and notices; candidate-list D-21 labels
+- [ ] 10-09-PLAN.md — Dialogs: Keep one copy, Search releases, unclipped focus
+- [ ] 10-10-PLAN.md — /settings cards, fields and machine-value wells; D-21 labels
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 10-07-PLAN.md — Delete terminal components, rewrite touches tests, repo-wide guards, 320px smoke on all pages, phase gates
+- [ ] 10-11-PLAN.md — Delete terminal components, rewrite touches tests, repo-wide guards, 320px smoke on all pages, phase gates

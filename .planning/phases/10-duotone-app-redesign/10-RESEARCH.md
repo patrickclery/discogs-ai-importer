@@ -391,15 +391,15 @@ const PAIRS = [['--background','--bg'],['--card','--surface'],['--muted','--duo-
 | A4 | `next/font/google` needs network at build (observed: Google woff2 in export; no offline test) | Verification | None after fonts are removed |
 | A5 | The 2 skipped tests are pre-existing and unrelated | Verification | None |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Next.js upgrade nudge vs. demo gates (needs owner call).**
+1. **Next.js upgrade nudge vs. demo gates (needs owner call).** RESOLVED: 10-CONTEXT.md Claude's Discretion (1): no Next upgrade this phase; `demo:build` / `demo:smoke` run with `env -u AI_AGENT -u CLAUDECODE -u CLAUDE_CODE`.
    - Known: `demo:build`/`demo:smoke` fail in agent sessions with the nudge; pass with `AI_AGENT`, `CLAUDECODE`, `CLAUDE_CODE` unset.
    - Unclear: whether the owner wants Next upgraded (a separate change).
    - Recommendation: plan the demo gates with the env-unset prefix and record the nudge as a known tooling note; do not upgrade Next inside this phase.
-2. **Filtered empty state copy.** UI-SPEC checker left "No spines match these filters" without a description or action. Recommendation: keep the existing description (spec: copy unchanged) and add no new action; this keeps D-21's "no string changes".
-3. **Fallback toggle intent.** `spines-filter-bar.test.ts:191` says the Fallback toggle "never uses the accent color", but the spec makes every selected toggle pink. Recommendation: follow the spec (selected = pink) and reword that test to assert the fallback toggle uses the standard `Toggle` pressed treatment.
-4. **Checker's three non-blocking recommendations** (pink reserved list omits featured left bar, Alert title and menu check; `h-1.5` bars): treat the three as reserved pink uses and write the 6px bars as `h-[6px]`.
+2. **Filtered empty state copy.** RESOLVED: 10-CONTEXT.md Claude's Discretion (3): the filtered empty state keeps its current copy, no new action. UI-SPEC checker left "No spines match these filters" without a description or action. Recommendation: keep the existing description (spec: copy unchanged) and add no new action; this keeps D-21's "no string changes".
+3. **Fallback toggle intent.** RESOLVED: 10-CONTEXT.md Claude's Discretion (2): follow the spec (selected toggles pink) and reword the Fallback-toggle test. `spines-filter-bar.test.ts:191` says the Fallback toggle "never uses the accent color", but the spec makes every selected toggle pink. Recommendation: follow the spec (selected = pink) and reword that test to assert the fallback toggle uses the standard `Toggle` pressed treatment.
+4. **Checker's three non-blocking recommendations** RESOLVED: 10-CONTEXT.md Claude's Discretion (4): the extra reserved pink uses stay reserved, 6px bars written as `h-[6px]`. (pink reserved list omits featured left bar, Alert title and menu check; `h-1.5` bars): treat the three as reserved pink uses and write the 6px bars as `h-[6px]`.
 
 ## Environment Availability
 
