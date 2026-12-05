@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 10-duotone-app-redesign
 source: [10-VERIFICATION.md]
 started: 2026-12-05T06:38:55Z
@@ -63,5 +63,20 @@ blocked: 0
   reason: "User reported: The one thing that I do notice is it seems like the pills are not that distinct. Like they have a border around them but it would be better if they had some kind of a slightly contrasting background."
   severity: cosmetic
   test: 3
-  artifacts: []
-  missing: []
+  root_cause: "Spec-level gap: UI-SPEC line 327 defines the Badge outline variant as border-input text-foreground with no fill; badge.tsx implements exactly that, and bulk-status-line.tsx's hand-rolled PILL class copies the border-only style. Pills render the card's own #1f1250 surface with only a 1px #8f7aa8 border. Lighter tints (secondary, violet/15, foreground/10) drop the violet warning icon (#6e4bff) below 3:1; only a sunken fill (bg-muted 1.10:1 or bg-background 1.18:1 vs card) keeps all contrasts passing."
+  artifacts:
+    - path: "src/components/ui/badge.tsx"
+      issue: "outline variant has no bg-* fill"
+    - path: "src/components/bulk-status-line.tsx"
+      issue: "PILL constant (lines 17-18) duplicates border-only badge styling"
+    - path: ".planning/phases/10-duotone-app-redesign/10-UI-SPEC.md"
+      issue: "Badge contract (line 327) and status-semantics table (248-251) specify no fill; line 240 Edited badge border mismatch with badge.tsx"
+    - path: "src/components/ui/__tests__/duotone-variants.test.ts"
+      issue: "does not pin an outline-variant fill"
+  missing:
+    - "Add one sunken fill (bg-muted or bg-background) to the Badge outline variant"
+    - "Apply the same fill to bulk-status-line.tsx PILL"
+    - "Update UI-SPEC Badge contract to name the fill"
+    - "Extend duotone-variants.test.ts to pin the fill; do not add a new :root token (globals-css.test.ts pins 39)"
+    - "Avoid lighter/violet tints (break 3:1 warning-icon contrast); note bg-background fill vanishes on sticky photo header and bg-muted fill vanishes in confirmed-match well (border still outlines)"
+  debug_session: ".planning/debug/pills-lack-background-contrast.md"
