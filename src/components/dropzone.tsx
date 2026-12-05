@@ -47,7 +47,13 @@ export function Dropzone({
       })}
     >
       <input {...getInputProps()} />
-      <div className="flex size-12 items-center justify-center rounded-md bg-muted">
+      <div
+        className={cn(
+          'flex size-12 items-center justify-center rounded-md bg-muted',
+          // tile-accent turns muted-foreground to ink; keep the well off the dark page palette.
+          accept && 'bg-transparent',
+        )}
+      >
         <ImageUp aria-hidden="true" className="size-6 text-muted-foreground" />
       </div>
       <p className="text-heading font-extrabold">{heading}</p>
